@@ -12,7 +12,15 @@ import { TrackPageView } from "@/components/public/track-page-view";
 import { formatPrice, formatPriceOrAsk } from "@/lib/utils";
 import { getServerI18n } from "@/lib/i18n/server";
 import { interpolate } from "@/lib/i18n/dictionaries";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildUnitFaq } from "@/lib/seo";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+import { streetLabel } from "@/lib/unit-info";
+import {
+  FaqSection,
+  UnitPriceList,
+  UnitWhere,
+  euroFormatter,
+} from "@/components/public/sections/unit-sections";
 import { MarqueeBand } from "@/components/public/sections/marquee-band";
 import { WhyUs } from "@/components/public/sections/why-us";
 import { OpenStatusBadge } from "@/components/public/open-status";
@@ -43,7 +51,7 @@ export default async function UnitHome({
   const unit = await getUnitBySlug(unidade);
   if (!unit) notFound();
 
-  const [barbers, products, { dict: t }] = await Promise.all([
+  const [barbers, products, { dict: t, locale }] = await Promise.all([
     getBarbersByUnit(unit.id),
     getProductsByUnit(unit.id),
     getServerI18n(),
@@ -58,12 +66,17 @@ export default async function UnitHome({
     { name: "Início", path: "/" },
     { name: unit.name, path: `/${unit.slug}` },
   ]);
+  const street = streetLabel(unit);
+  // Perguntas visíveis no idioma do visitante; o JSON-LD segue sempre a
+  // versão pt, que é a que o Google indexa.
+  const faq = buildUnitFaq(unit, t, euroFormatter(locale));
+  const faqJsonLd = buildFaqJsonLd(buildUnitFaq(unit, dictionaries.pt, euroFormatter("pt")));
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, faqJsonLd]) }}
       />
       <TrackPageView unitId={unit.id} />
 
@@ -114,8 +127,12 @@ export default async function UnitHome({
 
           {/* Hero title */}
           <h1 className="font-heading text-[56px] font-semibold leading-[0.98] tracking-tight sm:text-[68px] lg:text-[84px]">
-            <span className="mb-3 block font-heading text-[22px] font-medium tracking-widest text-muted-foreground sm:text-[26px] lg:text-[30px]">
+            {/* A rua torna o H1 único por unidade — antes as duas casas tinham
+                exatamente o mesmo. Caixa alta com tracking positivo, como os
+                restantes eyebrows: texto pequeno pede letras mais abertas. */}
+            <span className="mb-4 block text-[13px] font-semibold uppercase leading-snug tracking-[0.14em] text-foreground/70 sm:text-[15px]">
               {t.hero.leadingLine}
+              {street && <> · {street}</>}
             </span>
             {t.hero.tagline1}
             <br />
@@ -169,7 +186,7 @@ export default async function UnitHome({
 
       <MarqueeBand />
 
-      <WhyUs />
+      <UnitPriceList unit={unit} t={t} locale={locale} />
 
       {/* ──────────────────────────── BARBERS ────────────────────────────── */}
       {featuredBarbers.length > 0 && (
@@ -187,7 +204,17 @@ export default async function UnitHome({
               </p>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Com 1 ou 2 barbeiros a grelha de 3 deixava um vazio à direita;
+                centrar mantém o equilíbrio até a equipa crescer. */}
+            <div
+              className={
+                featuredBarbers.length >= 3
+                  ? "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                  : featuredBarbers.length === 2
+                    ? "mx-auto grid w-full max-w-3xl gap-6 sm:grid-cols-2"
+                    : "mx-auto grid w-full max-w-sm gap-6"
+              }
+            >
               {featuredBarbers.map((b, i) => {
                 const gradient = BARBER_GRADIENTS[i % BARBER_GRADIENTS.length];
                 const initials = getInitials(b.name);
@@ -282,6 +309,8 @@ export default async function UnitHome({
         </section>
       )}
 
+      <UnitWhere unit={unit} t={t} />
+
       {/* ──────────────────────────── PRODUCTS ───────────────────────────── */}
       {products.length > 0 && (
         <section id="produtos" className="scroll-mt-32 px-4 py-24 sm:px-6">
@@ -365,6 +394,10 @@ export default async function UnitHome({
           </div>
         </section>
       )}
+
+      <WhyUs />
+
+      <FaqSection items={faq} t={t} />
     </>
   );
 }

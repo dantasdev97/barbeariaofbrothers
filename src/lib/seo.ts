@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
-import type { ProductRow, UnitRow } from "@/types/database.types";
+import type { BarberRow, ProductRow, UnitRow } from "@/types/database.types";
 import { absoluteUrl } from "@/lib/utils";
-import { LOCALES } from "@/lib/i18n/config";
-import { dictionaries } from "@/lib/i18n/dictionaries";
+import { dictionaries, interpolate } from "@/lib/i18n/dictionaries";
+import {
+  basePrice,
+  formatEuro,
+  getUnitCatalog,
+  itemsInFamily,
+  priceRange,
+  type UnitCatalog,
+} from "@/lib/catalog/servicos";
+import { DAY_KEYS, parseAddress, streetLabel, summarizeHours } from "@/lib/unit-info";
 
 type PageSeo = {
   title?: string;
@@ -141,13 +149,56 @@ export function buildUnitPageTitle(label: string, unit: UnitRow): string {
   return candidates.find((c) => c.length <= TITLE_MAX) ?? label;
 }
 
+/**
+ * Título da página de unidade. A rua é o que distingue as duas casas — antes os
+ * títulos diferiam só num "2". Degrada até caber nos 60 caracteres.
+ */
+export function buildUnitHomeTitle(unit: UnitRow): string {
+  const street = streetLabel(unit);
+  const brand = /\d+\s*$/.test(unit.name) ? `Of Brothers ${unit.name.match(/(\d+)\s*$/)![1]}` : "Of Brothers";
+  const candidates = street
+    ? [
+        `Barbearia em Leiria · ${street} | ${brand}`,
+        `Barbearia em Leiria · ${street}`,
+        `${street} | Barbearia ${brand}`,
+      ]
+    : [];
+  candidates.push(`Barbearia em Leiria — ${unit.name}`);
+  return candidates.find((c) => c.length <= TITLE_MAX) ?? candidates[candidates.length - 1];
+}
+
+/**
+ * Meta description da unidade com preços e horário reais, lidos do catálogo e
+ * da base de dados — o que mais pesa no clique a partir do Google e do Maps.
+ */
+export function buildUnitHomeDescription(unit: UnitRow): string {
+  const catalog = getUnitCatalog(unit.slug);
+  const parsed = parseAddress(unit.address);
+  const where = parsed ? ` na ${parsed.street}, ${parsed.locality}` : " em Leiria";
+  const parts: string[] = [];
+  if (catalog) {
+    const fade = basePrice(catalog, "degrade");
+    const cut = basePrice(catalog, "corte-tradicional");
+    const beard = itemsInFamily(catalog, "barba").filter((i) => i.families.length === 1)[0];
+    if (fade) parts.push(`Degradê ${formatEuro(fade)}`);
+    if (cut) parts.push(`corte ${formatEuro(cut)}`);
+    if (beard) parts.push(`barba desde ${formatEuro(beard.price)}`);
+  }
+  const hours = summarizeHours(unit.hours, dictionaries.pt.contato.daysShort);
+  return [
+    `${unit.name}${where}.`,
+    parts.length ? `${parts.join(", ")}.` : "",
+    hours ? `${hours}.` : "",
+    "Marque online.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export function buildUnitMetadata(unit: UnitRow, page?: PageSeo): Metadata {
-  const title =
-    page?.title ?? unit.seo?.title ?? `Barbearia em Leiria — ${unit.name}`;
+  const title = page?.title ?? unit.seo?.title ?? buildUnitHomeTitle(unit);
   const description =
-    page?.description ??
-    unit.seo?.description ??
-    `Barbearia em Leiria · ${unit.name} — corte, barba e estilo. Agende online ou descubra os nossos produtos.`;
+    page?.description ?? unit.seo?.description ?? buildUnitHomeDescription(unit);
   const path = page?.path ?? `/${unit.slug}`;
   const ogImage =
     page?.ogImage ??
@@ -179,39 +230,65 @@ export function buildUnitMetadata(unit: UnitRow, page?: PageSeo): Metadata {
   };
 }
 
-const JSON_LD_LOCALES = LOCALES.map((l) => (l === "pt" ? "pt-PT" : l));
-
 /**
- * Fonte única dos serviços, partilhada entre o `makesOffer` do JSON-LD e a
- * secção visível da homepage — antes existiam três listas dessincronizadas
- * (esta, o `marquee` do dicionário e a tabela `loyalty_services`).
- *
- * Usa sempre a versão `pt`: o JSON-LD é emitido em pt-PT, tal como o `og:locale`.
+ * Catálogo de preços em schema.org, a partir das listas reais do Buk. Substitui
+ * o antigo `makesOffer`, que era igual nas duas unidades e anunciava serviços
+ * que nenhuma delas faz (pigmentação).
  */
-const SERVICES = dictionaries.pt.homeLanding.services;
+function offerCatalogJsonLd(catalog: UnitCatalog, unitName: string) {
+  const labels = dictionaries.pt.unitPage.groups;
+  return {
+    "@type": "OfferCatalog",
+    name: `Serviços e preços — ${unitName}`,
+    itemListElement: catalog.groups.map((g) => ({
+      "@type": "OfferCatalog",
+      name: labels[g.id],
+      itemListElement: g.items.map((i) => ({
+        "@type": "Offer",
+        price: i.price.toFixed(2),
+        priceCurrency: "EUR",
+        itemOffered: { "@type": "Service", name: i.name },
+      })),
+    })),
+  };
+}
+
+export const ORGANIZATION_ID = () => absoluteUrl("/#organization");
 
 export function buildLocalBusinessJsonLd(unit: UnitRow) {
+  const catalog = getUnitCatalog(unit.slug);
+  const range = catalog ? priceRange(catalog) : null;
+  const address = parseAddress(unit.address);
+  const street = streetLabel(unit);
+
   return {
     "@context": "https://schema.org",
-    "@type": ["BarberShop", "HairSalon"],
+    "@type": "BarberShop",
     "@id": absoluteUrl(`/${unit.slug}#salon`),
     name: unit.name,
-    description: "Barbearia profissional em Leiria. Corte, barba, degradê e estilo desde 2012.",
-    image: unit.logo_url ?? absoluteUrl("/logo.png"),
+    description: street
+      ? `Barbearia em Leiria, na ${street}. Degradê, corte tradicional e barba, com marcação online. Desde 2012.`
+      : "Barbearia em Leiria. Degradê, corte tradicional e barba, com marcação online. Desde 2012.",
+    image: unit.banner_url ?? unit.logo_url ?? absoluteUrl("/logo.png"),
+    logo: absoluteUrl("/logo.png"),
     url: absoluteUrl(`/${unit.slug}`),
     telephone: unit.phone ?? unit.whatsapp ?? undefined,
-    priceRange: "€€",
+    // Intervalo real do preçário em vez do genérico "€€".
+    priceRange: range ? `${formatEuro(range.min)} – ${formatEuro(range.max)}` : undefined,
+    currenciesAccepted: "EUR",
     areaServed: { "@type": "City", name: "Leiria" },
-    availableLanguage: JSON_LD_LOCALES,
-    address: unit.address
+    address: address
       ? {
           "@type": "PostalAddress",
-          streetAddress: unit.address,
-          addressLocality: "Leiria",
+          streetAddress: address.street,
+          postalCode: address.postalCode ?? undefined,
+          addressLocality: address.locality,
           addressRegion: "Leiria",
           addressCountry: "PT",
         }
       : undefined,
+    hasMap: unit.maps_url ?? undefined,
+    parentOrganization: { "@id": ORGANIZATION_ID() },
     // Sem `aggregateRating`: estava fixo em 4.9/120 para todas as unidades, sem
     // qualquer avaliação visível na página. Marcação de avaliações não
     // verificáveis viola a política de dados estruturados do Google e arrisca
@@ -221,10 +298,82 @@ export function buildLocalBusinessJsonLd(unit: UnitRow) {
       unit.socials?.facebook,
       unit.socials?.tiktok,
     ].filter(Boolean),
-    openingHours: hoursToOpeningHours(unit.hours ?? null),
-    makesOffer: SERVICES.map((name) => ({
-      "@type": "Offer",
-      itemOffered: { "@type": "Service", name },
+    openingHoursSpecification: hoursToSpecification(unit.hours ?? null),
+    ...(catalog ? { hasOfferCatalog: offerCatalogJsonLd(catalog, unit.name) } : {}),
+  };
+}
+
+/** `Person` para a página de cada barbeiro, ligado à barbearia onde trabalha. */
+export function buildBarberJsonLd(unit: UnitRow, barber: BarberRow) {
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": absoluteUrl(`/${unit.slug}/barbeiros/${barber.slug}#person`),
+    name: barber.name,
+    jobTitle: "Barbeiro",
+    url: absoluteUrl(`/${unit.slug}/barbeiros/${barber.slug}`),
+    ...(barber.photo_url ? { image: barber.photo_url } : {}),
+    ...(barber.description ? { description: barber.description } : {}),
+    worksFor: { "@id": absoluteUrl(`/${unit.slug}#salon`) },
+  };
+  const sameAs = [barber.socials?.instagram, barber.socials?.facebook, barber.socials?.tiktok].filter(
+    (v): v is string => Boolean(v),
+  );
+  return sameAs.length > 0 ? { ...person, sameAs } : person;
+}
+
+export type FaqItem = { q: string; a: string };
+
+/**
+ * Perguntas frequentes da unidade, só com respostas que os dados sustentam
+ * (preçário, horário, morada, link de marcação). Usado tanto no HTML visível
+ * como no JSON-LD, para nunca divergirem.
+ */
+export function buildUnitFaq(
+  unit: UnitRow,
+  dict: (typeof dictionaries)["pt"],
+  formatPrice: (n: number) => string,
+): FaqItem[] {
+  const f = dict.faq;
+  const vars = { unit: unit.name };
+  const items: FaqItem[] = [];
+  const catalog = getUnitCatalog(unit.slug);
+
+  if (unit.buk_url) {
+    items.push({ q: interpolate(f.qBook, vars), a: interpolate(f.aBook, { cta: dict.cta.book }) });
+  }
+  if (catalog) {
+    const fade = basePrice(catalog, "degrade");
+    const combo = itemsInFamily(catalog, "degrade").find(
+      (i) => i.families.length === 2 && i.families.includes("barba"),
+    );
+    if (fade && combo) {
+      items.push({
+        q: interpolate(f.qFade, vars),
+        a: interpolate(f.aFade, { price: formatPrice(fade), combo: formatPrice(combo.price) }),
+      });
+    }
+    const beard = itemsInFamily(catalog, "barba").filter((i) => i.families.length === 1)[0];
+    if (beard) {
+      items.push({ q: interpolate(f.qBeard, vars), a: interpolate(f.aBeard, { price: formatPrice(beard.price) }) });
+    }
+  }
+  const hours = summarizeHours(unit.hours, dict.contato.daysShort);
+  if (hours) items.push({ q: interpolate(f.qHours, vars), a: interpolate(f.aHours, { hours }) });
+  if (unit.address) {
+    items.push({ q: interpolate(f.qWhere, vars), a: interpolate(f.aWhere, { address: unit.address }) });
+  }
+  return items;
+}
+
+export function buildFaqJsonLd(items: FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
     })),
   };
 }
@@ -295,7 +444,7 @@ export function buildOrganizationJsonLd(units: UnitRow[]) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "@id": absoluteUrl("/#organization"),
+    "@id": ORGANIZATION_ID(),
     name: "Barbearia Of Brothers",
     url: absoluteUrl("/"),
     logo: absoluteUrl("/logo.png"),
@@ -328,25 +477,29 @@ export function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
   };
 }
 
-const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const SCHEMA_DAY = {
-  mon: "Mo",
-  tue: "Tu",
-  wed: "We",
-  thu: "Th",
-  fri: "Fr",
-  sat: "Sa",
-  sun: "Su",
+  mon: "https://schema.org/Monday",
+  tue: "https://schema.org/Tuesday",
+  wed: "https://schema.org/Wednesday",
+  thu: "https://schema.org/Thursday",
+  fri: "https://schema.org/Friday",
+  sat: "https://schema.org/Saturday",
+  sun: "https://schema.org/Sunday",
 } as const;
 
-function hoursToOpeningHours(hours: UnitRow["hours"]) {
+/** Um `OpeningHoursSpecification` por bloco de horário igual. */
+function hoursToSpecification(hours: UnitRow["hours"]) {
   if (!hours) return undefined;
-  const parts: string[] = [];
+  const groups = new Map<string, string[]>();
   for (const day of DAY_KEYS) {
     const slot = hours[day];
-    if (slot?.open && slot?.close) {
-      parts.push(`${SCHEMA_DAY[day]} ${slot.open}-${slot.close}`);
-    }
+    if (!slot?.open || !slot?.close) continue;
+    const key = `${slot.open}-${slot.close}`;
+    groups.set(key, [...(groups.get(key) ?? []), SCHEMA_DAY[day]]);
   }
-  return parts.length ? parts : undefined;
+  if (!groups.size) return undefined;
+  return [...groups].map(([key, days]) => {
+    const [opens, closes] = key.split("-");
+    return { "@type": "OpeningHoursSpecification", dayOfWeek: days, opens, closes };
+  });
 }

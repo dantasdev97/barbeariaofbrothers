@@ -232,7 +232,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       opensOn: "Fechado · abre {day} às {time}",
       viewProducts: "Ver produtos",
       bookWith: "Agendar com {name}",
-      subtext: "{years}+ anos a cortar em Leiria. Corte, degradê e barba, com marcação online.",
+      subtext: "{years}+ anos de ofício. Corte, degradê e barba, com marcação online.",
     },
     cta: {
       book: "Agendar corte",
@@ -266,7 +266,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       chooseUnit: "Escolha a sua unidade",
       chooseUnitSubtitle:
         "Somos duas casas em Leiria. Escolha a mais perto de si para agendar, conhecer a equipa e ver os produtos.",
-      servicesEyebrow: "01 — Serviços",
+      servicesEyebrow: "Serviços",
       servicesTitle: "O que fazemos.",
       servicesSubtitle:
         "Do corte clássico ao degradê moderno, com o tempo que cada detalhe exige.",
@@ -280,7 +280,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
       fromPrice: "desde {price}",
       allServices: "Ver todos os serviços e preços →",
-      unitsEyebrow: "05 — Onde estamos",
+      unitsEyebrow: "Onde estamos",
       unitsTitle: "As nossas unidades em Leiria.",
       unitsSubtitle: "Moradas, horários e contactos das duas casas.",
       viewUnit: "Ver unidade",
@@ -300,7 +300,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       years: "anos abertos",
     },
     whyUs: {
-      eyebrow: "02 — Porquê nós",
+      eyebrow: "Porquê nós",
       titleLine1: "Mais do que um corte.",
       titleLine2: "Uma experiência.",
       subtitle:
@@ -325,7 +325,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     team: {
-      eyebrow: "03 — A equipa",
+      eyebrow: "A equipa",
       title: "Os barbeiros desta unidade.",
       subtitle:
         "Escolha um profissional e marque diretamente. Cada barbeiro tem o seu estilo e a sua agenda.",
@@ -334,7 +334,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       defaultSpeciality: "corte e barba",
     },
     shop: {
-      eyebrow: "04 — Loja",
+      eyebrow: "Loja",
       title: "Produtos profissionais à venda.",
       subtitle:
         "Os mesmos produtos que usamos no salão. Encomende por WhatsApp e levante na unidade ou receba em casa.",
@@ -463,7 +463,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       opensOn: "Closed · opens {day} at {time}",
       viewProducts: "View products",
       bookWith: "Book with {name}",
-      subtext: "{years}+ years cutting in Leiria. Haircuts, fades and beards, with online booking.",
+      subtext: "{years}+ years of craft. Haircuts, fades and beards, with online booking.",
     },
     cta: {
       book: "Book a haircut",
@@ -497,7 +497,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       chooseUnit: "Choose your location",
       chooseUnitSubtitle:
         "We have two shops in Leiria. Pick the closest one to book, meet the team and browse products.",
-      servicesEyebrow: "01 — Services",
+      servicesEyebrow: "Services",
       servicesTitle: "What we do.",
       servicesSubtitle:
         "From the classic cut to the modern fade, with the time each detail deserves.",
@@ -511,7 +511,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
       fromPrice: "from {price}",
       allServices: "See all services and prices →",
-      unitsEyebrow: "05 — Where we are",
+      unitsEyebrow: "Where we are",
       unitsTitle: "Our locations in Leiria.",
       unitsSubtitle: "Addresses, opening hours and contacts for both shops.",
       viewUnit: "View location",
@@ -531,7 +531,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       years: "years open",
     },
     whyUs: {
-      eyebrow: "02 — Why us",
+      eyebrow: "Why us",
       titleLine1: "More than a haircut.",
       titleLine2: "An experience.",
       subtitle:
@@ -556,7 +556,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     team: {
-      eyebrow: "03 — The team",
+      eyebrow: "The team",
       title: "The barbers at this unit.",
       subtitle: "Pick a professional and book directly. Every barber has their own style and schedule.",
       viewAll: "See all barbers →",
@@ -564,7 +564,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       defaultSpeciality: "haircuts and beards",
     },
     shop: {
-      eyebrow: "04 — Shop",
+      eyebrow: "Shop",
       title: "Professional products for sale.",
       subtitle: "The same products we use in the salon. Order via WhatsApp and pick up at the unit or get it delivered.",
       soldOut: "Sold out",
@@ -691,7 +691,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       opensOn: "Fermé · ouvre {day} à {time}",
       viewProducts: "Voir les produits",
       bookWith: "Réserver avec {name}",
-      subtext: "{years}+ ans à Leiria. Coupe, dégradé et barbe, avec réservation en ligne.",
+      subtext: "{years}+ ans de métier. Coupe, dégradé et barbe, avec réservation en ligne.",
     },
     cta: {
       book: "Réserver une coupe",
@@ -725,7 +725,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       chooseUnit: "Choisissez votre salon",
       chooseUnitSubtitle:
         "Nous avons deux salons à Leiria. Choisissez le plus proche pour réserver, découvrir l'équipe et voir les produits.",
-      servicesEyebrow: "01 — Services",
+      servicesEyebrow: "Services",
       servicesTitle: "Ce que nous faisons.",
       servicesSubtitle:
         "De la coupe classique au dégradé moderne, avec le temps que chaque détail mérite.",
@@ -739,7 +739,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
       fromPrice: "dès {price}",
       allServices: "Voir toutes les prestations et tarifs →",
-      unitsEyebrow: "05 — Où nous trouver",
+      unitsEyebrow: "Où nous trouver",
       unitsTitle: "Nos salons à Leiria.",
       unitsSubtitle: "Adresses, horaires et contacts des deux salons.",
       viewUnit: "Voir le salon",
@@ -759,7 +759,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       years: "ans d'activité",
     },
     whyUs: {
-      eyebrow: "02 — Pourquoi nous",
+      eyebrow: "Pourquoi nous",
       titleLine1: "Plus qu'une coupe.",
       titleLine2: "Une expérience.",
       subtitle:
@@ -784,7 +784,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     team: {
-      eyebrow: "03 — L'équipe",
+      eyebrow: "L'équipe",
       title: "Les barbiers de cette unité.",
       subtitle: "Choisissez un professionnel et réservez directement. Chaque barbier a son propre style et son propre agenda.",
       viewAll: "Voir tous les barbiers →",
@@ -792,7 +792,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       defaultSpeciality: "coupe et barbe",
     },
     shop: {
-      eyebrow: "04 — Boutique",
+      eyebrow: "Boutique",
       title: "Produits professionnels en vente.",
       subtitle: "Les mêmes produits que nous utilisons au salon. Commandez via WhatsApp et récupérez à l'unité ou faites-vous livrer.",
       soldOut: "Épuisé",
@@ -919,7 +919,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       opensOn: "Cerrado · abre el {day} a las {time}",
       viewProducts: "Ver productos",
       bookWith: "Reservar con {name}",
-      subtext: "{years}+ años cortando en Leiria. Corte, degradado y barba, con reserva online.",
+      subtext: "{years}+ años de oficio. Corte, degradado y barba, con reserva online.",
     },
     cta: {
       book: "Reservar corte",
@@ -953,7 +953,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       chooseUnit: "Elige tu local",
       chooseUnitSubtitle:
         "Tenemos dos locales en Leiria. Elige el más cercano para reservar, conocer al equipo y ver los productos.",
-      servicesEyebrow: "01 — Servicios",
+      servicesEyebrow: "Servicios",
       servicesTitle: "Lo que hacemos.",
       servicesSubtitle:
         "Del corte clásico al degradado moderno, con el tiempo que cada detalle merece.",
@@ -967,7 +967,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
       fromPrice: "desde {price}",
       allServices: "Ver todos los servicios y precios →",
-      unitsEyebrow: "05 — Dónde estamos",
+      unitsEyebrow: "Dónde estamos",
       unitsTitle: "Nuestros locales en Leiria.",
       unitsSubtitle: "Direcciones, horarios y contactos de los dos locales.",
       viewUnit: "Ver local",
@@ -987,7 +987,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       years: "años abiertos",
     },
     whyUs: {
-      eyebrow: "02 — Por qué nosotros",
+      eyebrow: "Por qué nosotros",
       titleLine1: "Más que un corte.",
       titleLine2: "Una experiencia.",
       subtitle:
@@ -1012,7 +1012,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     team: {
-      eyebrow: "03 — El equipo",
+      eyebrow: "El equipo",
       title: "Los barberos de esta unidad.",
       subtitle: "Elige un profesional y reserva directamente. Cada barbero tiene su propio estilo y agenda.",
       viewAll: "Ver todos los barberos →",
@@ -1020,7 +1020,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       defaultSpeciality: "corte y barba",
     },
     shop: {
-      eyebrow: "04 — Tienda",
+      eyebrow: "Tienda",
       title: "Productos profesionales a la venta.",
       subtitle: "Los mismos productos que usamos en el salón. Pide por WhatsApp y recoge en la unidad o recíbelo en casa.",
       soldOut: "Agotado",
@@ -1147,7 +1147,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       opensOn: "Geschlossen · öffnet {day} um {time} Uhr",
       viewProducts: "Produkte ansehen",
       bookWith: "Mit {name} buchen",
-      subtext: "{years}+ Jahre in Leiria. Haarschnitt, Fade und Bart, mit Online-Buchung.",
+      subtext: "{years}+ Jahre Handwerk. Haarschnitt, Fade und Bart, mit Online-Buchung.",
     },
     cta: {
       book: "Termin buchen",
@@ -1181,7 +1181,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       chooseUnit: "Wählen Sie Ihren Standort",
       chooseUnitSubtitle:
         "Wir haben zwei Standorte in Leiria. Wählen Sie den nächstgelegenen, um zu buchen, das Team kennenzulernen und Produkte zu sehen.",
-      servicesEyebrow: "01 — Leistungen",
+      servicesEyebrow: "Leistungen",
       servicesTitle: "Was wir machen.",
       servicesSubtitle:
         "Vom klassischen Schnitt bis zum modernen Fade — mit der Zeit, die jedes Detail verdient.",
@@ -1195,7 +1195,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
       fromPrice: "ab {price}",
       allServices: "Alle Leistungen und Preise →",
-      unitsEyebrow: "05 — Wo Sie uns finden",
+      unitsEyebrow: "Wo Sie uns finden",
       unitsTitle: "Unsere Standorte in Leiria.",
       unitsSubtitle: "Adressen, Öffnungszeiten und Kontakte beider Standorte.",
       viewUnit: "Standort ansehen",
@@ -1215,7 +1215,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       years: "Jahre geöffnet",
     },
     whyUs: {
-      eyebrow: "02 — Warum wir",
+      eyebrow: "Warum wir",
       titleLine1: "Mehr als ein Haarschnitt.",
       titleLine2: "Ein Erlebnis.",
       subtitle:
@@ -1240,7 +1240,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ],
     },
     team: {
-      eyebrow: "03 — Das Team",
+      eyebrow: "Das Team",
       title: "Die Barbiere dieser Filiale.",
       subtitle: "Wähle einen Profi und buche direkt. Jeder Barbier hat seinen eigenen Stil und Terminplan.",
       viewAll: "Alle Barbiere ansehen →",
@@ -1248,7 +1248,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       defaultSpeciality: "Haarschnitt und Bart",
     },
     shop: {
-      eyebrow: "04 — Shop",
+      eyebrow: "Shop",
       title: "Professionelle Produkte im Verkauf.",
       subtitle: "Dieselben Produkte, die wir im Salon verwenden. Bestelle per WhatsApp und hole sie in der Filiale ab oder lass sie liefern.",
       soldOut: "Ausverkauft",

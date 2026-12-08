@@ -10,6 +10,7 @@ import {
 } from "@/components/public/social-icons";
 import { getBarberBySlug, getUnitBySlug } from "@/lib/data";
 import {
+  buildBarberJsonLd,
   buildBreadcrumbJsonLd,
   buildUnitMetadata,
   buildUnitPageTitle,
@@ -64,7 +65,7 @@ export default async function BarberDetail({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, buildBarberJsonLd(unit, b)]) }}
       />
       <TrackPageView unitId={unit.id} type="barber_view" refId={b.id} />
 
