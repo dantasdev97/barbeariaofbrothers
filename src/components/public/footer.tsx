@@ -125,7 +125,7 @@ export async function Footer({ unit, hasBarbers = false }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-brand hover:text-[#1a1410]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
               >
                 <InstagramIcon className="h-4 w-4" />
               </a>
@@ -136,7 +136,7 @@ export async function Footer({ unit, hasBarbers = false }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-brand hover:text-[#1a1410]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
               >
                 <FacebookIcon className="h-4 w-4" />
               </a>
@@ -147,7 +147,7 @@ export async function Footer({ unit, hasBarbers = false }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-brand hover:text-[#1a1410]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
               >
                 <TikTokIcon className="h-4 w-4" />
               </a>
@@ -175,8 +175,8 @@ export async function FooterBottomBar() {
           {t.footer.rights.replace("{year}", String(new Date().getFullYear()))}
         </span>
         <div className="flex items-center gap-4">
-          <Link href="/privacidade" className="transition hover:text-white/60">{t.footer.privacy}</Link>
-          <Link href="/termos" className="transition hover:text-white/60">{t.footer.terms}</Link>
+          <Link href="/privacidade" className="transition-colors duration-150 hover:text-white">{t.footer.privacy}</Link>
+          <Link href="/termos" className="transition-colors duration-150 hover:text-white">{t.footer.terms}</Link>
           <span>{t.footer.madeIn}</span>
         </div>
       </div>

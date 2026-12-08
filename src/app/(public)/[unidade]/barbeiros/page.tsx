@@ -125,7 +125,7 @@ export default async function BarbeirosPage({
                 return (
                   <article
                     key={b.id}
-                    className="group overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)]"
+                    className="group overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow,translate,scale] duration-200 ease-out-strong hover-fine:hover:-translate-y-1 hover-fine:hover:border-brand/40 hover-fine:hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)]"
                   >
                     {/* Photo / initials */}
                     <Link
@@ -146,7 +146,7 @@ export default async function BarbeirosPage({
                           alt={b.name}
                           fill
                           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                          className="object-cover transition duration-500 group-hover:scale-105"
+                          className="object-cover hover-fine:group-hover:scale-105 transition-[scale] duration-300 ease-out-strong"
                         />
                       ) : (
                         <span className="relative font-heading text-[96px] font-bold tracking-tighter text-white/90">
@@ -188,7 +188,7 @@ export default async function BarbeirosPage({
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label="Instagram"
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-[#1a1410]"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
                             >
                               <InstagramIcon className="h-3.5 w-3.5" />
                             </a>
@@ -199,7 +199,7 @@ export default async function BarbeirosPage({
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label="Facebook"
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-[#1a1410]"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
                             >
                               <FacebookIcon className="h-3.5 w-3.5" />
                             </a>

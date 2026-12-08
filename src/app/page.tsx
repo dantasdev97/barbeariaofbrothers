@@ -137,7 +137,7 @@ export default async function HomePage() {
                       key={unit.id}
                       href={`/${unit.slug}`}
                       style={{ "--stagger-index": i } as React.CSSProperties}
-                      className="group rounded-2xl border border-border bg-bg-surface p-5 transition-[border-color,background-color,box-shadow,translate,scale] duration-200 ease-out-strong hover:-translate-y-0.5 hover:border-brand/40 hover:bg-card hover:shadow-premium active:scale-[0.99] sm:p-6"
+                      className="group rounded-2xl border border-border bg-bg-surface p-5 transition-[border-color,background-color,box-shadow,translate,scale] duration-200 ease-out-strong hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-brand/40 hover-fine:hover:bg-card hover-fine:hover:shadow-premium active:scale-[0.99] sm:p-6"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="min-w-0">
@@ -151,7 +151,7 @@ export default async function HomePage() {
                             </div>
                           )}
                         </div>
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background text-brand transition group-hover:bg-brand group-hover:text-primary-foreground">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background text-brand transition-colors duration-150 group-hover:bg-brand group-hover:text-primary-foreground">
                           <ArrowRight className="h-5 w-5" />
                         </div>
                       </div>
@@ -345,7 +345,7 @@ export default async function HomePage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Instagram — ${unit.name}`}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-primary-foreground"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-primary-foreground"
                           >
                             <InstagramIcon className="h-4 w-4" />
                           </a>
@@ -356,7 +356,7 @@ export default async function HomePage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Facebook — ${unit.name}`}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-primary-foreground"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-primary-foreground"
                           >
                             <FacebookIcon className="h-4 w-4" />
                           </a>
@@ -367,7 +367,7 @@ export default async function HomePage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`TikTok — ${unit.name}`}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-primary-foreground"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-primary-foreground"
                           >
                             <TikTokIcon className="h-4 w-4" />
                           </a>

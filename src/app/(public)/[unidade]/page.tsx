@@ -24,6 +24,7 @@ import {
 import { MarqueeBand } from "@/components/public/sections/marquee-band";
 import { WhyUs } from "@/components/public/sections/why-us";
 import { OpenStatusBadge } from "@/components/public/open-status";
+import { HeroVideo } from "@/components/public/hero-video";
 
 const BARBER_GRADIENTS = [
   "linear-gradient(135deg, #1a1410, #3a302a)",
@@ -89,15 +90,7 @@ export default async function UnitHome({
       >
         {/* ── Media background (video, or banner image as fallback) ── */}
         {hasVideo && (
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            src={unit.hero_video_url!}
-            className="absolute inset-0 h-full w-full object-cover"
-            aria-hidden="true"
-          />
+          <HeroVideo src={unit.hero_video_url!} poster={unit.banner_url ?? undefined} />
         )}
         {heroImage && (
           <Image
@@ -156,7 +149,7 @@ export default async function UnitHome({
             />
             <a
               href="#produtos"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-7 py-3.5 text-[15px] font-medium text-foreground transition hover:bg-foreground hover:text-background active:scale-[0.96]"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-7 py-3.5 text-[15px] font-medium text-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:bg-foreground hover:text-background active:scale-[0.96]"
             >
               <ShoppingBag className="h-4 w-4" />
               {t.hero.viewProducts}
@@ -222,7 +215,7 @@ export default async function UnitHome({
                 return (
                   <article
                     key={b.id}
-                    className="group overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.98]"
+                    className="group overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow,translate,scale] duration-200 ease-out-strong hover-fine:hover:-translate-y-1 hover-fine:hover:border-brand/40 hover-fine:hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.98]"
                   >
                     <div
                       className="relative flex aspect-[4/5] items-center justify-center overflow-hidden"
@@ -241,7 +234,7 @@ export default async function UnitHome({
                           alt={b.name}
                           fill
                           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                          className="object-cover transition duration-500 group-hover:scale-105"
+                          className="object-cover hover-fine:group-hover:scale-105 transition-[scale] duration-300 ease-out-strong"
                         />
                       ) : (
                         <span className="relative font-heading text-[96px] font-bold tracking-tighter text-white/90">
@@ -283,7 +276,7 @@ export default async function UnitHome({
                             href={b.socials.instagram}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm text-muted-foreground transition hover:text-brand"
+                            className="text-sm text-muted-foreground transition-colors duration-150 hover:text-brand"
                           >
                             @{b.socials.instagram.split("/").pop()}
                           </a>
@@ -299,7 +292,7 @@ export default async function UnitHome({
               <div className="mt-10 text-center">
                 <Link
                   href={`/${unit.slug}/barbeiros`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                 >
                   {t.team.viewAll}
                 </Link>
@@ -344,7 +337,7 @@ export default async function UnitHome({
                   <Link
                     key={p.id}
                     href={`/${unit.slug}/produtos/${p.slug}`}
-                    className="group w-[200px] shrink-0 snap-start flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.97] sm:w-[230px]"
+                    className="group w-[200px] shrink-0 snap-start flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow,translate,scale] duration-200 ease-out-strong hover-fine:hover:-translate-y-1 hover-fine:hover:border-brand/40 hover-fine:hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.97] sm:w-[230px]"
                   >
                     <div className="relative aspect-square overflow-hidden bg-bg-surface">
                       {p.image_url ? (

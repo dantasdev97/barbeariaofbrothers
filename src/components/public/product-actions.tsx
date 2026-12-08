@@ -100,7 +100,7 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
           <button
             type="button"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
-            className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground transition hover:text-foreground active:scale-90"
+            className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:text-foreground active:scale-90"
             aria-label={t.productActions.decrease}
           >
             <Minus className="h-4 w-4" />
@@ -109,7 +109,7 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
           <button
             type="button"
             onClick={() => setQty((q) => q + 1)}
-            className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground transition hover:text-foreground active:scale-90"
+            className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:text-foreground active:scale-90"
             aria-label={t.productActions.increase}
           >
             <Plus className="h-4 w-4" />

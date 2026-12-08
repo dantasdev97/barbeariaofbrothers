@@ -60,7 +60,7 @@ export function CookieBanner() {
             {t.cookieBanner.message}{" "}
             <Link
               href="/privacidade"
-              className="text-white/90 underline underline-offset-2 transition hover:text-brand"
+              className="text-white/90 underline underline-offset-2 transition-colors duration-150 hover:text-brand"
             >
               {t.cookieBanner.policyLink}
             </Link>
@@ -69,13 +69,13 @@ export function CookieBanner() {
           <div className="mt-4 flex shrink-0 gap-2 sm:mt-0">
             <button
               onClick={reject}
-              className="rounded-xl border border-white/20 px-4 py-2 text-sm text-white/70 transition hover:border-white/40 hover:text-white active:scale-[0.96]"
+              className="rounded-xl border border-white/20 px-4 py-2 text-sm text-white/70 transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:border-white/40 hover:text-white active:scale-[0.96]"
             >
               {t.cookieBanner.reject}
             </button>
             <button
               onClick={accept}
-              className="rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-[#1a1410] transition hover:bg-brand-hover active:scale-[0.96]"
+              className="rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-[#1a1410] transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:bg-brand-hover active:scale-[0.96]"
             >
               {t.cookieBanner.accept}
             </button>

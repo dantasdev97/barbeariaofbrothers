@@ -109,7 +109,7 @@ export default async function ContatoPage({
                     href={unit.maps_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-medium text-brand transition hover:text-brand-hover"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-brand transition-colors duration-150 hover:text-brand-hover"
                   >
                     {t.contato.mapsLink}
                   </a>
@@ -173,7 +173,7 @@ export default async function ContatoPage({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Instagram"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-[#1a1410]"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
                       >
                         <InstagramIcon className="h-4 w-4" />
                       </a>
@@ -184,7 +184,7 @@ export default async function ContatoPage({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Facebook"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-[#1a1410]"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
                       >
                         <FacebookIcon className="h-4 w-4" />
                       </a>
@@ -195,7 +195,7 @@ export default async function ContatoPage({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="TikTok"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-[#1a1410]"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
                       >
                         <TikTokIcon className="h-4 w-4" />
                       </a>
