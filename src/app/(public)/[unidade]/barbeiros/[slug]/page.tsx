@@ -10,6 +10,7 @@ import {
 } from "@/components/public/social-icons";
 import { getBarberBySlug, getUnitBySlug } from "@/lib/data";
 import {
+  buildBarberJsonLd,
   buildBreadcrumbJsonLd,
   buildUnitMetadata,
   buildUnitPageTitle,
@@ -64,14 +65,14 @@ export default async function BarberDetail({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, buildBarberJsonLd(unit, b)]) }}
       />
       <TrackPageView unitId={unit.id} type="barber_view" refId={b.id} />
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <Link
           href={`/${unit.slug}/barbeiros`}
-          className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-brand"
+          className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-150 hover:text-brand"
         >
           <ArrowLeft className="h-4 w-4" />
           {t.barberDetail.back}
@@ -131,7 +132,7 @@ export default async function BarberDetail({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-[#1a1410]"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
                   >
                     <InstagramIcon className="h-4 w-4" />
                   </a>
@@ -142,7 +143,7 @@ export default async function BarberDetail({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Facebook"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-[#1a1410]"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
                   >
                     <FacebookIcon className="h-4 w-4" />
                   </a>
@@ -153,7 +154,7 @@ export default async function BarberDetail({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="TikTok"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition hover:bg-brand hover:text-[#1a1410]"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
                   >
                     <TikTokIcon className="h-4 w-4" />
                   </a>

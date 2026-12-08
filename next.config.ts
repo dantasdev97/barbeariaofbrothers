@@ -51,7 +51,8 @@ const LEGACY_REDIRECTS = [
   { from: "/sobre", to: "/" },
   { from: "/sobre-nos", to: "/" },
   { from: "/produtos", to: "/" },
-  { from: "/servicos", to: "/" },
+  // `/servicos` deixou de estar aqui: passou a ser uma página real (etapa 3
+  // do plano de SEO), com as páginas de cada serviço por baixo.
 ];
 
 /** Áreas privadas: nunca indexar, nunca cachear. */

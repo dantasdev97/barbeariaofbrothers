@@ -30,7 +30,7 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-foreground transition hover:bg-border"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-foreground transition-colors duration-150 hover:bg-border"
         aria-label={t.header.language}
       >
         <Globe className="h-4 w-4" />

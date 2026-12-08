@@ -3,6 +3,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { EventType, Json } from "@/types/database.types";
 
 
+// Tem de acompanhar a constraint `events_type_check` (última: 0015). O
+// `loyalty_click` existia na base desde a 0007 mas faltava aqui, e cada clique
+// no botão fixo dos pontos era recusado com 400 e perdido.
 const VALID_TYPES = new Set<EventType>([
   "page_view",
   "booking_click",
@@ -10,6 +13,9 @@ const VALID_TYPES = new Set<EventType>([
   "barber_view",
   "whatsapp_checkout",
   "add_to_cart",
+  "loyalty_click",
+  "phone_click",
+  "whatsapp_click",
 ]);
 
 export async function POST(req: Request) {

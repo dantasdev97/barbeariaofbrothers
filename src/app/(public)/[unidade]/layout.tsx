@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAllUnits, getUnitBySlug } from "@/lib/data";
+import { getAllUnits, getBarbersByUnit, getUnitBySlug } from "@/lib/data";
 import { getCardState } from "@/lib/loyalty/session";
 import {
   buildLocalBusinessJsonLd,
@@ -39,6 +39,8 @@ export default async function UnitLayout({
   ]);
   if (!unit) notFound();
 
+  const barbers = await getBarbersByUnit(unit.id);
+  const hasBarbers = barbers.length > 0;
   const jsonLd = buildLocalBusinessJsonLd(unit);
 
   return (
@@ -47,9 +49,9 @@ export default async function UnitLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Header unit={unit} units={units} hasCard={cardState.hasCard} />
+      <Header unit={unit} units={units} hasCard={cardState.hasCard} hasBarbers={hasBarbers} />
       <main className="flex-1">{children}</main>
-      <Footer unit={unit} />
+      <Footer unit={unit} hasBarbers={hasBarbers} />
       <FloatingCTA unit={unit} hasCard={cardState.hasCard} />
     </>
   );

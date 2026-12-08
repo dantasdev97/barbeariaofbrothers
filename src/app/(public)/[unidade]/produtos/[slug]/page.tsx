@@ -82,7 +82,7 @@ export default async function ProductDetail({
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <Link
           href={`/${unit.slug}#produtos`}
-          className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-brand active:scale-[0.96]"
+          className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:text-brand active:scale-[0.96]"
         >
           <ArrowLeft className="h-4 w-4" />
           {t.productDetail.back}
@@ -97,7 +97,7 @@ export default async function ProductDetail({
                 alt={p.name}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover transition duration-500 group-hover:scale-105"
+                className="object-cover hover-fine:group-hover:scale-105 transition-[scale] duration-300 ease-out-strong"
                 priority
               />
             ) : (
@@ -156,7 +156,7 @@ export default async function ProductDetail({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t.productDetail.shareWhatsapp}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition hover:border-[#25D366] hover:bg-[#25D366] hover:text-white active:scale-[0.96]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:border-[#25D366] hover:bg-[#25D366] hover:text-white active:scale-[0.96]"
               >
                 <WhatsAppIcon className="h-4 w-4" />
               </a>
@@ -165,7 +165,7 @@ export default async function ProductDetail({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t.productDetail.shareFacebook}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white active:scale-[0.96]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white active:scale-[0.96]"
               >
                 <FacebookIcon className="h-4 w-4" />
               </a>
@@ -174,7 +174,7 @@ export default async function ProductDetail({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t.productDetail.sharePinterest}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition hover:border-[#E60023] hover:bg-[#E60023] hover:text-white active:scale-[0.96]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:border-[#E60023] hover:bg-[#E60023] hover:text-white active:scale-[0.96]"
               >
                 <PinterestIcon className="h-4 w-4" />
               </a>
@@ -202,7 +202,7 @@ export default async function ProductDetail({
                 <Link
                   key={rp.id}
                   href={`/${unit.slug}/produtos/${rp.slug}`}
-                  className="group w-[180px] shrink-0 snap-start flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.97] sm:w-[220px]"
+                  className="group w-[180px] shrink-0 snap-start flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow,translate,scale] duration-200 ease-out-strong hover-fine:hover:-translate-y-1 hover-fine:hover:border-brand/40 hover-fine:hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.97] sm:w-[220px]"
                 >
                   <div className="relative aspect-square overflow-hidden bg-bg-surface">
                     {rp.image_url ? (
@@ -211,7 +211,7 @@ export default async function ProductDetail({
                         alt={rp.name}
                         fill
                         sizes="25vw"
-                        className="object-cover transition group-hover:scale-105"
+                        className="object-cover hover-fine:group-hover:scale-105 transition-[scale] duration-300 ease-out-strong"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center">

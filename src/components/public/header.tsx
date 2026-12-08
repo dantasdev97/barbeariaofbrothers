@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ChevronDown, Check, ShoppingBag, UserRound } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Calendar, ChevronDown, Check, ShoppingBag, UserRound } from "lucide-react";
 import type { UnitRow } from "@/types/database.types";
 import { useCart } from "@/hooks/useCart";
 import { useUnidade } from "@/hooks/useUnidade";
 import { trackEvent } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
 import { useT } from "@/components/public/locale-provider";
 import { LanguageSwitcher } from "@/components/public/language-switcher";
 import {
@@ -27,10 +28,13 @@ type Props = {
    * quem ainda não tem nenhum.
    */
   hasCard?: boolean;
+  /** Sem barbeiros ativos, a página da equipa está vazia e não entra na navegação. */
+  hasBarbers?: boolean;
 };
 
-export function Header({ unit, units, hasCard = false }: Props) {
+export function Header({ unit, units, hasCard = false, hasBarbers = false }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
   const setSlug = useUnidade((s) => s.setSlug);
   const totalItems = useCart((s) => s.totalItems());
   const { t } = useT();
@@ -43,6 +47,20 @@ export function Header({ unit, units, hasCard = false }: Props) {
     setSlug(slug);
     router.push(`/${slug}`);
   }
+
+  function onBook(source: string) {
+    trackEvent({ type: "booking_click", unit_id: unit.id, meta: { source } });
+  }
+
+  // Navegação local da unidade. Antes não existia: as páginas de equipa e de
+  // contacto só eram alcançáveis a partir da homepage.
+  const localNav = [
+    { href: `${base}#servicos`, label: t.nav.services, match: null },
+    ...(hasBarbers
+      ? [{ href: `${base}/barbeiros`, label: t.nav.team, match: `${base}/barbeiros` }]
+      : []),
+    { href: `${base}/contato`, label: t.nav.contact, match: `${base}/contato` },
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-xl">
@@ -59,7 +77,7 @@ export function Header({ unit, units, hasCard = false }: Props) {
           />
           <div className="hidden sm:block">
             <div className="font-heading text-[13px] font-bold uppercase tracking-[0.04em] leading-none text-foreground">
-              Barbearia Brothers
+              Barbearia Of Brothers
             </div>
             <div className="mt-0.5 text-[11px] leading-none text-muted-foreground">
               {t.header.unitLabel} {unitNum}
@@ -67,13 +85,11 @@ export function Header({ unit, units, hasCard = false }: Props) {
           </div>
         </Link>
 
-
-
         {/* Actions */}
         <div className="flex items-center gap-2">
           {/* Unit switcher dropdown */}
           <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex items-center gap-2 rounded-full border border-border px-3.5 py-2 text-[13px] font-medium transition hover:border-foreground">
+            <DropdownMenuTrigger className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border px-3 py-2 text-[13px] font-medium transition-colors duration-150 hover-fine:hover:border-foreground sm:px-3.5">
               <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_0_3px_rgba(243,146,0,0.2)]" />
               {t.header.unitLabel} {unitNum}
               <ChevronDown className="h-4 w-4 text-muted-foreground" />
@@ -94,20 +110,14 @@ export function Header({ unit, units, hasCard = false }: Props) {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Book now */}
+          {/* Book now — desktop. No telemóvel vive na barra local, abaixo. */}
           {unit.buk_url && (
             <a
               href={unit.buk_url}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() =>
-                trackEvent({
-                  type: "booking_click",
-                  unit_id: unit.id,
-                  meta: { source: "header" },
-                })
-              }
-              className="hidden rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background transition hover:bg-brand hover:text-[#1a1410] sm:inline-flex"
+              onClick={() => onBook("header")}
+              className="hidden rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background transition-[background-color,color,scale] duration-150 ease-out-strong hover-fine:hover:bg-brand hover-fine:hover:text-[#1a1410] active:scale-[0.97] sm:inline-flex"
             >
               {t.header.bookNow}
             </a>
@@ -121,7 +131,7 @@ export function Header({ unit, units, hasCard = false }: Props) {
            * login, em vez de voltar a perguntar a barbearia. */}
           <Link
             href={hasCard ? "/minha-conta" : `/programa?unidade=${unit.slug}`}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-foreground transition hover:bg-border"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-foreground transition-colors duration-150 hover-fine:hover:bg-border"
             aria-label={t.header.loyalty}
             title={t.header.loyalty}
           >
@@ -134,7 +144,7 @@ export function Header({ unit, units, hasCard = false }: Props) {
           {/* Cart */}
           <Link
             href={`${base}/carrinho`}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-foreground transition hover:bg-border"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg-surface text-foreground transition-colors duration-150 hover-fine:hover:bg-border"
             aria-label={t.header.cart}
           >
             <ShoppingBag className="h-4 w-4" />
@@ -144,9 +154,54 @@ export function Header({ unit, units, hasCard = false }: Props) {
               </span>
             )}
           </Link>
-
         </div>
       </div>
+
+      {/* ── Barra local ──
+       * O mesmo material translúcido do cabeçalho, separado por uma linha fina.
+       * Links com nome do que contêm (não "Mais"), e a marcação como ação
+       * principal à direita no telemóvel — onde o botão de cima não cabe. */}
+      <nav
+        aria-label={unit.name}
+        className="border-t border-border/60"
+      >
+        <div className="mx-auto flex h-11 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+          <ul className="-ml-2 flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] sm:-ml-3">
+            {localNav.map((item) => {
+              const active = item.match !== null && pathname === item.match;
+              return (
+                <li key={item.href} className="shrink-0">
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "inline-flex h-11 items-center px-2 text-[13px] font-medium tracking-[0.01em] transition-colors duration-150 sm:px-3",
+                      active
+                        ? "text-foreground"
+                        : "text-muted-foreground hover-fine:hover:text-foreground",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          {unit.buk_url && (
+            <a
+              href={unit.buk_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onBook("local-nav")}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[13px] font-semibold text-primary-foreground transition-[background-color,scale] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:bg-brand-hover sm:hidden"
+            >
+              <Calendar className="h-3.5 w-3.5" />
+              {t.header.bookShort}
+            </a>
+          )}
+        </div>
+      </nav>
     </header>
   );
 }

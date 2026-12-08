@@ -12,9 +12,19 @@ import { TrackPageView } from "@/components/public/track-page-view";
 import { formatPrice, formatPriceOrAsk } from "@/lib/utils";
 import { getServerI18n } from "@/lib/i18n/server";
 import { interpolate } from "@/lib/i18n/dictionaries";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildUnitFaq } from "@/lib/seo";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+import { streetLabel } from "@/lib/unit-info";
+import {
+  FaqSection,
+  UnitPriceList,
+  UnitWhere,
+  euroFormatter,
+} from "@/components/public/sections/unit-sections";
 import { MarqueeBand } from "@/components/public/sections/marquee-band";
 import { WhyUs } from "@/components/public/sections/why-us";
+import { OpenStatusBadge } from "@/components/public/open-status";
+import { HeroVideo } from "@/components/public/hero-video";
 
 const BARBER_GRADIENTS = [
   "linear-gradient(135deg, #1a1410, #3a302a)",
@@ -42,7 +52,7 @@ export default async function UnitHome({
   const unit = await getUnitBySlug(unidade);
   if (!unit) notFound();
 
-  const [barbers, products, { dict: t }] = await Promise.all([
+  const [barbers, products, { dict: t, locale }] = await Promise.all([
     getBarbersByUnit(unit.id),
     getProductsByUnit(unit.id),
     getServerI18n(),
@@ -57,12 +67,17 @@ export default async function UnitHome({
     { name: "Início", path: "/" },
     { name: unit.name, path: `/${unit.slug}` },
   ]);
+  const street = streetLabel(unit);
+  // Perguntas visíveis no idioma do visitante; o JSON-LD segue sempre a
+  // versão pt, que é a que o Google indexa.
+  const faq = buildUnitFaq(unit, t, euroFormatter(locale));
+  const faqJsonLd = buildFaqJsonLd(buildUnitFaq(unit, dictionaries.pt, euroFormatter("pt")));
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, faqJsonLd]) }}
       />
       <TrackPageView unitId={unit.id} />
 
@@ -75,15 +90,7 @@ export default async function UnitHome({
       >
         {/* ── Media background (video, or banner image as fallback) ── */}
         {hasVideo && (
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            src={unit.hero_video_url!}
-            className="absolute inset-0 h-full w-full object-cover"
-            aria-hidden="true"
-          />
+          <HeroVideo src={unit.hero_video_url!} poster={unit.banner_url ?? undefined} />
         )}
         {heroImage && (
           <Image
@@ -109,15 +116,16 @@ export default async function UnitHome({
         {/* ── Content ── */}
         <div className="relative mx-auto max-w-4xl">
           {/* Eyebrow badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-bg-surface/90 px-4 py-2 text-xs font-medium text-foreground/70 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_0_3px_rgba(34,197,94,0.2)]" />
-            {t.hero.openBadge}
-          </div>
+          <OpenStatusBadge hours={unit.hours} className="mb-6" />
 
           {/* Hero title */}
           <h1 className="font-heading text-[56px] font-semibold leading-[0.98] tracking-tight sm:text-[68px] lg:text-[84px]">
-            <span className="mb-3 block font-heading text-[22px] font-medium tracking-widest text-muted-foreground sm:text-[26px] lg:text-[30px]">
+            {/* A rua torna o H1 único por unidade — antes as duas casas tinham
+                exatamente o mesmo. Caixa alta com tracking positivo, como os
+                restantes eyebrows: texto pequeno pede letras mais abertas. */}
+            <span className="mb-4 block text-[13px] font-semibold uppercase leading-snug tracking-[0.14em] text-foreground/70 sm:text-[15px]">
               {t.hero.leadingLine}
+              {street && <> · {street}</>}
             </span>
             {t.hero.tagline1}
             <br />
@@ -141,7 +149,7 @@ export default async function UnitHome({
             />
             <a
               href="#produtos"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-7 py-3.5 text-[15px] font-medium text-foreground transition hover:bg-foreground hover:text-background active:scale-[0.96]"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-7 py-3.5 text-[15px] font-medium text-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:bg-foreground hover:text-background active:scale-[0.96]"
             >
               <ShoppingBag className="h-4 w-4" />
               {t.hero.viewProducts}
@@ -171,7 +179,7 @@ export default async function UnitHome({
 
       <MarqueeBand />
 
-      <WhyUs />
+      <UnitPriceList unit={unit} t={t} locale={locale} servicesHref="/servicos" />
 
       {/* ──────────────────────────── BARBERS ────────────────────────────── */}
       {featuredBarbers.length > 0 && (
@@ -189,7 +197,17 @@ export default async function UnitHome({
               </p>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Com 1 ou 2 barbeiros a grelha de 3 deixava um vazio à direita;
+                centrar mantém o equilíbrio até a equipa crescer. */}
+            <div
+              className={
+                featuredBarbers.length >= 3
+                  ? "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                  : featuredBarbers.length === 2
+                    ? "mx-auto grid w-full max-w-3xl gap-6 sm:grid-cols-2"
+                    : "mx-auto grid w-full max-w-sm gap-6"
+              }
+            >
               {featuredBarbers.map((b, i) => {
                 const gradient = BARBER_GRADIENTS[i % BARBER_GRADIENTS.length];
                 const initials = getInitials(b.name);
@@ -197,7 +215,7 @@ export default async function UnitHome({
                 return (
                   <article
                     key={b.id}
-                    className="group overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.98]"
+                    className="group overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow,translate,scale] duration-200 ease-out-strong hover-fine:hover:-translate-y-1 hover-fine:hover:border-brand/40 hover-fine:hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.98]"
                   >
                     <div
                       className="relative flex aspect-[4/5] items-center justify-center overflow-hidden"
@@ -216,7 +234,7 @@ export default async function UnitHome({
                           alt={b.name}
                           fill
                           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                          className="object-cover transition duration-500 group-hover:scale-105"
+                          className="object-cover hover-fine:group-hover:scale-105 transition-[scale] duration-300 ease-out-strong"
                         />
                       ) : (
                         <span className="relative font-heading text-[96px] font-bold tracking-tighter text-white/90">
@@ -236,9 +254,12 @@ export default async function UnitHome({
                       <h3 className="font-heading text-[26px] font-semibold tracking-tight">
                         {b.name}
                       </h3>
-                      <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                        {interpolate(t.team.specialistIn, { speciality: b.speciality ?? t.team.defaultSpeciality })}
-                      </p>
+                      {/* Só com especialidade real — sem ela a frase inventava uma. */}
+                      {b.speciality && (
+                        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+                          {interpolate(t.team.specialistIn, { speciality: b.speciality })}
+                        </p>
+                      )}
                       {/* `flex-wrap`: o BookingButton traz `shrink-0
                           whitespace-nowrap` do buttonVariants, por isso não
                           encolhe. A 360px a linha somava ~294px num corpo de
@@ -255,7 +276,7 @@ export default async function UnitHome({
                             href={b.socials.instagram}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm text-muted-foreground transition hover:text-brand"
+                            className="text-sm text-muted-foreground transition-colors duration-150 hover:text-brand"
                           >
                             @{b.socials.instagram.split("/").pop()}
                           </a>
@@ -271,7 +292,7 @@ export default async function UnitHome({
               <div className="mt-10 text-center">
                 <Link
                   href={`/${unit.slug}/barbeiros`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                 >
                   {t.team.viewAll}
                 </Link>
@@ -281,9 +302,11 @@ export default async function UnitHome({
         </section>
       )}
 
+      <UnitWhere unit={unit} t={t} />
+
       {/* ──────────────────────────── PRODUCTS ───────────────────────────── */}
       {products.length > 0 && (
-        <section id="produtos" className="scroll-mt-24 px-4 py-24 sm:px-6">
+        <section id="produtos" className="scroll-mt-32 px-4 py-24 sm:px-6">
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto mb-14 max-w-2xl text-center">
               <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
@@ -314,7 +337,7 @@ export default async function UnitHome({
                   <Link
                     key={p.id}
                     href={`/${unit.slug}/produtos/${p.slug}`}
-                    className="group w-[200px] shrink-0 snap-start flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.97] sm:w-[230px]"
+                    className="group w-[200px] shrink-0 snap-start flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow,translate,scale] duration-200 ease-out-strong hover-fine:hover:-translate-y-1 hover-fine:hover:border-brand/40 hover-fine:hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.97] sm:w-[230px]"
                   >
                     <div className="relative aspect-square overflow-hidden bg-bg-surface">
                       {p.image_url ? (
@@ -364,6 +387,10 @@ export default async function UnitHome({
           </div>
         </section>
       )}
+
+      <WhyUs />
+
+      <FaqSection items={faq} t={t} />
     </>
   );
 }

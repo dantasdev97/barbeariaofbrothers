@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/utils";
 import { LEGAL_UPDATED } from "@/lib/seo";
+import { SERVICE_PAGES } from "@/lib/catalog/paginas-servico";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Era `force-dynamic`, o que regerava o sitemap (e as queries todas ao Supabase)
@@ -13,6 +14,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/"), priority: 1, changeFrequency: "weekly" },
     { url: absoluteUrl("/privacidade"), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl("/termos"), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
+    // Páginas de serviço: estáticas, não dependem da base de dados.
+    { url: absoluteUrl("/servicos"), priority: 0.8, changeFrequency: "monthly" },
+    ...SERVICE_PAGES.map((p) => ({
+      url: absoluteUrl(`/servicos/${p.slug}`),
+      priority: 0.8,
+      changeFrequency: "monthly" as const,
+    })),
   ];
 
   try {
@@ -21,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from("units")
       .select("slug, created_at")
       .eq("active", true);
+    // Inclui o slug da unidade: a página /barbeiros só entra se tiver equipa.
     const { data: barbers } = await sb
       .from("barbers")
       .select("slug, units!inner(slug)")
@@ -30,14 +39,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select("slug, units!inner(slug)")
       .eq("active", true);
 
+    const unitsWithTeam = new Set(
+      ((barbers ?? []) as unknown as { units: { slug: string } }[]).map((b) => b.units.slug),
+    );
     for (const u of (units ?? []) as unknown as { slug: string; created_at: string | null }[]) {
       const base = `/${u.slug}`;
-      const lastModified = u.created_at ? new Date(u.created_at) : undefined;
+      // `created_at` nunca muda e mentia sobre a última alteração. Sem data
+      // real de atualização, é melhor não declarar nenhuma.
       entries.push(
-        { url: absoluteUrl(base), lastModified, priority: 0.9, changeFrequency: "weekly" },
-        { url: absoluteUrl(`${base}/barbeiros`), lastModified, priority: 0.8, changeFrequency: "weekly" },
-        { url: absoluteUrl(`${base}/contato`), lastModified, priority: 0.5, changeFrequency: "monthly" },
+        { url: absoluteUrl(base), priority: 0.9, changeFrequency: "weekly" },
+        { url: absoluteUrl(`${base}/contato`), priority: 0.6, changeFrequency: "monthly" },
       );
+      if (unitsWithTeam.has(u.slug)) {
+        entries.push({ url: absoluteUrl(`${base}/barbeiros`), priority: 0.7, changeFrequency: "monthly" });
+      }
     }
     // `barbers` e `products` não têm coluna de timestamp, por isso ficam sem
     // `lastModified` em vez de levarem uma data inventada. Acrescentar

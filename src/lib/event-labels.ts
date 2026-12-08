@@ -87,6 +87,8 @@ export const EVENT_META: Record<string, { label: string; tone: EventTone }> = {
   whatsapp_checkout: { label: "WhatsApp", tone: "green" },
   booking_click: { label: "Agendamento", tone: "green" },
   loyalty_click: { label: "Pontos", tone: "brand" },
+  phone_click: { label: "Telefone", tone: "green" },
+  whatsapp_click: { label: "WhatsApp", tone: "green" },
 };
 
 export function eventMeta(type: EventType | string) {
