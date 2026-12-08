@@ -26,7 +26,8 @@ export async function Footer({ unit, hasBarbers = false }: Props) {
   const phone = unit.phone ?? unit.whatsapp;
   const nav = [
     { href: base, label: t.nav.home },
-    { href: `${base}#servicos`, label: t.nav.services },
+    // Página geral de serviços: liga as páginas de unidade às de serviço.
+    { href: "/servicos", label: t.nav.services },
     ...(hasBarbers ? [{ href: `${base}/barbeiros`, label: t.nav.team }] : []),
     { href: `${base}/contato`, label: t.nav.contact },
   ];

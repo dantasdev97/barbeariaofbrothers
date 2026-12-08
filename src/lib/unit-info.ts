@@ -41,6 +41,16 @@ export function streetLabel(unit: Pick<UnitRow, "address">): string | null {
     .trim();
 }
 
+/**
+ * Número da unidade ("1", "2"), como o seletor do header o mostra. Os nomes na
+ * base de dados são "Barbearia Of Brothers" e "Barbearia Of Brothers 2", o que
+ * fora da página da própria unidade se lê mal — "Unidade 2" é o que as pessoas
+ * dizem.
+ */
+export function unitNumber(unit: Pick<UnitRow, "name" | "slug">): string {
+  return unit.name.match(/(\d+)\s*$/)?.[1] ?? unit.slug.match(/(\d+)$/)?.[1] ?? "1";
+}
+
 export const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export type DayKey = (typeof DAY_KEYS)[number];
 

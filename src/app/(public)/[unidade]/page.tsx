@@ -186,7 +186,7 @@ export default async function UnitHome({
 
       <MarqueeBand />
 
-      <UnitPriceList unit={unit} t={t} locale={locale} />
+      <UnitPriceList unit={unit} t={t} locale={locale} servicesHref="/servicos" />
 
       {/* ──────────────────────────── BARBERS ────────────────────────────── */}
       {featuredBarbers.length > 0 && (

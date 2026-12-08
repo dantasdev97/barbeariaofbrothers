@@ -20,7 +20,7 @@ export function euroFormatter(locale: Locale) {
   return (n: number) => nf.format(n);
 }
 
-function SectionHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
+export function SectionHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
   return (
     <div className="mx-auto mb-12 max-w-2xl text-center">
       <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">{eyebrow}</p>
@@ -44,25 +44,38 @@ export function UnitPriceList({
   t,
   locale,
   servicesHref,
+  id = "servicos",
+  heading,
+  servicesLabel,
+  bookLabel,
 }: {
   unit: UnitRow;
   t: Dictionary;
   locale: Locale;
   /** Link para a página geral de serviços, quando existir. */
   servicesHref?: string;
+  /** Âncora da secção; a página /servicos mostra duas e precisa de ids distintos. */
+  id?: string;
+  /** Substitui o cabeçalho "Preçário desta unidade" fora da página da unidade. */
+  heading?: { eyebrow: string; title: string; subtitle?: string };
+  /** Texto do link `servicesHref`; por omissão "Ver todos os serviços e preços". */
+  servicesLabel?: string;
+  /** Rótulo fixo do botão, para páginas que não seguem o idioma do visitante. */
+  bookLabel?: string;
 }) {
   const catalog = getUnitCatalog(unit.slug);
   if (!catalog) return null;
   const fmt = euroFormatter(locale);
+  const h = heading ?? {
+    eyebrow: t.unitPage.pricesEyebrow,
+    title: t.unitPage.pricesTitle,
+    subtitle: t.unitPage.pricesSubtitle,
+  };
 
   return (
-    <section id="servicos" className="scroll-mt-32 px-4 py-24 sm:px-6">
+    <section id={id} className="scroll-mt-32 px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <SectionHeader
-          eyebrow={t.unitPage.pricesEyebrow}
-          title={t.unitPage.pricesTitle}
-          subtitle={t.unitPage.pricesSubtitle}
-        />
+        <SectionHeader eyebrow={h.eyebrow} title={h.title} subtitle={h.subtitle} />
 
         {/* `columns` em vez de grelha: os grupos têm alturas muito diferentes
             (1 a 9 linhas) e as colunas equilibram-se sozinhas. */}
@@ -90,13 +103,17 @@ export function UnitPriceList({
         </div>
 
         <div className="mt-4 flex flex-col items-center gap-4">
-          <BookingButton unit={unit} className="rounded-full px-7 py-3.5 text-[15px] font-medium" />
+          <BookingButton
+            unit={unit}
+            label={bookLabel}
+            className="rounded-full px-7 py-3.5 text-[15px] font-medium"
+          />
           {servicesHref && (
             <Link
               href={servicesHref}
               className="text-sm font-medium text-muted-foreground transition-colors duration-150 hover-fine:hover:text-foreground"
             >
-              {t.homeLanding.allServices}
+              {servicesLabel ?? t.homeLanding.allServices}
             </Link>
           )}
         </div>

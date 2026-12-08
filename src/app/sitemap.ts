@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/utils";
 import { LEGAL_UPDATED } from "@/lib/seo";
+import { SERVICE_PAGES } from "@/lib/catalog/paginas-servico";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Era `force-dynamic`, o que regerava o sitemap (e as queries todas ao Supabase)
@@ -13,6 +14,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/"), priority: 1, changeFrequency: "weekly" },
     { url: absoluteUrl("/privacidade"), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl("/termos"), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
+    // Páginas de serviço: estáticas, não dependem da base de dados.
+    { url: absoluteUrl("/servicos"), priority: 0.8, changeFrequency: "monthly" },
+    ...SERVICE_PAGES.map((p) => ({
+      url: absoluteUrl(`/servicos/${p.slug}`),
+      priority: 0.8,
+      changeFrequency: "monthly" as const,
+    })),
   ];
 
   try {

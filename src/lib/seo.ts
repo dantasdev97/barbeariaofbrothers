@@ -10,7 +10,14 @@ import {
   priceRange,
   type UnitCatalog,
 } from "@/lib/catalog/servicos";
-import { DAY_KEYS, parseAddress, streetLabel, summarizeHours } from "@/lib/unit-info";
+import { DAY_KEYS, parseAddress, streetLabel, summarizeHours, unitNumber } from "@/lib/unit-info";
+import {
+  SERVICE_PAGES,
+  comboItems,
+  fromPrice,
+  soloItems,
+  type ServicePage,
+} from "@/lib/catalog/paginas-servico";
 
 type PageSeo = {
   title?: string;
@@ -502,4 +509,102 @@ function hoursToSpecification(hours: UnitRow["hours"]) {
     const [opens, closes] = key.split("-");
     return { "@type": "OpeningHoursSpecification", dayOfWeek: days, opens, closes };
   });
+}
+
+/* ───────────────────────────── Páginas de serviço ───────────────────────── */
+
+/** "Unidade 1 (Av. Nossa Senhora de Fátima)" — como as pessoas distinguem as casas. */
+export function unitLabelPt(unit: UnitRow): string {
+  const street = streetLabel(unit);
+  return `Unidade ${unitNumber(unit)}${street ? ` (${street})` : ""}`;
+}
+
+function listItems(items: { name: string; price: number }[]): string {
+  return items.map((i) => `${i.name} ${formatEuro(i.price)}`).join(", ");
+}
+
+/**
+ * FAQ de uma página de serviço. As respostas de preço são montadas a partir do
+ * catálogo de cada unidade: se o Buk mudar, muda `servicos.ts` e as respostas
+ * acompanham. Serve o HTML visível e o JSON-LD.
+ */
+export function buildServiceFaq(page: ServicePage, units: UnitRow[]): FaqItem[] {
+  const perUnit = units
+    .map((u) => ({ u, catalog: getUnitCatalog(u.slug) }))
+    .filter((x): x is { u: UnitRow; catalog: UnitCatalog } => Boolean(x.catalog));
+
+  const items: FaqItem[] = [];
+  const prices = perUnit
+    .map(({ u, catalog }) => ({ u, list: soloItems(catalog, page.family) }))
+    .filter((x) => x.list.length > 0);
+  if (prices.length) {
+    items.push({
+      q: page.priceQ,
+      a: prices.map(({ u, list }) => `${unitLabelPt(u)}: ${listItems(list)}.`).join(" ") +
+        " Os preços são os mesmos que aparecem no Buk ao marcar.",
+    });
+  }
+  const combos = perUnit
+    .map(({ u, catalog }) => ({ u, list: comboItems(catalog, page.family) }))
+    .filter((x) => x.list.length > 0);
+  if (combos.length) {
+    items.push({
+      q: page.combosQ,
+      a: "Sim, com preço próprio. " +
+        combos.map(({ u, list }) => `${unitLabelPt(u)}: ${listItems(list)}.`).join(" "),
+    });
+  }
+  return [...items, ...page.faq];
+}
+
+/**
+ * `Service` com uma `Offer` por linha do preçário de cada unidade, cada uma
+ * oferecida pela `BarberShop` respetiva (o mesmo `@id` das páginas de unidade).
+ */
+export function buildServiceJsonLd(page: ServicePage, units: UnitRow[]) {
+  const url = absoluteUrl(`/servicos/${page.slug}`);
+  const offers = units.flatMap((u) => {
+    const catalog = getUnitCatalog(u.slug);
+    if (!catalog) return [];
+    return [...soloItems(catalog, page.family), ...comboItems(catalog, page.family)].map((i) => ({
+      "@type": "Offer",
+      name: i.name,
+      price: i.price,
+      priceCurrency: "EUR",
+      offeredBy: { "@id": absoluteUrl(`/${u.slug}#salon`) },
+      ...(u.buk_url ? { url: u.buk_url } : {}),
+    }));
+  });
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name: page.name,
+    serviceType: page.name,
+    description: page.lead,
+    url,
+    areaServed: { "@type": "City", name: "Leiria" },
+    provider: units.map((u) => ({ "@id": absoluteUrl(`/${u.slug}#salon`) })),
+    offers,
+  };
+}
+
+/** Lista das páginas de serviço, para a página /servicos. */
+export function buildServicesItemListJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: SERVICE_PAGES.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: p.name,
+      url: absoluteUrl(`/servicos/${p.slug}`),
+    })),
+  };
+}
+
+/** Preço "desde" formatado para títulos e descrições. */
+export function serviceFromPriceLabel(page: ServicePage): string {
+  const p = fromPrice(page.family);
+  return p === null ? "" : formatEuro(p);
 }
