@@ -4,19 +4,32 @@ import { MapPin, MessageCircle, Phone } from "lucide-react";
 import type { UnitRow } from "@/types/database.types";
 import { formatPhonePT } from "@/lib/utils";
 import { getServerI18n } from "@/lib/i18n/server";
+import { summarizeHours } from "@/lib/unit-info";
+import { ContactLink } from "@/components/public/contact-link";
 import {
   FacebookIcon,
   InstagramIcon,
   TikTokIcon,
 } from "@/components/public/social-icons";
 
-type Props = { unit: UnitRow };
+type Props = { unit: UnitRow; hasBarbers?: boolean };
 
-export async function Footer({ unit }: Props) {
+export async function Footer({ unit, hasBarbers = false }: Props) {
   const { dict: t } = await getServerI18n();
   const base = `/${unit.slug}`;
   const unitNum =
     unit.name.replace(/\D/g, "") || unit.slug.replace(/\D/g, "") || "1";
+  // Horário lido da base de dados. Era uma frase fixa no dicionário, que
+  // deixaria de bater certo no dia em que o horário mudasse no admin.
+  const hours = summarizeHours(unit.hours, t.contato.daysShort);
+  // O número de contacto da unidade é o do WhatsApp quando não há fixo.
+  const phone = unit.phone ?? unit.whatsapp;
+  const nav = [
+    { href: base, label: t.nav.home },
+    { href: `${base}#servicos`, label: t.nav.services },
+    ...(hasBarbers ? [{ href: `${base}/barbeiros`, label: t.nav.team }] : []),
+    { href: `${base}/contato`, label: t.nav.contact },
+  ];
 
   return (
     <footer className="mt-0 bg-[#0b1115]">
@@ -38,9 +51,9 @@ export async function Footer({ unit }: Props) {
 
         {/* Unit info */}
         <div>
-          <h4 className="mb-3 font-heading text-[14px] font-semibold uppercase tracking-wider text-white">
+          <h2 className="mb-3 font-heading text-[14px] font-semibold uppercase tracking-wider text-white">
             {t.footer.unitLabel} {unitNum}
-          </h4>
+          </h2>
           <ul className="space-y-2 text-sm text-white/70">
             {unit.address && (
               <li className="flex items-start gap-2">
@@ -48,47 +61,49 @@ export async function Footer({ unit }: Props) {
                 <span>{unit.address}</span>
               </li>
             )}
-            {unit.phone && (
+            {phone && (
               <li>
-                <a
-                  href={`tel:${unit.phone}`}
-                  className="flex items-center gap-2 transition hover:text-brand"
+                <ContactLink
+                  kind="phone"
+                  number={phone}
+                  unitId={unit.id}
+                  source="footer"
+                  className="flex items-center gap-2 transition-colors duration-150 hover-fine:hover:text-brand"
                 >
                   <Phone className="h-4 w-4 text-brand" />
-                  {formatPhonePT(unit.phone)}
-                </a>
+                  {formatPhonePT(phone)}
+                </ContactLink>
               </li>
             )}
             {unit.whatsapp && (
               <li>
-                <a
-                  href={`https://wa.me/${unit.whatsapp.replace(/\D/g, "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 transition hover:text-brand"
+                <ContactLink
+                  kind="whatsapp"
+                  number={unit.whatsapp}
+                  unitId={unit.id}
+                  source="footer"
+                  className="flex items-center gap-2 transition-colors duration-150 hover-fine:hover:text-brand"
                 >
                   <MessageCircle className="h-4 w-4 text-brand" />
-                  WhatsApp · {unit.whatsapp}
-                </a>
+                  WhatsApp
+                </ContactLink>
               </li>
             )}
-            <li className="pt-1 text-white/50">{t.footer.hours}</li>
+            {hours && <li className="pt-1 text-white/50">{hours}</li>}
           </ul>
         </div>
 
         {/* Navigation */}
         <div>
-          <h4 className="mb-3 font-heading text-[14px] font-semibold uppercase tracking-wider text-white">
+          <h2 className="mb-3 font-heading text-[14px] font-semibold uppercase tracking-wider text-white">
             {t.footer.navigate}
-          </h4>
+          </h2>
           <ul className="space-y-2 text-sm text-white/70">
-            {[
-              { href: base, label: t.footer.home },
-            ].map((l) => (
+            {nav.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="transition hover:text-brand"
+                  className="transition-colors duration-150 hover-fine:hover:text-brand"
                 >
                   {l.label}
                 </Link>
@@ -99,9 +114,9 @@ export async function Footer({ unit }: Props) {
 
         {/* Social */}
         <div>
-          <h4 className="mb-3 font-heading text-[14px] font-semibold uppercase tracking-wider text-white">
+          <h2 className="mb-3 font-heading text-[14px] font-semibold uppercase tracking-wider text-white">
             {t.footer.social}
-          </h4>
+          </h2>
           <div className="flex gap-2">
             {unit.socials?.instagram && (
               <a

@@ -1,8 +1,8 @@
-import { Award, CalendarCheck, Package, Scissors } from "lucide-react";
+import { CalendarCheck, History, Package, Scissors } from "lucide-react";
 import { getServerI18n } from "@/lib/i18n/server";
 
 /** Os ícones são posicionalmente acoplados a `t.whyUs.features`. */
-const ICONS = [Award, Scissors, CalendarCheck, Package];
+const ICONS = [History, Scissors, CalendarCheck, Package];
 
 /**
  * Bloco "Porquê nós" — 4 cartões de argumentos.
@@ -39,9 +39,9 @@ export async function WhyUs() {
                 style={{ "--stagger-index": i } as React.CSSProperties}
                 /* Propriedades explícitas em vez de `transition-all`: `all`
                    anima também o que dispara layout, e é mais caro. */
-                className="group/why flex flex-col gap-4 rounded-2xl border border-border bg-bg-surface p-6 transition-[border-color,box-shadow,translate] duration-200 ease-out-strong hover:-translate-y-1 hover:border-brand/40 hover:shadow-premium-lg"
+                className="group/why flex flex-col gap-4 rounded-2xl border border-border bg-bg-surface p-6 transition-[border-color,box-shadow,translate] duration-200 ease-out-strong hover-fine:hover:-translate-y-1 hover-fine:hover:border-brand/40 hover-fine:hover:shadow-premium-lg"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors duration-200 group-hover/why:bg-brand group-hover/why:text-primary-foreground">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors duration-200 hover-fine:group-hover/why:bg-brand hover-fine:group-hover/why:text-primary-foreground">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3 className="font-heading text-lg font-semibold leading-snug">

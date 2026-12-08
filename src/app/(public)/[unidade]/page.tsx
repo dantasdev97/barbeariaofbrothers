@@ -15,6 +15,7 @@ import { interpolate } from "@/lib/i18n/dictionaries";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { MarqueeBand } from "@/components/public/sections/marquee-band";
 import { WhyUs } from "@/components/public/sections/why-us";
+import { OpenStatusBadge } from "@/components/public/open-status";
 
 const BARBER_GRADIENTS = [
   "linear-gradient(135deg, #1a1410, #3a302a)",
@@ -109,10 +110,7 @@ export default async function UnitHome({
         {/* ── Content ── */}
         <div className="relative mx-auto max-w-4xl">
           {/* Eyebrow badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-bg-surface/90 px-4 py-2 text-xs font-medium text-foreground/70 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_0_3px_rgba(34,197,94,0.2)]" />
-            {t.hero.openBadge}
-          </div>
+          <OpenStatusBadge hours={unit.hours} className="mb-6" />
 
           {/* Hero title */}
           <h1 className="font-heading text-[56px] font-semibold leading-[0.98] tracking-tight sm:text-[68px] lg:text-[84px]">
@@ -236,9 +234,12 @@ export default async function UnitHome({
                       <h3 className="font-heading text-[26px] font-semibold tracking-tight">
                         {b.name}
                       </h3>
-                      <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                        {interpolate(t.team.specialistIn, { speciality: b.speciality ?? t.team.defaultSpeciality })}
-                      </p>
+                      {/* Só com especialidade real — sem ela a frase inventava uma. */}
+                      {b.speciality && (
+                        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+                          {interpolate(t.team.specialistIn, { speciality: b.speciality })}
+                        </p>
+                      )}
                       {/* `flex-wrap`: o BookingButton traz `shrink-0
                           whitespace-nowrap` do buttonVariants, por isso não
                           encolhe. A 360px a linha somava ~294px num corpo de
@@ -283,7 +284,7 @@ export default async function UnitHome({
 
       {/* ──────────────────────────── PRODUCTS ───────────────────────────── */}
       {products.length > 0 && (
-        <section id="produtos" className="scroll-mt-24 px-4 py-24 sm:px-6">
+        <section id="produtos" className="scroll-mt-32 px-4 py-24 sm:px-6">
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto mb-14 max-w-2xl text-center">
               <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">

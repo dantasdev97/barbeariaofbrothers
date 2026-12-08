@@ -42,11 +42,19 @@ export async function generateMetadata({
   const { unidade } = await params;
   const unit = await getUnitBySlug(unidade);
   if (!unit) return notFoundMetadata("Unidade não encontrada");
-  return buildUnitMetadata(unit, {
+  const barbers = await getBarbersByUnit(unit.id);
+  const names = barbers.map((b) => b.name.split(" ")[0]);
+  const meta = buildUnitMetadata(unit, {
     title: buildUnitPageTitle("Barbeiros", unit),
-    description: `Conheça a equipa de ${unit.name}, em Leiria. Profissionais certificados, prontos para o atender.`,
+    description: names.length
+      ? `A equipa de ${unit.name}, em Leiria: ${names.join(", ")}. Escolha o seu barbeiro e marque online.`
+      : `A equipa de ${unit.name}, em Leiria.`,
     path: `/${unit.slug}/barbeiros`,
   });
+  // Sem barbeiros ativos a página é só "em breve": fica fora do índice (e do
+  // sitemap) até haver equipa, mas os links continuam a ser seguidos.
+  if (!barbers.length) return { ...meta, robots: { index: false, follow: true } };
+  return meta;
 }
 
 export default async function BarbeirosPage({

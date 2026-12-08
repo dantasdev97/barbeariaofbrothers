@@ -10,6 +10,8 @@ export type Dictionary = {
   header: {
     unitLabel: string;
     bookNow: string;
+    /** Versão curta para a barra local no telemóvel. */
+    bookShort: string;
     cart: string;
     language: string;
     /** Rótulo acessível do ícone que leva ao cartão fidelidade. */
@@ -19,7 +21,10 @@ export type Dictionary = {
     leadingLine: string;
     tagline1: string;
     tagline2: string;
-    openBadge: string;
+    /** Estado calculado a partir do horário real. `{time}`, `{day}`. */
+    openUntil: string;
+    opensToday: string;
+    opensOn: string;
     viewProducts: string;
     bookWith: string;
     subtext: string;
@@ -37,7 +42,6 @@ export type Dictionary = {
     navigate: string;
     home: string;
     social: string;
-    hours: string;
     rights: string;
     privacy: string;
     terms: string;
@@ -62,7 +66,10 @@ export type Dictionary = {
     servicesEyebrow: string;
     servicesTitle: string;
     servicesSubtitle: string;
+    /** Alinhado por posição com `SERVICE_TILES` em src/lib/catalog/paginas-servico.ts. */
     services: string[];
+    fromPrice: string;
+    allServices: string;
     unitsEyebrow: string;
     unitsTitle: string;
     unitsSubtitle: string;
@@ -125,6 +132,44 @@ export type Dictionary = {
       sat: string;
       sun: string;
     };
+    daysShort: {
+      mon: string;
+      tue: string;
+      wed: string;
+      thu: string;
+      fri: string;
+      sat: string;
+      sun: string;
+    };
+  };
+  nav: {
+    services: string;
+    team: string;
+    contact: string;
+    home: string;
+  };
+  unitPage: {
+    pricesEyebrow: string;
+    pricesTitle: string;
+    pricesSubtitle: string;
+    groups: { cortes: string; combos: string; barba: string; outros: string };
+    whereEyebrow: string;
+    whereTitle: string;
+    faqEyebrow: string;
+    faqTitle: string;
+  };
+  /** Perguntas frequentes da página de unidade. Respostas só com dados reais. */
+  faq: {
+    qBook: string;
+    aBook: string;
+    qFade: string;
+    aFade: string;
+    qBeard: string;
+    aBeard: string;
+    qHours: string;
+    aHours: string;
+    qWhere: string;
+    aWhere: string;
   };
   productDetail: {
     back: string;
@@ -173,6 +218,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     header: {
       unitLabel: "Unidade",
       bookNow: "Agendar agora",
+      bookShort: "Agendar",
       cart: "Carrinho",
       language: "Idioma",
       loyalty: "Cartão fidelidade",
@@ -181,10 +227,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       leadingLine: "Barbearia em Leiria",
       tagline1: "Cortes que ficam.",
       tagline2: "Estilo que dura.",
-      openBadge: "Aberto hoje · 09:30 — 19:30",
+      openUntil: "Aberto agora · fecha às {time}",
+      opensToday: "Fechado agora · abre hoje às {time}",
+      opensOn: "Fechado · abre {day} às {time}",
       viewProducts: "Ver produtos",
       bookWith: "Agendar com {name}",
-      subtext: "{years}+ anos de experiência, equipa premiada e produtos profissionais.",
+      subtext: "{years}+ anos a cortar em Leiria. Corte, degradê e barba, com marcação online.",
     },
     cta: {
       book: "Agendar corte",
@@ -192,13 +240,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       getPoints: "Obter pontos",
     },
     footer: {
-      since: "Barbearia Brothers · Desde 2012",
+      since: "Barbearia Of Brothers · Desde 2012",
       unitLabel: "Unidade",
       navigate: "Navegar",
       home: "Início",
       social: "Social",
-      hours: "Seg — Sáb · 09:30 — 19:30",
-      rights: "© {year} Barbearia Brothers. Todos os direitos reservados.",
+      rights: "© {year} Barbearia Of Brothers. Todos os direitos reservados.",
       privacy: "Privacidade",
       terms: "Termos",
       madeIn: "Feito com ✂ em Leiria",
@@ -215,7 +262,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     homeLanding: {
       h1: "Barbearia em Leiria desde 2012",
       intro:
-        "A Of Brothers é uma barbearia em Leiria com duas unidades. Corte, barba, degradê e acabamentos de precisão, por uma equipa certificada. Agende online em menos de um minuto.",
+        "A Of Brothers é uma barbearia em Leiria com duas unidades. Degradê, corte tradicional e barba, com marcação online em menos de um minuto.",
       chooseUnit: "Escolha a sua unidade",
       chooseUnitSubtitle:
         "Somos duas casas em Leiria. Escolha a mais perto de si para agendar, conhecer a equipa e ver os produtos.",
@@ -224,13 +271,15 @@ export const dictionaries: Record<Locale, Dictionary> = {
       servicesSubtitle:
         "Do corte clássico ao degradê moderno, com o tempo que cada detalhe exige.",
       services: [
-        "Corte de cabelo",
-        "Barba",
         "Degradê",
+        "Corte tradicional",
+        "Barba",
+        "Barboterapia",
         "Sobrancelha",
-        "Navalha",
-        "Pigmentação",
+        "Combos",
       ],
+      fromPrice: "desde {price}",
+      allServices: "Ver todos os serviços e preços →",
       unitsEyebrow: "05 — Onde estamos",
       unitsTitle: "As nossas unidades em Leiria.",
       unitsSubtitle: "Moradas, horários e contactos das duas casas.",
@@ -240,12 +289,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       hoursTitle: "Horário",
     },
     marquee: [
-      "CORTE CLÁSSICO",
-      "BARBA TERAPÊUTICA",
-      "SOBRANCELHA",
       "DEGRADÊ",
-      "NAVALHA",
-      "PIGMENTAÇÃO",
+      "CORTE TRADICIONAL",
+      "BARBA",
+      "BARBOTERAPIA",
+      "SOBRANCELHA",
+      "COMBOS",
     ],
     stats: {
       years: "anos abertos",
@@ -258,20 +307,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
         "Desde 2012 que ajudamos os homens de Leiria a sentirem-se bem na pele. Aqui não há pressa — há ritual.",
       features: [
         {
-          title: "Mais de 13 anos de experiência",
-          desc: "Abrimos em 2012 e nunca parámos. Milhares de clientes satisfeitos confirmam o que fazemos todos os dias.",
+          title: "Desde 2012 em Leiria",
+          desc: "Abrimos em 2012 e continuamos no mesmo ofício: cortes e barbas feitos com o tempo que pedem.",
         },
         {
-          title: "Equipa especializada",
-          desc: "Barbeiros certificados em cortes modernos, degradê, barba e acabamentos de precisão. Cada detalhe conta.",
+          title: "Equipa dedicada",
+          desc: "Barbeiros focados em degradê, corte tradicional e barba. Cada um com o seu estilo.",
         },
         {
           title: "Marcação em 1 minuto",
-          desc: "Agenda online pelo Buk quando quiseres. Sem esperas ao telefone, sem surpresas — só o teu horário reservado.",
+          desc: "Marque online pelo Buk quando quiser. Sem esperas ao telefone — só o seu horário reservado.",
         },
         {
           title: "Produtos profissionais",
-          desc: "Usamos e vendemos as mesmas marcas de referência que os melhores salões de Portugal. Leva a experiência para casa.",
+          desc: "Os produtos que usamos na cadeira estão à venda. Leve a experiência para casa.",
         },
       ],
     },
@@ -279,28 +328,28 @@ export const dictionaries: Record<Locale, Dictionary> = {
       eyebrow: "03 — A equipa",
       title: "Os barbeiros desta unidade.",
       subtitle:
-        "Escolhe um profissional e agenda diretamente. Cada barbeiro tem o seu estilo e a sua agenda.",
+        "Escolha um profissional e marque diretamente. Cada barbeiro tem o seu estilo e a sua agenda.",
       viewAll: "Ver todos os barbeiros →",
-      specialistIn: "Especialista em {speciality} com anos de experiência na unidade.",
+      specialistIn: "Especialista em {speciality}.",
       defaultSpeciality: "corte e barba",
     },
     shop: {
       eyebrow: "04 — Loja",
       title: "Produtos profissionais à venda.",
       subtitle:
-        "Os mesmos produtos que usamos no salão. Encomenda via WhatsApp e levanta na unidade ou recebe em casa.",
+        "Os mesmos produtos que usamos no salão. Encomende por WhatsApp e levante na unidade ou receba em casa.",
       soldOut: "Esgotado",
     },
     barbeirosPage: {
       eyebrow: "A equipa",
       title: "Os nossos barbeiros.",
       subtitle:
-        "Profissionais certificados com anos de experiência. Escolhe um e agenda diretamente online.",
+        "Escolha o seu barbeiro e marque diretamente online.",
       comingSoon: "Em breve a nossa equipa estará disponível aqui.",
     },
     barberDetail: {
       back: "Voltar aos barbeiros",
-      bookIntro: "Agenda diretamente com {name} e escolhe o dia e hora que preferes.",
+      bookIntro: "Marque diretamente com {name} e escolha o dia e a hora que preferir.",
     },
     contato: {
       eyebrow: "Contacto",
@@ -325,6 +374,35 @@ export const dictionaries: Record<Locale, Dictionary> = {
         sat: "Sábado",
         sun: "Domingo",
       },
+      daysShort: { mon: "Seg", tue: "Ter", wed: "Qua", thu: "Qui", fri: "Sex", sat: "Sáb", sun: "Dom" },
+    },
+    nav: {
+      services: "Serviços",
+      team: "Equipa",
+      contact: "Contacto",
+      home: "Início",
+    },
+    unitPage: {
+      pricesEyebrow: "Serviços e preços",
+      pricesTitle: "Preçário desta unidade.",
+      pricesSubtitle: "Os mesmos preços que vê ao marcar no Buk.",
+      groups: { cortes: "Cortes", combos: "Combos", barba: "Barba", outros: "Outros serviços" },
+      whereEyebrow: "Onde estamos",
+      whereTitle: "Morada, horário e contactos.",
+      faqEyebrow: "Perguntas frequentes",
+      faqTitle: "O que nos perguntam.",
+    },
+    faq: {
+      qBook: "Como marco na {unit}?",
+      aBook: "Online, pelo Buk da unidade, no botão «{cta}». Escolha o serviço, o dia e a hora.",
+      qFade: "Quanto custa um degradê na {unit}?",
+      aFade: "O degradê custa {price}. Com barba tradicional, {combo}.",
+      qBeard: "Quanto custa a barba na {unit}?",
+      aBeard: "A partir de {price}.",
+      qHours: "Qual é o horário da {unit}?",
+      aHours: "{hours}.",
+      qWhere: "Onde fica a {unit}?",
+      aWhere: "Na {address}.",
     },
     productDetail: {
       back: "Voltar aos produtos",
@@ -371,6 +449,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     header: {
       unitLabel: "Unit",
       bookNow: "Book now",
+      bookShort: "Book",
       cart: "Cart",
       language: "Language",
       loyalty: "Loyalty card",
@@ -379,10 +458,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       leadingLine: "Barbershop in Leiria",
       tagline1: "Cuts that last.",
       tagline2: "Style that endures.",
-      openBadge: "Open today · 9:30 AM — 7:30 PM",
+      openUntil: "Open now · closes at {time}",
+      opensToday: "Closed now · opens today at {time}",
+      opensOn: "Closed · opens {day} at {time}",
       viewProducts: "View products",
       bookWith: "Book with {name}",
-      subtext: "{years}+ years of experience, an award-winning team and professional products.",
+      subtext: "{years}+ years cutting in Leiria. Haircuts, fades and beards, with online booking.",
     },
     cta: {
       book: "Book a haircut",
@@ -390,13 +471,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       getPoints: "Get points",
     },
     footer: {
-      since: "Barbearia Brothers · Since 2012",
+      since: "Barbearia Of Brothers · Since 2012",
       unitLabel: "Unit",
       navigate: "Navigate",
       home: "Home",
       social: "Social",
-      hours: "Mon — Sat · 9:30 AM — 7:30 PM",
-      rights: "© {year} Barbearia Brothers. All rights reserved.",
+      rights: "© {year} Barbearia Of Brothers. All rights reserved.",
       privacy: "Privacy",
       terms: "Terms",
       madeIn: "Made with ✂ in Leiria",
@@ -413,7 +493,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     homeLanding: {
       h1: "Barbershop in Leiria since 2012",
       intro:
-        "Of Brothers is a barbershop in Leiria with two locations. Haircuts, beard work, fades and precision finishes by a certified team. Book online in under a minute.",
+        "Of Brothers is a barbershop in Leiria with two locations. Fades, classic cuts and beards, with online booking in under a minute.",
       chooseUnit: "Choose your location",
       chooseUnitSubtitle:
         "We have two shops in Leiria. Pick the closest one to book, meet the team and browse products.",
@@ -422,13 +502,15 @@ export const dictionaries: Record<Locale, Dictionary> = {
       servicesSubtitle:
         "From the classic cut to the modern fade, with the time each detail deserves.",
       services: [
-        "Haircut",
-        "Beard",
         "Fade",
-        "Eyebrow",
-        "Straight razor",
-        "Pigmentation",
+        "Classic cut",
+        "Beard",
+        "Beard therapy",
+        "Eyebrows",
+        "Combos",
       ],
+      fromPrice: "from {price}",
+      allServices: "See all services and prices →",
       unitsEyebrow: "05 — Where we are",
       unitsTitle: "Our locations in Leiria.",
       unitsSubtitle: "Addresses, opening hours and contacts for both shops.",
@@ -438,12 +520,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       hoursTitle: "Opening hours",
     },
     marquee: [
-      "CLASSIC CUT",
-      "THERAPEUTIC BEARD",
-      "EYEBROW",
       "FADE",
-      "STRAIGHT RAZOR",
-      "PIGMENTATION",
+      "CLASSIC CUT",
+      "BEARD",
+      "BEARD THERAPY",
+      "EYEBROWS",
+      "COMBOS",
     ],
     stats: {
       years: "years open",
@@ -456,20 +538,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
         "Since 2012 we've helped the men of Leiria feel good in their own skin. There's no rush here — only ritual.",
       features: [
         {
-          title: "13+ years of experience",
-          desc: "We opened in 2012 and never stopped. Thousands of satisfied clients confirm what we do every day.",
+          title: "In Leiria since 2012",
+          desc: "We opened in 2012 and we're still at the same craft: cuts and beards done with the time they need.",
         },
         {
-          title: "Specialised team",
-          desc: "Barbers certified in modern cuts, fades, beards and precision finishes. Every detail counts.",
+          title: "Dedicated team",
+          desc: "Barbers focused on fades, classic cuts and beards. Each with their own style.",
         },
         {
           title: "Book in 1 minute",
-          desc: "Book online via Buk whenever you like. No waiting on the phone, no surprises — just your reserved slot.",
+          desc: "Book online via Buk whenever you like. No waiting on the phone — just your reserved slot.",
         },
         {
           title: "Professional products",
-          desc: "We use and sell the same reference brands as the best salons in Portugal. Take the experience home.",
+          desc: "The products we use in the chair are for sale. Take the experience home.",
         },
       ],
     },
@@ -478,7 +560,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       title: "The barbers at this unit.",
       subtitle: "Pick a professional and book directly. Every barber has their own style and schedule.",
       viewAll: "See all barbers →",
-      specialistIn: "Specialist in {speciality} with years of experience at the unit.",
+      specialistIn: "Specialist in {speciality}.",
       defaultSpeciality: "haircuts and beards",
     },
     shop: {
@@ -490,7 +572,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barbeirosPage: {
       eyebrow: "The team",
       title: "Our barbers.",
-      subtitle: "Certified professionals with years of experience. Pick one and book directly online.",
+      subtitle: "Choose your barber and book directly online.",
       comingSoon: "Our team will be available here soon.",
     },
     barberDetail: {
@@ -520,6 +602,35 @@ export const dictionaries: Record<Locale, Dictionary> = {
         sat: "Saturday",
         sun: "Sunday",
       },
+      daysShort: { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" },
+    },
+    nav: {
+      services: "Services",
+      team: "Team",
+      contact: "Contact",
+      home: "Home",
+    },
+    unitPage: {
+      pricesEyebrow: "Services and prices",
+      pricesTitle: "Price list for this location.",
+      pricesSubtitle: "The same prices you see when booking on Buk.",
+      groups: { cortes: "Haircuts", combos: "Combos", barba: "Beard", outros: "Other services" },
+      whereEyebrow: "Where we are",
+      whereTitle: "Address, hours and contacts.",
+      faqEyebrow: "FAQ",
+      faqTitle: "What people ask us.",
+    },
+    faq: {
+      qBook: "How do I book at {unit}?",
+      aBook: "Online, through the location's Buk page, using the “{cta}” button. Choose the service, day and time.",
+      qFade: "How much is a fade at {unit}?",
+      aFade: "A fade costs {price}. With a traditional beard, {combo}.",
+      qBeard: "How much is a beard at {unit}?",
+      aBeard: "From {price}.",
+      qHours: "What are the opening hours at {unit}?",
+      aHours: "{hours}.",
+      qWhere: "Where is {unit}?",
+      aWhere: "At {address}.",
     },
     productDetail: {
       back: "Back to products",
@@ -566,6 +677,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     header: {
       unitLabel: "Unité",
       bookNow: "Réserver",
+      bookShort: "Réserver",
       cart: "Panier",
       language: "Langue",
       loyalty: "Carte de fidélité",
@@ -574,10 +686,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       leadingLine: "Barbier à Leiria",
       tagline1: "Des coupes qui durent.",
       tagline2: "Un style qui dure.",
-      openBadge: "Ouvert aujourd'hui · 9h30 — 19h30",
+      openUntil: "Ouvert · ferme à {time}",
+      opensToday: "Fermé · ouvre aujourd'hui à {time}",
+      opensOn: "Fermé · ouvre {day} à {time}",
       viewProducts: "Voir les produits",
       bookWith: "Réserver avec {name}",
-      subtext: "{years}+ ans d'expérience, une équipe primée et des produits professionnels.",
+      subtext: "{years}+ ans à Leiria. Coupe, dégradé et barbe, avec réservation en ligne.",
     },
     cta: {
       book: "Réserver une coupe",
@@ -585,13 +699,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       getPoints: "Obtenir des points",
     },
     footer: {
-      since: "Barbearia Brothers · Depuis 2012",
+      since: "Barbearia Of Brothers · Depuis 2012",
       unitLabel: "Unité",
       navigate: "Navigation",
       home: "Accueil",
       social: "Réseaux",
-      hours: "Lun — Sam · 9h30 — 19h30",
-      rights: "© {year} Barbearia Brothers. Tous droits réservés.",
+      rights: "© {year} Barbearia Of Brothers. Tous droits réservés.",
       privacy: "Confidentialité",
       terms: "Conditions",
       madeIn: "Fait avec ✂ à Leiria",
@@ -608,7 +721,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     homeLanding: {
       h1: "Barbier à Leiria depuis 2012",
       intro:
-        "Of Brothers est un salon de barbier à Leiria avec deux adresses. Coupe, barbe, dégradé et finitions de précision par une équipe certifiée. Réservez en ligne en moins d'une minute.",
+        "Of Brothers est un salon de barbier à Leiria avec deux adresses. Dégradé, coupe classique et barbe, avec réservation en ligne en moins d'une minute.",
       chooseUnit: "Choisissez votre salon",
       chooseUnitSubtitle:
         "Nous avons deux salons à Leiria. Choisissez le plus proche pour réserver, découvrir l'équipe et voir les produits.",
@@ -617,13 +730,15 @@ export const dictionaries: Record<Locale, Dictionary> = {
       servicesSubtitle:
         "De la coupe classique au dégradé moderne, avec le temps que chaque détail mérite.",
       services: [
-        "Coupe de cheveux",
-        "Barbe",
         "Dégradé",
+        "Coupe classique",
+        "Barbe",
+        "Soin de barbe",
         "Sourcils",
-        "Rasoir",
-        "Pigmentation",
+        "Formules",
       ],
+      fromPrice: "dès {price}",
+      allServices: "Voir toutes les prestations et tarifs →",
       unitsEyebrow: "05 — Où nous trouver",
       unitsTitle: "Nos salons à Leiria.",
       unitsSubtitle: "Adresses, horaires et contacts des deux salons.",
@@ -633,12 +748,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       hoursTitle: "Horaires",
     },
     marquee: [
-      "COUPE CLASSIQUE",
-      "BARBE THÉRAPEUTIQUE",
-      "SOURCILS",
       "DÉGRADÉ",
-      "RASOIR",
-      "PIGMENTATION",
+      "COUPE CLASSIQUE",
+      "BARBE",
+      "SOIN DE BARBE",
+      "SOURCILS",
+      "FORMULES",
     ],
     stats: {
       years: "ans d'activité",
@@ -651,20 +766,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
         "Depuis 2012, nous aidons les hommes de Leiria à se sentir bien dans leur peau. Ici, pas de précipitation — juste un rituel.",
       features: [
         {
-          title: "Plus de 13 ans d'expérience",
-          desc: "Ouverts depuis 2012, nous n'avons jamais arrêté. Des milliers de clients satisfaits confirment ce que nous faisons chaque jour.",
+          title: "À Leiria depuis 2012",
+          desc: "Ouverts depuis 2012, toujours fidèles au même métier : coupes et barbes réalisées avec le temps qu'il faut.",
         },
         {
-          title: "Équipe spécialisée",
-          desc: "Barbiers certifiés en coupes modernes, dégradés, barbe et finitions de précision. Chaque détail compte.",
+          title: "Équipe dédiée",
+          desc: "Des barbiers spécialisés en dégradé, coupe classique et barbe. Chacun avec son style.",
         },
         {
           title: "Réservation en 1 minute",
-          desc: "Réservez en ligne via Buk quand vous voulez. Pas d'attente au téléphone, pas de surprise — juste votre créneau réservé.",
+          desc: "Réservez en ligne via Buk quand vous voulez. Pas d'attente au téléphone — juste votre créneau réservé.",
         },
         {
           title: "Produits professionnels",
-          desc: "Nous utilisons et vendons les mêmes marques de référence que les meilleurs salons du Portugal. Emportez l'expérience chez vous.",
+          desc: "Les produits que nous utilisons au fauteuil sont en vente. Prolongez l'expérience chez vous.",
         },
       ],
     },
@@ -673,7 +788,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       title: "Les barbiers de cette unité.",
       subtitle: "Choisissez un professionnel et réservez directement. Chaque barbier a son propre style et son propre agenda.",
       viewAll: "Voir tous les barbiers →",
-      specialistIn: "Spécialiste en {speciality} avec des années d'expérience dans l'unité.",
+      specialistIn: "Spécialiste en {speciality}.",
       defaultSpeciality: "coupe et barbe",
     },
     shop: {
@@ -685,7 +800,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barbeirosPage: {
       eyebrow: "L'équipe",
       title: "Nos barbiers.",
-      subtitle: "Des professionnels certifiés avec des années d'expérience. Choisissez-en un et réservez directement en ligne.",
+      subtitle: "Choisissez votre barbier et réservez directement en ligne.",
       comingSoon: "Notre équipe sera bientôt disponible ici.",
     },
     barberDetail: {
@@ -715,6 +830,35 @@ export const dictionaries: Record<Locale, Dictionary> = {
         sat: "Samedi",
         sun: "Dimanche",
       },
+      daysShort: { mon: "Lun", tue: "Mar", wed: "Mer", thu: "Jeu", fri: "Ven", sat: "Sam", sun: "Dim" },
+    },
+    nav: {
+      services: "Prestations",
+      team: "Équipe",
+      contact: "Contact",
+      home: "Accueil",
+    },
+    unitPage: {
+      pricesEyebrow: "Prestations et tarifs",
+      pricesTitle: "Tarifs de cette adresse.",
+      pricesSubtitle: "Les mêmes prix que lors de la réservation sur Buk.",
+      groups: { cortes: "Coupes", combos: "Formules", barba: "Barbe", outros: "Autres prestations" },
+      whereEyebrow: "Où nous trouver",
+      whereTitle: "Adresse, horaires et contacts.",
+      faqEyebrow: "Questions fréquentes",
+      faqTitle: "Ce qu'on nous demande.",
+    },
+    faq: {
+      qBook: "Comment réserver chez {unit} ?",
+      aBook: "En ligne, sur la page Buk de l'adresse, avec le bouton « {cta} ». Choisissez la prestation, le jour et l'heure.",
+      qFade: "Combien coûte un dégradé chez {unit} ?",
+      aFade: "Le dégradé coûte {price}. Avec barbe traditionnelle, {combo}.",
+      qBeard: "Combien coûte la barbe chez {unit} ?",
+      aBeard: "À partir de {price}.",
+      qHours: "Quels sont les horaires de {unit} ?",
+      aHours: "{hours}.",
+      qWhere: "Où se trouve {unit} ?",
+      aWhere: "Adresse : {address}.",
     },
     productDetail: {
       back: "Retour aux produits",
@@ -761,6 +905,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     header: {
       unitLabel: "Unidad",
       bookNow: "Reservar ahora",
+      bookShort: "Reservar",
       cart: "Carrito",
       language: "Idioma",
       loyalty: "Tarjeta de fidelidad",
@@ -769,10 +914,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       leadingLine: "Barbería en Leiria",
       tagline1: "Cortes que perduran.",
       tagline2: "Estilo que dura.",
-      openBadge: "Abierto hoy · 9:30 — 19:30",
+      openUntil: "Abierto ahora · cierra a las {time}",
+      opensToday: "Cerrado · abre hoy a las {time}",
+      opensOn: "Cerrado · abre el {day} a las {time}",
       viewProducts: "Ver productos",
       bookWith: "Reservar con {name}",
-      subtext: "{years}+ años de experiencia, un equipo premiado y productos profesionales.",
+      subtext: "{years}+ años cortando en Leiria. Corte, degradado y barba, con reserva online.",
     },
     cta: {
       book: "Reservar corte",
@@ -780,13 +927,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       getPoints: "Obtener puntos",
     },
     footer: {
-      since: "Barbearia Brothers · Desde 2012",
+      since: "Barbearia Of Brothers · Desde 2012",
       unitLabel: "Unidad",
       navigate: "Navegar",
       home: "Inicio",
       social: "Social",
-      hours: "Lun — Sáb · 9:30 — 19:30",
-      rights: "© {year} Barbearia Brothers. Todos los derechos reservados.",
+      rights: "© {year} Barbearia Of Brothers. Todos los derechos reservados.",
       privacy: "Privacidad",
       terms: "Términos",
       madeIn: "Hecho con ✂ en Leiria",
@@ -803,7 +949,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     homeLanding: {
       h1: "Barbería en Leiria desde 2012",
       intro:
-        "Of Brothers es una barbería en Leiria con dos locales. Corte, barba, degradado y acabados de precisión por un equipo certificado. Reserva online en menos de un minuto.",
+        "Of Brothers es una barbería en Leiria con dos locales. Degradado, corte clásico y barba, con reserva online en menos de un minuto.",
       chooseUnit: "Elige tu local",
       chooseUnitSubtitle:
         "Tenemos dos locales en Leiria. Elige el más cercano para reservar, conocer al equipo y ver los productos.",
@@ -812,13 +958,15 @@ export const dictionaries: Record<Locale, Dictionary> = {
       servicesSubtitle:
         "Del corte clásico al degradado moderno, con el tiempo que cada detalle merece.",
       services: [
-        "Corte de pelo",
-        "Barba",
         "Degradado",
+        "Corte clásico",
+        "Barba",
+        "Barboterapia",
         "Cejas",
-        "Navaja",
-        "Pigmentación",
+        "Combos",
       ],
+      fromPrice: "desde {price}",
+      allServices: "Ver todos los servicios y precios →",
       unitsEyebrow: "05 — Dónde estamos",
       unitsTitle: "Nuestros locales en Leiria.",
       unitsSubtitle: "Direcciones, horarios y contactos de los dos locales.",
@@ -828,12 +976,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       hoursTitle: "Horario",
     },
     marquee: [
-      "CORTE CLÁSICO",
-      "BARBA TERAPÉUTICA",
-      "CEJAS",
       "DEGRADADO",
-      "NAVAJA",
-      "PIGMENTACIÓN",
+      "CORTE CLÁSICO",
+      "BARBA",
+      "BARBOTERAPIA",
+      "CEJAS",
+      "COMBOS",
     ],
     stats: {
       years: "años abiertos",
@@ -846,20 +994,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
         "Desde 2012 ayudamos a los hombres de Leiria a sentirse bien en su piel. Aquí no hay prisa — hay ritual.",
       features: [
         {
-          title: "Más de 13 años de experiencia",
-          desc: "Abrimos en 2012 y nunca paramos. Miles de clientes satisfechos confirman lo que hacemos cada día.",
+          title: "En Leiria desde 2012",
+          desc: "Abrimos en 2012 y seguimos con el mismo oficio: cortes y barbas hechos con el tiempo que piden.",
         },
         {
-          title: "Equipo especializado",
-          desc: "Barberos certificados en cortes modernos, degradado, barba y acabados de precisión. Cada detalle cuenta.",
+          title: "Equipo dedicado",
+          desc: "Barberos centrados en degradado, corte clásico y barba. Cada uno con su estilo.",
         },
         {
           title: "Reserva en 1 minuto",
-          desc: "Reserva en línea a través de Buk cuando quieras. Sin esperas al teléfono, sin sorpresas — solo tu horario reservado.",
+          desc: "Reserva online a través de Buk cuando quieras. Sin esperas al teléfono — solo tu hora reservada.",
         },
         {
           title: "Productos profesionales",
-          desc: "Usamos y vendemos las mismas marcas de referencia que los mejores salones de Portugal. Llévate la experiencia a casa.",
+          desc: "Los productos que usamos en el sillón están a la venta. Llévate la experiencia a casa.",
         },
       ],
     },
@@ -868,7 +1016,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       title: "Los barberos de esta unidad.",
       subtitle: "Elige un profesional y reserva directamente. Cada barbero tiene su propio estilo y agenda.",
       viewAll: "Ver todos los barberos →",
-      specialistIn: "Especialista en {speciality} con años de experiencia en la unidad.",
+      specialistIn: "Especialista en {speciality}.",
       defaultSpeciality: "corte y barba",
     },
     shop: {
@@ -880,7 +1028,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barbeirosPage: {
       eyebrow: "El equipo",
       title: "Nuestros barberos.",
-      subtitle: "Profesionales certificados con años de experiencia. Elige uno y reserva directamente online.",
+      subtitle: "Elige tu barbero y reserva directamente online.",
       comingSoon: "Pronto nuestro equipo estará disponible aquí.",
     },
     barberDetail: {
@@ -910,6 +1058,35 @@ export const dictionaries: Record<Locale, Dictionary> = {
         sat: "Sábado",
         sun: "Domingo",
       },
+      daysShort: { mon: "Lun", tue: "Mar", wed: "Mié", thu: "Jue", fri: "Vie", sat: "Sáb", sun: "Dom" },
+    },
+    nav: {
+      services: "Servicios",
+      team: "Equipo",
+      contact: "Contacto",
+      home: "Inicio",
+    },
+    unitPage: {
+      pricesEyebrow: "Servicios y precios",
+      pricesTitle: "Precios de este local.",
+      pricesSubtitle: "Los mismos precios que ves al reservar en Buk.",
+      groups: { cortes: "Cortes", combos: "Combos", barba: "Barba", outros: "Otros servicios" },
+      whereEyebrow: "Dónde estamos",
+      whereTitle: "Dirección, horario y contactos.",
+      faqEyebrow: "Preguntas frecuentes",
+      faqTitle: "Lo que nos preguntan.",
+    },
+    faq: {
+      qBook: "¿Cómo reservo en {unit}?",
+      aBook: "Online, en la página de Buk del local, con el botón «{cta}». Elige el servicio, el día y la hora.",
+      qFade: "¿Cuánto cuesta un degradado en {unit}?",
+      aFade: "El degradado cuesta {price}. Con barba tradicional, {combo}.",
+      qBeard: "¿Cuánto cuesta la barba en {unit}?",
+      aBeard: "Desde {price}.",
+      qHours: "¿Cuál es el horario de {unit}?",
+      aHours: "{hours}.",
+      qWhere: "¿Dónde está {unit}?",
+      aWhere: "En {address}.",
     },
     productDetail: {
       back: "Volver a los productos",
@@ -956,6 +1133,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     header: {
       unitLabel: "Filiale",
       bookNow: "Jetzt buchen",
+      bookShort: "Buchen",
       cart: "Warenkorb",
       language: "Sprache",
       loyalty: "Treuekarte",
@@ -964,10 +1142,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       leadingLine: "Barbershop in Leiria",
       tagline1: "Schnitte, die bleiben.",
       tagline2: "Stil, der hält.",
-      openBadge: "Heute geöffnet · 9:30 — 19:30 Uhr",
+      openUntil: "Jetzt geöffnet · schließt um {time} Uhr",
+      opensToday: "Geschlossen · öffnet heute um {time} Uhr",
+      opensOn: "Geschlossen · öffnet {day} um {time} Uhr",
       viewProducts: "Produkte ansehen",
       bookWith: "Mit {name} buchen",
-      subtext: "{years}+ Jahre Erfahrung, ein preisgekröntes Team und professionelle Produkte.",
+      subtext: "{years}+ Jahre in Leiria. Haarschnitt, Fade und Bart, mit Online-Buchung.",
     },
     cta: {
       book: "Termin buchen",
@@ -975,13 +1155,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       getPoints: "Punkte sammeln",
     },
     footer: {
-      since: "Barbearia Brothers · Seit 2012",
+      since: "Barbearia Of Brothers · Seit 2012",
       unitLabel: "Filiale",
       navigate: "Navigation",
       home: "Startseite",
       social: "Social Media",
-      hours: "Mo — Sa · 9:30 — 19:30 Uhr",
-      rights: "© {year} Barbearia Brothers. Alle Rechte vorbehalten.",
+      rights: "© {year} Barbearia Of Brothers. Alle Rechte vorbehalten.",
       privacy: "Datenschutz",
       terms: "AGB",
       madeIn: "Gemacht mit ✂ in Leiria",
@@ -998,7 +1177,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     homeLanding: {
       h1: "Barbershop in Leiria seit 2012",
       intro:
-        "Of Brothers ist ein Barbershop in Leiria mit zwei Standorten. Haarschnitt, Bart, Fade und präzise Finishes von einem zertifizierten Team. Buchen Sie online in weniger als einer Minute.",
+        "Of Brothers ist ein Barbershop in Leiria mit zwei Standorten. Fade, klassischer Schnitt und Bart, mit Online-Buchung in weniger als einer Minute.",
       chooseUnit: "Wählen Sie Ihren Standort",
       chooseUnitSubtitle:
         "Wir haben zwei Standorte in Leiria. Wählen Sie den nächstgelegenen, um zu buchen, das Team kennenzulernen und Produkte zu sehen.",
@@ -1007,13 +1186,15 @@ export const dictionaries: Record<Locale, Dictionary> = {
       servicesSubtitle:
         "Vom klassischen Schnitt bis zum modernen Fade — mit der Zeit, die jedes Detail verdient.",
       services: [
-        "Haarschnitt",
-        "Bart",
         "Fade",
+        "Klassischer Schnitt",
+        "Bart",
+        "Bartpflege",
         "Augenbrauen",
-        "Rasiermesser",
-        "Pigmentierung",
+        "Kombis",
       ],
+      fromPrice: "ab {price}",
+      allServices: "Alle Leistungen und Preise →",
       unitsEyebrow: "05 — Wo Sie uns finden",
       unitsTitle: "Unsere Standorte in Leiria.",
       unitsSubtitle: "Adressen, Öffnungszeiten und Kontakte beider Standorte.",
@@ -1023,12 +1204,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
       hoursTitle: "Öffnungszeiten",
     },
     marquee: [
-      "KLASSISCHER SCHNITT",
-      "BART-PFLEGE",
-      "AUGENBRAUEN",
       "FADE",
-      "RASIERMESSER",
-      "PIGMENTIERUNG",
+      "KLASSISCHER SCHNITT",
+      "BART",
+      "BARTPFLEGE",
+      "AUGENBRAUEN",
+      "KOMBIS",
     ],
     stats: {
       years: "Jahre geöffnet",
@@ -1041,20 +1222,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
         "Seit 2012 helfen wir den Männern von Leiria, sich in ihrer Haut wohlzufühlen. Hier gibt es keine Eile — nur Ritual.",
       features: [
         {
-          title: "Über 13 Jahre Erfahrung",
-          desc: "Wir haben 2012 eröffnet und nie aufgehört. Tausende zufriedene Kunden bestätigen, was wir jeden Tag tun.",
+          title: "Seit 2012 in Leiria",
+          desc: "Seit 2012 geöffnet und unserem Handwerk treu: Schnitte und Bärte mit der Zeit, die sie brauchen.",
         },
         {
-          title: "Spezialisiertes Team",
-          desc: "Barbiere zertifiziert in modernen Schnitten, Fades, Bart und Präzisionsfinish. Jedes Detail zählt.",
+          title: "Engagiertes Team",
+          desc: "Barbiere mit Fokus auf Fade, klassischen Schnitt und Bart. Jeder mit eigenem Stil.",
         },
         {
-          title: "Termin in 1 Minute",
-          desc: "Buche online über Buk, wann immer du möchtest. Kein Warten am Telefon, keine Überraschungen — nur dein reservierter Termin.",
+          title: "Buchung in 1 Minute",
+          desc: "Buchen Sie online über Buk, wann immer Sie möchten. Kein Warten am Telefon — nur Ihr reservierter Termin.",
         },
         {
           title: "Professionelle Produkte",
-          desc: "Wir verwenden und verkaufen dieselben Referenzmarken wie die besten Salons Portugals. Nimm das Erlebnis mit nach Hause.",
+          desc: "Die Produkte, die wir im Stuhl verwenden, sind erhältlich. Nehmen Sie das Erlebnis mit nach Hause.",
         },
       ],
     },
@@ -1063,7 +1244,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       title: "Die Barbiere dieser Filiale.",
       subtitle: "Wähle einen Profi und buche direkt. Jeder Barbier hat seinen eigenen Stil und Terminplan.",
       viewAll: "Alle Barbiere ansehen →",
-      specialistIn: "Spezialist für {speciality} mit langjähriger Erfahrung in der Filiale.",
+      specialistIn: "Spezialist für {speciality}.",
       defaultSpeciality: "Haarschnitt und Bart",
     },
     shop: {
@@ -1075,7 +1256,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barbeirosPage: {
       eyebrow: "Das Team",
       title: "Unsere Barbiere.",
-      subtitle: "Zertifizierte Profis mit langjähriger Erfahrung. Wähle einen aus und buche direkt online.",
+      subtitle: "Wählen Sie Ihren Barbier und buchen Sie direkt online.",
       comingSoon: "Unser Team wird hier bald verfügbar sein.",
     },
     barberDetail: {
@@ -1105,6 +1286,35 @@ export const dictionaries: Record<Locale, Dictionary> = {
         sat: "Samstag",
         sun: "Sonntag",
       },
+      daysShort: { mon: "Mo", tue: "Di", wed: "Mi", thu: "Do", fri: "Fr", sat: "Sa", sun: "So" },
+    },
+    nav: {
+      services: "Leistungen",
+      team: "Team",
+      contact: "Kontakt",
+      home: "Start",
+    },
+    unitPage: {
+      pricesEyebrow: "Leistungen und Preise",
+      pricesTitle: "Preisliste dieser Filiale.",
+      pricesSubtitle: "Dieselben Preise wie bei der Buchung auf Buk.",
+      groups: { cortes: "Haarschnitte", combos: "Kombis", barba: "Bart", outros: "Weitere Leistungen" },
+      whereEyebrow: "Wo wir sind",
+      whereTitle: "Adresse, Öffnungszeiten und Kontakt.",
+      faqEyebrow: "Häufige Fragen",
+      faqTitle: "Was man uns fragt.",
+    },
+    faq: {
+      qBook: "Wie buche ich bei {unit}?",
+      aBook: "Online über die Buk-Seite der Filiale, mit dem Button „{cta}“. Wählen Sie Leistung, Tag und Uhrzeit.",
+      qFade: "Was kostet ein Fade bei {unit}?",
+      aFade: "Ein Fade kostet {price}. Mit klassischem Bart {combo}.",
+      qBeard: "Was kostet der Bart bei {unit}?",
+      aBeard: "Ab {price}.",
+      qHours: "Wann hat {unit} geöffnet?",
+      aHours: "{hours}.",
+      qWhere: "Wo ist {unit}?",
+      aWhere: "Adresse: {address}.",
     },
     productDetail: {
       back: "Zurück zu den Produkten",

@@ -235,7 +235,11 @@ export type EventType =
   | "whatsapp_checkout"
   | "add_to_cart"
   /** Clique no botão fixo que leva ao programa de pontos. */
-  | "loyalty_click";
+  | "loyalty_click"
+  /** Toque num número de telefone de uma unidade (0015). */
+  | "phone_click"
+  /** Toque no link de WhatsApp de uma unidade, fora do carrinho (0015). */
+  | "whatsapp_click";
 
 export type EventRow = {
   id: number;

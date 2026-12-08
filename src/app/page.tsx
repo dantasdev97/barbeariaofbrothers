@@ -17,6 +17,7 @@ import { getAllUnits } from "@/lib/data";
 import { buildOrganizationJsonLd, homeMetadata } from "@/lib/seo";
 import { getServerI18n } from "@/lib/i18n/server";
 import { formatPhonePT } from "@/lib/utils";
+import { ContactLink } from "@/components/public/contact-link";
 import { MarqueeBand } from "@/components/public/sections/marquee-band";
 import { WhyUs } from "@/components/public/sections/why-us";
 import { FooterBottomBar } from "@/components/public/footer";
@@ -264,28 +265,32 @@ export default async function HomePage() {
                           </span>
                         </li>
                       )}
-                      {unit.phone && (
+                      {(unit.phone ?? unit.whatsapp) && (
                         <li className="flex items-center gap-3">
                           <Phone className="h-4 w-4 shrink-0 text-brand" />
-                          <a
-                            href={`tel:${unit.phone}`}
-                            className="transition-colors duration-150 hover:text-brand"
+                          <ContactLink
+                            kind="phone"
+                            number={(unit.phone ?? unit.whatsapp)!}
+                            unitId={unit.id}
+                            source="home-units"
+                            className="transition-colors duration-150 hover-fine:hover:text-brand"
                           >
-                            {formatPhonePT(unit.phone)}
-                          </a>
+                            {formatPhonePT(unit.phone ?? unit.whatsapp)}
+                          </ContactLink>
                         </li>
                       )}
                       {unit.whatsapp && (
                         <li className="flex items-center gap-3">
                           <MessageCircle className="h-4 w-4 shrink-0 text-brand" />
-                          <a
-                            href={`https://wa.me/${unit.whatsapp.replace(/\D/g, "")}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="transition-colors duration-150 hover:text-brand"
+                          <ContactLink
+                            kind="whatsapp"
+                            number={unit.whatsapp}
+                            unitId={unit.id}
+                            source="home-units"
+                            className="transition-colors duration-150 hover-fine:hover:text-brand"
                           >
                             WhatsApp
-                          </a>
+                          </ContactLink>
                         </li>
                       )}
                     </ul>
@@ -431,14 +436,17 @@ export default async function HomePage() {
                       {unit.address}
                     </p>
                   )}
-                  {unit.phone && (
-                    <a
-                      href={`tel:${unit.phone}`}
-                      className="mt-1.5 flex items-center gap-2 text-[13px] text-white/60 transition-colors duration-150 hover:text-brand"
+                  {(unit.phone ?? unit.whatsapp) && (
+                    <ContactLink
+                      kind="phone"
+                      number={(unit.phone ?? unit.whatsapp)!}
+                      unitId={unit.id}
+                      source="home-footer"
+                      className="mt-1.5 flex items-center gap-2 text-[13px] text-white/60 transition-colors duration-150 hover-fine:hover:text-brand"
                     >
                       <Phone className="h-3.5 w-3.5 text-brand" />
-                      {formatPhonePT(unit.phone)}
-                    </a>
+                      {formatPhonePT(unit.phone ?? unit.whatsapp)}
+                    </ContactLink>
                   )}
                 </li>
               ))}

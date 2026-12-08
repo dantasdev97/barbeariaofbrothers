@@ -11,6 +11,7 @@ import {
 import { TrackPageView } from "@/components/public/track-page-view";
 import { BookingButton } from "@/components/public/booking-button";
 import { formatPhonePT } from "@/lib/utils";
+import { ContactLink } from "@/components/public/contact-link";
 import { getServerI18n } from "@/lib/i18n/server";
 import { interpolate } from "@/lib/i18n/dictionaries";
 import {
@@ -47,6 +48,9 @@ export default async function ContatoPage({
   const unit = await getUnitBySlug(unidade);
   if (!unit) notFound();
   const { dict: t } = await getServerI18n();
+  // Sem fixo registado, o número de contacto é o do WhatsApp (o mesmo que o
+  // JSON-LD já declara como `telephone`).
+  const phone = unit.phone ?? unit.whatsapp;
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Início", path: "/" },
@@ -118,13 +122,16 @@ export default async function ContatoPage({
                   <Phone className="h-3.5 w-3.5" />
                   {t.contato.phone}
                 </div>
-                {unit.phone ? (
-                  <a
-                    href={`tel:${unit.phone}`}
-                    className="block text-[15px] text-muted-foreground transition hover:text-brand"
+                {phone ? (
+                  <ContactLink
+                    kind="phone"
+                    number={phone}
+                    unitId={unit.id}
+                    source="contact-page"
+                    className="block text-[15px] text-muted-foreground transition-colors duration-150 hover-fine:hover:text-brand"
                   >
-                    {formatPhonePT(unit.phone)}
-                  </a>
+                    {formatPhonePT(phone)}
+                  </ContactLink>
                 ) : (
                   <p className="text-sm text-muted-foreground">—</p>
                 )}
@@ -137,14 +144,15 @@ export default async function ContatoPage({
                   {t.contato.whatsapp}
                 </div>
                 {unit.whatsapp ? (
-                  <a
-                    href={`https://wa.me/${unit.whatsapp.replace(/\D/g, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-[15px] text-muted-foreground transition hover:text-brand"
+                  <ContactLink
+                    kind="whatsapp"
+                    number={unit.whatsapp}
+                    unitId={unit.id}
+                    source="contact-page"
+                    className="block text-[15px] text-muted-foreground transition-colors duration-150 hover-fine:hover:text-brand"
                   >
                     {t.contato.whatsappLink}
-                  </a>
+                  </ContactLink>
                 ) : (
                   <p className="text-sm text-muted-foreground">—</p>
                 )}
