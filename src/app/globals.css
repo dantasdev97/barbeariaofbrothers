@@ -23,6 +23,7 @@
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-ink: var(--brand-ink);
+  --color-brand-strong: var(--brand-strong);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-good: var(--good);
@@ -101,7 +102,10 @@
   /* Laranja para TEXTO pequeno sobre fundo claro. O laranja da marca tem
    * contraste ~2:1 sobre creme; este passa AA (4.8:1). Em fundo escuro
    * usa-se o `--brand` normal. */
-  --brand-ink: #A85704;
+  /* Laranja escuro para texto pequeno: 4.9:1 sobre o bege das secções. */
+  --brand-ink: #9A5003;
+  /* Laranja para títulos grandes sobre o creme: 3.2:1 (mínimo para texto grande). */
+  --brand-strong: #D67200;
   /* Preto quente das secções escuras e dos botões principais. */
   --ink: #131210;
   --ink-soft: #201C19;

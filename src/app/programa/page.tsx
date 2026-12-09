@@ -5,6 +5,7 @@ import { startingPoints } from "@/lib/loyalty/unit-program";
 import { getServerI18n } from "@/lib/i18n/server";
 import { interpolate } from "@/lib/i18n/dictionaries";
 import { unitShortName } from "@/lib/unit-media";
+import { absoluteUrl } from "@/lib/utils";
 import { ClientShell } from "@/components/cliente/client-shell";
 import { EarnList } from "@/components/cliente/earn-list";
 import { RewardsList } from "@/components/cliente/rewards-list";
@@ -14,7 +15,9 @@ import { Reveal } from "@/components/public/reveal";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Programa de Pontos · Barbearia Of Brothers",
+  title: "Programa de Pontos",
+  // `?unidade=` muda a lista mas não é outra página: um só endereço canónico.
+  alternates: { canonical: absoluteUrl("/programa") },
   description:
     "Ganha pontos em cada corte e troca por cortes, descontos e brindes da Barbearia Of Brothers.",
 };

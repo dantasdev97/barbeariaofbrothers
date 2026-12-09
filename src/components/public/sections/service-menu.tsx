@@ -111,7 +111,7 @@ export function ServiceMenu({ id, unitId, bukUrl, tabs }: Props) {
                 )}
               >
                 {tab.label}
-                <span className="font-medium opacity-55">{tab.items.length}</span>
+                <span className="font-medium text-muted-foreground">{tab.items.length}</span>
               </button>
             );
           })}
@@ -125,7 +125,7 @@ export function ServiceMenu({ id, unitId, bukUrl, tabs }: Props) {
               {tabs.map((tab) => (
                 <span key={tab.id} className={cn(tabClass, "border-ink bg-ink text-white")}>
                   {tab.label}
-                  <span className="font-medium opacity-55">{tab.items.length}</span>
+                  <span className="font-medium text-white/70">{tab.items.length}</span>
                 </span>
               ))}
             </div>

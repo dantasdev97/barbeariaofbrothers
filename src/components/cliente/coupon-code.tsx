@@ -60,7 +60,7 @@ export function CouponCode({
   return (
     <div
       className={cn(
-        "flex items-stretch gap-2 rounded-2xl border-2 border-dashed border-border bg-white p-2",
+        "flex items-stretch gap-2 rounded-[20px] border-2 border-dashed border-border bg-background p-2",
         className,
       )}
     >
@@ -77,14 +77,14 @@ export function CouponCode({
         onClick={copy}
         aria-label={copied ? "Código copiado" : "Copiar código"}
         className={cn(
-          "inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold",
+          "inline-flex h-12 shrink-0 items-center gap-2 self-center rounded-full px-4 text-sm font-semibold",
           "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95]",
           copied
-            ? "bg-emerald-500/15 text-emerald-600"
+            ? "bg-good/12 text-[#0f7a37]"
             : "bg-foreground text-background hover-fine:hover:opacity-90",
         )}
       >
-        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        {copied ? <Check className="animate-tick h-4 w-4" /> : <Copy className="h-4 w-4" />}
         <span className="hidden sm:inline">{copied ? "Copiado" : "Copiar"}</span>
       </button>
     </div>

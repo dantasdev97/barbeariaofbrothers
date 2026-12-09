@@ -63,7 +63,7 @@ export function RewardsList({
                 <h3 className="text-base font-semibold tracking-[-0.01em] leading-tight">
                   {r.name}
                   {/* Quando o nome já diz o valor ("Desconto 3 €"), não se repete. */}
-                  {value && !r.name.includes(value) && (
+                  {value && !r.name.replace(/\s+/g, " ").includes(value.replace(/\s+/g, " ")) && (
                     <span className="ml-2 font-sans text-sm font-medium text-brand-ink">
                       {value}
                     </span>

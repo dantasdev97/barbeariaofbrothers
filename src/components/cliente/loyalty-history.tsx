@@ -134,7 +134,7 @@ export function LoyaltyHistory({
               }}
               aria-pressed={filter === id}
               className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium",
+                "inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium",
                 "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.96]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                 filter === id
@@ -143,7 +143,7 @@ export function LoyaltyHistory({
               )}
             >
               {label}
-              <span className="font-mono tabular-nums opacity-70">{n}</span>
+              <span className="tabular-nums">{n}</span>
             </button>
           ))}
         </div>

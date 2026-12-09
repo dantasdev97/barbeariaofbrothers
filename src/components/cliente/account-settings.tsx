@@ -200,7 +200,7 @@ function EditableField({
             type="button"
             onClick={open}
             aria-label={`Editar ${label.toLowerCase()}`}
-            className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.92] hover-fine:hover:bg-background hover-fine:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.92] hover-fine:hover:bg-background hover-fine:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -208,7 +208,7 @@ function EditableField({
       </div>
 
       {editing && (
-        <div className="px-5 pb-4">
+        <div className="animate-panel-in px-5 pb-4">
           {hint && (
             <p className="mb-3 text-[12.5px] leading-relaxed text-muted-foreground">
               {hint}

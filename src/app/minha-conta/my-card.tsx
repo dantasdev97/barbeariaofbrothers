@@ -28,6 +28,10 @@ import type { ClientAccount } from "@/lib/loyalty/client-actions";
 import { unitShortName } from "@/lib/unit-media";
 import type { LoyaltyCouponRow, LoyaltyRewardRow, UnitRow } from "@/types/database.types";
 
+/** "Desconto 3 €" já diz "3 €": comparar sem ligar ao tipo de espaço. */
+const sameText = (name: string, value: string) =>
+  name.replace(/\s+/g, " ").includes(value.replace(/\s+/g, " "));
+
 /** "Fátima" em vez de "Barbearia Of Brothers": o nome não distingue as duas casas. */
 function unitLabel(unit: UnitRow) {
   return unitShortName(unit, unit.name);
@@ -303,14 +307,14 @@ export function MyCard({
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-semibold leading-tight tracking-[-0.01em]">
                       {r.name}
-                      {value && !r.name.includes(value) && (
+                      {value && !sameText(r.name, value) && (
                         <span className="ml-2 text-sm font-medium text-brand-ink">
                           {value}
                         </span>
                       )}
                     </p>
                     {enough ? (
-                      <p className="mt-1 text-[13px] font-medium text-good">
+                      <p className="mt-1 text-[13px] font-semibold text-[#0f7a37]">
                         Pronto a resgatar
                       </p>
                     ) : (
@@ -322,7 +326,7 @@ export function MyCard({
                           className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-surface"
                         >
                           <div
-                            className="h-full rounded-full bg-brand"
+                            className="progress-grow h-full rounded-full bg-brand"
                             style={{ width: `${pct}%` }}
                           />
                         </div>

@@ -17,7 +17,7 @@ type Props = {
 };
 
 const linkClass =
-  "inline-flex min-h-9 items-center text-[15px] text-white/75 transition-colors duration-150 hover-fine:hover:text-white";
+  "inline-flex min-h-11 items-center text-[15px] text-white/75 transition-colors duration-150 hover-fine:hover:text-white";
 
 /**
  * Rodapé do site — o mesmo em todas as páginas públicas.
@@ -169,10 +169,10 @@ export async function FooterBottomBar({ bar = false }: { bar?: boolean }) {
       >
         <span>© {year} Barbearia Of Brothers</span>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link href="/privacidade" className="transition-colors duration-150 hover-fine:hover:text-white">
+          <Link href="/privacidade" className="inline-flex min-h-11 items-center transition-colors duration-150 hover-fine:hover:text-white">
             {t.footer.privacy}
           </Link>
-          <Link href="/termos" className="transition-colors duration-150 hover-fine:hover:text-white">
+          <Link href="/termos" className="inline-flex min-h-11 items-center transition-colors duration-150 hover-fine:hover:text-white">
             {t.footer.terms}
           </Link>
           <span>{t.site.footer.madeIn}</span>

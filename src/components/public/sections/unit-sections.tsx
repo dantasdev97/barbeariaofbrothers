@@ -200,7 +200,7 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
                         {t.contato.days[day]}
                         {isToday && <span className="font-medium text-brand-ink"> · {t.site.visit.today}</span>}
                       </dt>
-                      <dd className={open ? "tabular-nums" : "opacity-60"}>
+                      <dd className={open ? "tabular-nums" : undefined}>
                         {open ? `${slot!.open} – ${slot!.close}` : t.site.visit.closed}
                       </dd>
                     </div>

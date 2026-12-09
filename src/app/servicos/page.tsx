@@ -54,7 +54,7 @@ export default async function ServicosPage() {
             <nav aria-label="Breadcrumb">
               <ol className="flex items-center gap-1 text-[13px] text-muted-foreground">
                 <li>
-                  <Link href="/" className="transition-colors duration-150 hover-fine:hover:text-foreground">
+                  <Link href="/" className="inline-flex min-h-11 items-center transition-colors duration-150 hover-fine:hover:text-foreground">
                     Início
                   </Link>
                 </li>

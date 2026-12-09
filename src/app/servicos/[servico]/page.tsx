@@ -85,7 +85,7 @@ export default async function ServicePageRoute({ params }: { params: Promise<Par
                     {i < crumbs.length - 1 ? (
                       <Link
                         href={c.path}
-                        className="transition-colors duration-150 hover-fine:hover:text-foreground"
+                        className="inline-flex min-h-11 items-center transition-colors duration-150 hover-fine:hover:text-foreground"
                       >
                         {c.name}
                       </Link>

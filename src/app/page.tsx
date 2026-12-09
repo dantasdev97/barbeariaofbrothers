@@ -137,7 +137,7 @@ export default async function HomePage() {
             <span className="eyebrow mb-4 block">{h.eyebrow}</span>
             {h.title1}
             <br />
-            <span className="text-brand">{h.title2}</span>
+            <span className="text-brand-strong">{h.title2}</span>
           </h1>
 
           <p className="rise mt-6 max-w-[36rem] text-[18px] leading-[1.6] text-muted-foreground lg:text-[19px]" style={i(2)}>

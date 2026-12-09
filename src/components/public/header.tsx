@@ -156,7 +156,12 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
           <Link href={`${base}/carrinho`} className="icon-btn" aria-label={t.header.cart}>
             <ShoppingBag className="h-5 w-5" />
             {totalItems > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-ink">
+              // A chave muda com a contagem: o número salta a cada produto
+              // adicionado e confirma que o toque em "Adicionar" pegou.
+              <span
+                key={totalItems}
+                className="animate-tick absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-ink"
+              >
                 {totalItems}
               </span>
             )}
