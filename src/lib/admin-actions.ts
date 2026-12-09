@@ -3,7 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Hours, SeoMeta, Socials } from "@/types/database.types";
+import { randomUUID } from "node:crypto";
+import type { z } from "zod";
+import {
+  barberInput,
+  bucket as bucketSchema,
+  categoryInput,
+  id as idSchema,
+  parseInput,
+  productInput,
+  unitInput,
+} from "@/lib/validation";
 
 /**
  * Guardas por role.
@@ -31,41 +41,36 @@ function bustUnitTags(slug?: string | null) {
   revalidatePath("/admin", "layout");
 }
 
-type UnitInput = {
-  id?: string;
-  slug: string;
-  name: string;
-  address?: string | null;
-  maps_url?: string | null;
-  whatsapp?: string | null;
-  phone?: string | null;
-  buk_url?: string | null;
-  logo_url?: string | null;
-  banner_url?: string | null;
-  hero_video_url?: string | null;
-  /** Migração 0016. */
-  hero_media?: "video" | "image" | null;
-  /** Migração 0016. */
-  gallery?: string[];
-  hours?: Hours | null;
-  socials?: Socials | null;
-  seo?: SeoMeta | null;
-  active?: boolean;
-};
+function bustCatalog() {
+  revalidatePath("/");
+  revalidatePath("/admin", "layout");
+}
+
+/**
+ * Os tipos dos argumentos vêm dos esquemas em `@/lib/validation`: o que o
+ * TypeScript aceita no formulário é o mesmo que o servidor valida em runtime.
+ */
+type UnitInput = z.input<typeof unitInput>;
+type BarberInput = z.input<typeof barberInput>;
+type ProductInput = z.input<typeof productInput>;
+type CategoryInput = z.input<typeof categoryInput>;
 
 export async function saveUnit(input: UnitInput) {
   await ownerOnly();
+  const row = parseInput(unitInput, input);
   const sb = createAdminClient();
-  const write = (row: UnitInput) =>
-    row.id ? sb.from("units").update(row).eq("id", row.id) : sb.from("units").insert(row);
+  const write = (r: typeof row) => {
+    const { id, ...fields } = r;
+    return id ? sb.from("units").update(fields).eq("id", id) : sb.from("units").insert(fields);
+  };
 
-  let { error } = await write(input);
+  let { error } = await write(row);
   let migrationMissing = false;
   // `hero_media` e `gallery` só existem depois da migração 0016. Sem ela o
   // PostgREST recusa a linha inteira; em vez de perder o resto do formulário,
   // guarda-se tudo menos essas duas e avisa-se.
   if (error && /hero_media|gallery/.test(error.message)) {
-    const rest: UnitInput = { ...input };
+    const rest = { ...row };
     delete rest.hero_media;
     delete rest.gallery;
     ({ error } = await write(rest));
@@ -73,165 +78,174 @@ export async function saveUnit(input: UnitInput) {
   }
   if (error) throw new Error(error.message);
 
-  bustUnitTags(input.slug);
+  bustUnitTags(row.slug);
   return { ok: true, migrationMissing };
 }
 
 export async function deleteUnit(id: string, slug: string) {
   await ownerOnly();
+  const unitId = parseInput(idSchema, id);
   const sb = createAdminClient();
-  const { error } = await sb.from("units").delete().eq("id", id);
+  const { error } = await sb.from("units").delete().eq("id", unitId);
   if (error) throw new Error(error.message);
-  bustUnitTags(slug);
+  bustUnitTags(typeof slug === "string" ? slug : null);
   return { ok: true };
 }
 
-type BarberInput = {
-  id?: string;
-  unit_id: string;
-  slug: string;
-  name: string;
-  speciality?: string | null;
-  description?: string | null;
-  photo_url?: string | null;
-  buk_url?: string | null;
-  socials?: Socials | null;
-  display_order?: number;
-  active?: boolean;
-};
-
 export async function saveBarber(input: BarberInput) {
   await ownerOnly();
+  const { id, ...fields } = parseInput(barberInput, input);
   const sb = createAdminClient();
-  if (input.id) {
-    const { error } = await sb.from("barbers").update(input).eq("id", input.id);
-    if (error) throw new Error(error.message);
-  } else {
-    const { error } = await sb.from("barbers").insert(input);
-    if (error) throw new Error(error.message);
-  }
-  revalidatePath("/");
-  revalidatePath("/admin", "layout");
+  const { error } = id
+    ? await sb.from("barbers").update(fields).eq("id", id)
+    : await sb.from("barbers").insert(fields);
+  if (error) throw new Error(error.message);
+  bustCatalog();
   return { ok: true };
 }
 
 export async function deleteBarber(id: string, _unitId?: string) {
   void _unitId;
   await ownerOnly();
+  const barberId = parseInput(idSchema, id);
   const sb = createAdminClient();
-  const { error } = await sb.from("barbers").delete().eq("id", id);
+  const { error } = await sb.from("barbers").delete().eq("id", barberId);
   if (error) throw new Error(error.message);
-  revalidatePath("/");
-  revalidatePath("/admin", "layout");
+  bustCatalog();
   return { ok: true };
 }
 
-type ProductInput = {
-  id?: string;
-  unit_id: string;
-  category_id?: string | null;
-  slug: string;
-  name: string;
-  description?: string | null;
-  price_cents: number;
-  compare_at_price_cents?: number | null;
-  stock?: number;
-  out_of_stock?: boolean;
-  featured?: boolean;
-  image_url?: string | null;
-  seo_title?: string | null;
-  seo_description?: string | null;
-  active?: boolean;
-};
-
 export async function saveProduct(input: ProductInput) {
   await catalogStaff();
+  const { id, ...fields } = parseInput(productInput, input);
   const sb = createAdminClient();
-  if (input.id) {
-    const { error } = await sb.from("products").update(input).eq("id", input.id);
-    if (error) throw new Error(error.message);
-  } else {
-    const { error } = await sb.from("products").insert(input);
-    if (error) throw new Error(error.message);
-  }
-  revalidatePath("/");
-  revalidatePath("/admin", "layout");
+  const { error } = id
+    ? await sb.from("products").update(fields).eq("id", id)
+    : await sb.from("products").insert(fields);
+  if (error) throw new Error(error.message);
+  bustCatalog();
   return { ok: true };
 }
 
 export async function deleteProduct(id: string, _unitId?: string) {
   void _unitId;
   await catalogStaff();
+  const productId = parseInput(idSchema, id);
   const sb = createAdminClient();
-  const { error } = await sb.from("products").delete().eq("id", id);
+  const { error } = await sb.from("products").delete().eq("id", productId);
   if (error) throw new Error(error.message);
-  revalidatePath("/");
-  revalidatePath("/admin", "layout");
+  bustCatalog();
   return { ok: true };
 }
 
-type CategoryInput = {
-  id?: string;
-  unit_id: string;
-  name: string;
-  slug: string;
-  display_order?: number;
-};
-
 export async function saveCategory(input: CategoryInput) {
   await catalogStaff();
+  const { id, ...fields } = parseInput(categoryInput, input);
   const sb = createAdminClient();
-  if (input.id) {
-    const { error } = await sb
-      .from("product_categories")
-      .update(input)
-      .eq("id", input.id);
-    if (error) throw new Error(error.message);
-  } else {
-    const { error } = await sb.from("product_categories").insert(input);
-    if (error) throw new Error(error.message);
-  }
-  revalidatePath("/");
-  revalidatePath("/admin", "layout");
+  const { error } = id
+    ? await sb.from("product_categories").update(fields).eq("id", id)
+    : await sb.from("product_categories").insert(fields);
+  if (error) throw new Error(error.message);
+  bustCatalog();
   return { ok: true };
 }
 
 export async function deleteCategory(id: string, _unitId?: string) {
   void _unitId;
   await catalogStaff();
+  const categoryId = parseInput(idSchema, id);
   const sb = createAdminClient();
-  const { error } = await sb.from("product_categories").delete().eq("id", id);
+  const { error } = await sb.from("product_categories").delete().eq("id", categoryId);
   if (error) throw new Error(error.message);
-  revalidatePath("/");
-  revalidatePath("/admin", "layout");
+  bustCatalog();
   return { ok: true };
 }
 
-const ALLOWED_UPLOAD_EXTS = new Set([
-  ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif",
-  ".mp4", ".webm", ".mov",
+// ---------------------------------------------------------------------
+// Uploads
+// ---------------------------------------------------------------------
+
+/**
+ * Tipos aceites, por extensão. O `Content-Type` gravado no Storage sai desta
+ * tabela e não do que o browser declara: um ficheiro com outra coisa lá
+ * dentro não fica servido como HTML a partir do bucket público.
+ */
+const IMAGE_TYPES: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".avif": "image/avif",
+};
+const VIDEO_TYPES: Record<string, string> = {
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mov": "video/quicktime",
+};
+/** Formatos reais que o favicon e o conversor para WebP podem enviar. */
+const IMAGE_MIME_OK = new Set([
+  ...Object.values(IMAGE_TYPES),
+  "image/x-icon",
+  "image/vnd.microsoft.icon",
+  "image/svg+xml",
 ]);
+
+/**
+ * Abaixo do limite de 1 MB do corpo das Server Actions (com margem para o
+ * multipart). O formulário reduz as fotos antes de as enviar; isto só apanha
+ * o que chegue por outro caminho.
+ */
+const MAX_IMAGE_BYTES = 1_000_000;
+
+/**
+ * O cliente sugere o caminho (`logos/<slug>/123.webp`), mas é o servidor que
+ * decide o nome final: a pasta é limpa de `..` e caracteres estranhos e o
+ * ficheiro ganha um nome único. Antes o caminho era aceite tal como vinha e o
+ * upload usava `upsert: true` — dava para escrever por cima de qualquer
+ * ficheiro do bucket, incluindo o logótipo de outra unidade.
+ */
+function safeObjectPath(clientPath: unknown, allowed: Record<string, string>) {
+  if (typeof clientPath !== "string" || clientPath.length > 300) {
+    throw new Error("Caminho de ficheiro inválido.");
+  }
+  const dot = clientPath.lastIndexOf(".");
+  const ext = dot >= 0 ? clientPath.slice(dot).toLowerCase() : "";
+  const contentType = allowed[ext];
+  if (!contentType) throw new Error("Tipo de ficheiro não permitido.");
+
+  const slash = clientPath.lastIndexOf("/");
+  const folder = (slash > 0 ? clientPath.slice(0, slash) : "")
+    .split("/")
+    .map((part) => part.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, ""))
+    .filter(Boolean)
+    .slice(0, 4)
+    .join("/");
+
+  const name = `${Date.now()}-${randomUUID().slice(0, 8)}${ext}`;
+  return { path: folder ? `${folder}/${name}` : name, contentType };
+}
 
 export async function getUploadSignedUrl(
   bucket: "units" | "barbers" | "products",
   path: string,
 ): Promise<{ signedUrl: string; publicUrl: string }> {
   await catalogStaff();
-
-  const ext = path.substring(path.lastIndexOf(".")).toLowerCase();
-  if (!ALLOWED_UPLOAD_EXTS.has(ext)) throw new Error("Tipo de ficheiro não permitido.");
+  const bucketName = parseInput(bucketSchema, bucket);
+  // O URL assinado só serve para os vídeos da unidade (o único chamador).
+  const { path: objectPath } = safeObjectPath(path, VIDEO_TYPES);
 
   const sb = createAdminClient();
 
-  const { error: bucketError } = await sb.storage.getBucket(bucket);
+  const { error: bucketError } = await sb.storage.getBucket(bucketName);
   if (bucketError && /not found/i.test(bucketError.message)) {
-    await sb.storage.createBucket(bucket, { public: true });
+    await sb.storage.createBucket(bucketName, { public: true });
   }
 
-  const { data, error } = await sb.storage.from(bucket).createSignedUploadUrl(path);
+  const { data, error } = await sb.storage.from(bucketName).createSignedUploadUrl(objectPath);
   if (error) throw new Error(error.message);
 
-  const { data: urlData } = sb.storage.from(bucket).getPublicUrl(path);
+  const { data: urlData } = sb.storage.from(bucketName).getPublicUrl(objectPath);
   return { signedUrl: data.signedUrl, publicUrl: urlData.publicUrl };
 }
 
@@ -241,21 +255,28 @@ export async function uploadImage(
   file: File,
 ): Promise<string> {
   await catalogStaff();
+  const bucketName = parseInput(bucketSchema, bucket);
+  const { path: objectPath, contentType: byExt } = safeObjectPath(path, IMAGE_TYPES);
 
-  const ext = path.substring(path.lastIndexOf(".")).toLowerCase();
-  if (!ALLOWED_UPLOAD_EXTS.has(ext)) throw new Error("Tipo de ficheiro não permitido.");
+  if (!(file instanceof File) || file.size === 0) throw new Error("Ficheiro em falta.");
+  if (file.size > MAX_IMAGE_BYTES) {
+    throw new Error("Imagem demasiado grande (máximo 1 MB). Reduza-a e tente de novo.");
+  }
+  // O conversor para WebP devolve o original quando não consegue converter;
+  // nesse caso o tipo real (PNG, ICO…) prevalece sobre a extensão.
+  const contentType = IMAGE_MIME_OK.has(file.type) ? file.type : byExt;
 
   const sb = createAdminClient();
   const arrayBuffer = await file.arrayBuffer();
-  const opts = { contentType: file.type, upsert: true };
+  const opts = { contentType, upsert: false, cacheControl: "31536000" };
 
-  let { error } = await sb.storage.from(bucket).upload(path, arrayBuffer, opts);
+  let { error } = await sb.storage.from(bucketName).upload(objectPath, arrayBuffer, opts);
   if (error && /bucket not found/i.test(error.message)) {
-    await sb.storage.createBucket(bucket, { public: true });
-    ({ error } = await sb.storage.from(bucket).upload(path, arrayBuffer, opts));
+    await sb.storage.createBucket(bucketName, { public: true });
+    ({ error } = await sb.storage.from(bucketName).upload(objectPath, arrayBuffer, opts));
   }
   if (error) throw new Error(error.message);
 
-  const { data } = sb.storage.from(bucket).getPublicUrl(path);
+  const { data } = sb.storage.from(bucketName).getPublicUrl(objectPath);
   return data.publicUrl;
 }

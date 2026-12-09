@@ -16,29 +16,50 @@ type Props = {
   aspectRatio?: "square" | "wide";
 };
 
+/**
+ * Fotos de telemóvel chegam com 12 MP e vários MB, acima do limite de 1 MB do
+ * corpo das Server Actions — o envio falhava com um erro opaco. Reduz-se o
+ * lado maior a 2000 px (mais do que o site alguma vez mostra) e converte-se
+ * para WebP; se ainda passar do limite, tenta-se mais pequeno.
+ */
+const MAX_BYTES = 950_000;
+const ATTEMPTS = [
+  { side: 2000, quality: 0.86 },
+  { side: 1600, quality: 0.8 },
+  { side: 1200, quality: 0.75 },
+];
+
+function encode(img: HTMLImageElement, side: number, quality: number): Promise<Blob | null> {
+  const scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+}
+
 async function toWebP(file: File): Promise<File> {
-  if (file.type === "image/webp") return file;
-  return new Promise((resolve) => {
+  if (file.type === "image/webp" && file.size <= MAX_BYTES) return file;
+  const src = URL.createObjectURL(file);
+  try {
     const img = new window.Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      canvas.getContext("2d")?.drawImage(img, 0, 0);
-      canvas.toBlob(
-        (blob) => {
-          URL.revokeObjectURL(img.src);
-          if (!blob) { resolve(file); return; }
-          const name = file.name.replace(/\.[^.]+$/, ".webp");
-          resolve(new File([blob], name, { type: "image/webp" }));
-        },
-        "image/webp",
-        0.88,
-      );
-    };
-    img.onerror = () => { URL.revokeObjectURL(img.src); resolve(file); };
-    img.src = URL.createObjectURL(file);
-  });
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("decode"));
+      img.src = src;
+    });
+    const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
+    let last: Blob | null = null;
+    for (const { side, quality } of ATTEMPTS) {
+      last = await encode(img, side, quality);
+      if (last && last.size <= MAX_BYTES) break;
+    }
+    return last ? new File([last], name, { type: "image/webp" }) : file;
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(src);
+  }
 }
 
 export function ImageUpload({
