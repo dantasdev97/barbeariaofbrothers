@@ -52,6 +52,12 @@ export function UnitForm({ initial, onSuccess }: Props) {
   const [heroVideoUrl, setHeroVideoUrl] = useState<string | null>(
     initial?.hero_video_url ?? null,
   );
+  // O que abre a página pública. Sem escolha guardada, segue o que o site já
+  // fazia: vídeo se houver, senão a foto.
+  const [heroMedia, setHeroMedia] = useState<"video" | "image">(
+    initial?.hero_media ?? (initial?.hero_video_url ? "video" : "image"),
+  );
+  const [gallery, setGallery] = useState<string[]>(initial?.gallery ?? []);
   const [instagram, setInstagram] = useState(initial?.socials?.instagram ?? "");
   const [facebook, setFacebook] = useState(initial?.socials?.facebook ?? "");
   const [tiktok, setTiktok] = useState(initial?.socials?.tiktok ?? "");
@@ -93,7 +99,7 @@ export function UnitForm({ initial, onSuccess }: Props) {
     }
     startTransition(async () => {
       try {
-        await saveUnit({
+        const result = await saveUnit({
           id: initial?.id,
           name: name.trim(),
           slug: effSlug,
@@ -105,6 +111,8 @@ export function UnitForm({ initial, onSuccess }: Props) {
           logo_url: logoUrl || null,
           banner_url: bannerUrl || null,
           hero_video_url: heroVideoUrl || null,
+          hero_media: heroMedia,
+          gallery,
           seo: {
             title: seoTitle.trim() || undefined,
             description: seoDescription.trim() || undefined,
@@ -116,7 +124,14 @@ export function UnitForm({ initial, onSuccess }: Props) {
           },
           active,
         });
-        toast.success("Unidade guardada.");
+        if (result.migrationMissing) {
+          toast.warning(
+            "Unidade guardada, mas a escolha foto/vídeo e a galeria ainda não: falta aplicar a migração 0016 no Supabase.",
+            { duration: 9000 },
+          );
+        } else {
+          toast.success("Unidade guardada.");
+        }
         if (onSuccess) onSuccess();
         else router.push("/admin/unidades");
         router.refresh();
@@ -241,8 +256,43 @@ export function UnitForm({ initial, onSuccess }: Props) {
           <Section
             icon={<ImageIcon className="h-4 w-4 text-brand" />}
             title="Imagens & vídeo"
-            description="O vídeo (ou, se não houver vídeo, o banner) aparece como fundo do hero da unidade no site."
+            description="A foto e o vídeo da casa. Escolha abaixo qual dos dois abre a página da unidade; o outro aparece na secção «Visita-nos»."
           >
+            <div>
+              <div className="mb-2 text-sm font-medium">No topo da página aparece</div>
+              <div role="radiogroup" aria-label="No topo da página aparece" className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { value: "video", label: "Vídeo", has: Boolean(heroVideoUrl), missing: "Carregue um vídeo abaixo." },
+                    { value: "image", label: "Foto", has: Boolean(bannerUrl), missing: "Carregue um banner abaixo." },
+                  ] as const
+                ).map((opt) => {
+                  const on = heroMedia === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setHeroMedia(opt.value)}
+                      className={`rounded-lg border-2 px-4 py-3 text-left transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] ${
+                        on ? "border-brand bg-brand/5" : "border-border hover:border-foreground/30"
+                      }`}
+                    >
+                      <span className="block text-sm font-semibold">{opt.label}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        {opt.has ? (on ? "Selecionado" : "Disponível") : opt.missing}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {heroMedia === "video"
+                  ? "O vídeo corre sem som e em repetição; a foto do banner aparece enquanto carrega. Sem vídeo carregado, fica a foto."
+                  : "Fica a foto do banner, parada. Sem foto carregada, fica o vídeo."}
+              </p>
+            </div>
             <div className="grid gap-6 sm:grid-cols-2">
               <ImageUpload
                 value={logoUrl}
@@ -267,6 +317,42 @@ export function UnitForm({ initial, onSuccess }: Props) {
               pathPrefix="videos"
               label="Vídeo do hero"
             />
+
+            <div>
+              <div className="text-sm font-medium">Galeria «Trabalhos»</div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Até 6 fotos de cortes feitos nesta unidade. Aparecem na página pública; sem fotos, a
+                secção não é mostrada.
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {gallery.map((url, n) => (
+                  <ImageUpload
+                    key={url}
+                    value={url}
+                    onChange={(next) =>
+                      setGallery((list) =>
+                        next ? list.map((u, k) => (k === n ? next : u)) : list.filter((_, k) => k !== n),
+                      )
+                    }
+                    bucket="units"
+                    pathPrefix="gallery"
+                    aspectRatio="square"
+                    label={`Foto ${n + 1}`}
+                  />
+                ))}
+                {gallery.length < 6 && (
+                  <ImageUpload
+                    key={`new-${gallery.length}`}
+                    value={null}
+                    onChange={(next) => next && setGallery((list) => [...list, next])}
+                    bucket="units"
+                    pathPrefix="gallery"
+                    aspectRatio="square"
+                    label="Adicionar foto"
+                  />
+                )}
+              </div>
+            </div>
           </Section>
         )}
 
@@ -330,6 +416,8 @@ export function UnitForm({ initial, onSuccess }: Props) {
               <Summary label="Logo" value={logoUrl ? "Sim" : "Não"} />
               <Summary label="Banner" value={bannerUrl ? "Sim" : "Não"} />
               <Summary label="Vídeo do hero" value={heroVideoUrl ? "Sim" : "Não"} />
+              <Summary label="No topo da página" value={heroMedia === "video" ? "Vídeo" : "Foto"} />
+              <Summary label="Galeria" value={gallery.length ? `${gallery.length} fotos` : "Sem fotos"} />
               <Summary label="Título SEO" value={seoTitle || "—"} />
             </dl>
           </Section>

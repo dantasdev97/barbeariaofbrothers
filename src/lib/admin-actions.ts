@@ -43,6 +43,10 @@ type UnitInput = {
   logo_url?: string | null;
   banner_url?: string | null;
   hero_video_url?: string | null;
+  /** Migração 0016. */
+  hero_media?: "video" | "image" | null;
+  /** Migração 0016. */
+  gallery?: string[];
   hours?: Hours | null;
   socials?: Socials | null;
   seo?: SeoMeta | null;
@@ -52,15 +56,25 @@ type UnitInput = {
 export async function saveUnit(input: UnitInput) {
   await ownerOnly();
   const sb = createAdminClient();
-  if (input.id) {
-    const { error } = await sb.from("units").update(input).eq("id", input.id);
-    if (error) throw new Error(error.message);
-  } else {
-    const { error } = await sb.from("units").insert(input);
-    if (error) throw new Error(error.message);
+  const write = (row: UnitInput) =>
+    row.id ? sb.from("units").update(row).eq("id", row.id) : sb.from("units").insert(row);
+
+  let { error } = await write(input);
+  let migrationMissing = false;
+  // `hero_media` e `gallery` só existem depois da migração 0016. Sem ela o
+  // PostgREST recusa a linha inteira; em vez de perder o resto do formulário,
+  // guarda-se tudo menos essas duas e avisa-se.
+  if (error && /hero_media|gallery/.test(error.message)) {
+    const rest: UnitInput = { ...input };
+    delete rest.hero_media;
+    delete rest.gallery;
+    ({ error } = await write(rest));
+    migrationMissing = true;
   }
+  if (error) throw new Error(error.message);
+
   bustUnitTags(input.slug);
-  return { ok: true };
+  return { ok: true, migrationMissing };
 }
 
 export async function deleteUnit(id: string, slug: string) {
