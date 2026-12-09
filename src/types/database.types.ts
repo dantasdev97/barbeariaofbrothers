@@ -38,6 +38,14 @@ export type UnitRow = {
   logo_url: string | null;
   banner_url: string | null;
   hero_video_url: string | null;
+  /**
+   * O que abre a página da unidade: o vídeo ou a foto. `null` = automático
+   * (vídeo se houver). Opcional no tipo porque a coluna só existe depois da
+   * migração 0016.
+   */
+  hero_media?: "video" | "image" | null;
+  /** Fotos da secção "Trabalhos" (migração 0016). */
+  gallery?: string[] | null;
   address: string | null;
   maps_url: string | null;
   whatsapp: string | null;

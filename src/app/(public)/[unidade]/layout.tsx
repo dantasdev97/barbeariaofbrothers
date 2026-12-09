@@ -9,7 +9,7 @@ import {
 } from "@/lib/seo";
 import { Header } from "@/components/public/header";
 import { Footer } from "@/components/public/footer";
-import { FloatingCTA } from "@/components/public/floating-cta";
+import { BookingBar } from "@/components/public/booking-bar";
 
 type Params = { unidade: string };
 
@@ -51,8 +51,8 @@ export default async function UnitLayout({
       />
       <Header unit={unit} units={units} hasCard={cardState.hasCard} hasBarbers={hasBarbers} />
       <main className="flex-1">{children}</main>
-      <Footer unit={unit} hasBarbers={hasBarbers} />
-      <FloatingCTA unit={unit} hasCard={cardState.hasCard} />
+      <Footer unit={unit} units={units} bar={Boolean(unit.buk_url)} />
+      <BookingBar unit={unit} />
     </>
   );
 }

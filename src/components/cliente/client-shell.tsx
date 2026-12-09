@@ -13,8 +13,8 @@ import type { UnitRow } from "@/types/database.types";
  * não recebem `searchParams`, e é de lá (`?unidade=`) que vem a unidade do
  * `/programa`. Cada página resolve a sua e passa-a aqui.
  *
- * Sem `FloatingCTA` de propósito: o botão fixo aponta para `/programa`, e
- * dentro destas páginas seria um atalho para onde já se está.
+ * Sem barra fixa de marcação de propósito: estas páginas são sobre o cartão,
+ * não sobre marcar.
  */
 export function ClientShell({
   unit,
@@ -35,7 +35,7 @@ export function ClientShell({
        * e sem isto sobrava um vazio entre o conteúdo e o rodapé em ecrãs
        * altos. Assim o conteúdo cresce e o rodapé assenta no fundo. */}
       <main className="flex flex-1 flex-col">{children}</main>
-      <Footer unit={unit} />
+      <Footer unit={unit} units={units} />
     </>
   );
 }

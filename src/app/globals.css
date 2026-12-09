@@ -15,13 +15,17 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-poppins);
-  --font-heading: var(--font-space-grotesk);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 
   /* Brand */
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-good: var(--good);
   --color-bg: var(--bg);
   --color-bg-surface: var(--bg-surface);
 
@@ -82,6 +86,9 @@
   --animate-scan-sweep: scan-sweep 2.4s linear infinite;
   --animate-scan-breathe: scan-breathe 2s ease-in-out infinite;
   --animate-pop-in: pop-in 320ms var(--ease-out-strong) both;
+  --animate-spin-slow: spin-slow 24s linear infinite;
+  --animate-panel-in: panel-in 220ms var(--ease-out-strong) both;
+  --animate-tick: tick 240ms var(--ease-out-strong) both;
 }
 
 /* ── Light / cream theme (public site) ── */
@@ -89,33 +96,42 @@
   --radius: 1rem;
 
   /* Brand */
-  --brand: #F39200;
-  --brand-hover: #d97e00;
+  --brand: #FF9000;
+  --brand-hover: #EE8600;
+  /* Laranja para TEXTO pequeno sobre fundo claro. O laranja da marca tem
+   * contraste ~2:1 sobre creme; este passa AA (4.8:1). Em fundo escuro
+   * usa-se o `--brand` normal. */
+  --brand-ink: #A85704;
+  /* Preto quente das secções escuras e dos botões principais. */
+  --ink: #131210;
+  --ink-soft: #201C19;
+  /* "Aberto agora". */
+  --good: #16A34A;
 
   /* Site palette */
-  --bg: #faf6f0;
-  --bg-surface: #f3ede4;
+  --bg: #F9F8F4;
+  --bg-surface: #F1E8DF;
 
   /* shadcn semantic tokens */
-  --background: #faf6f0;
-  --foreground: #1a1410;
+  --background: #F9F8F4;
+  --foreground: #131210;
   --card: #ffffff;
-  --card-foreground: #1a1410;
+  --card-foreground: #131210;
   --popover: #ffffff;
-  --popover-foreground: #1a1410;
-  --primary: #F39200;
-  --primary-foreground: #1a1410;
-  --secondary: #f3ede4;
-  --secondary-foreground: #1a1410;
-  --muted: #f3ede4;
-  --muted-foreground: #847a72;
-  --accent: #F39200;
-  --accent-foreground: #1a1410;
+  --popover-foreground: #131210;
+  --primary: #FF9000;
+  --primary-foreground: #131210;
+  --secondary: #F1E8DF;
+  --secondary-foreground: #131210;
+  --muted: #F1E8DF;
+  --muted-foreground: #5F5E5A;
+  --accent: #FF9000;
+  --accent-foreground: #131210;
   --destructive: #dc2626;
-  --border: #e8e2db;
-  --input: #e8e2db;
-  --ring: #F39200;
-  --chart-1: #F39200;
+  --border: #E8E2D9;
+  --input: #E8E2D9;
+  --ring: #FF9000;
+  --chart-1: #FF9000;
   --chart-2: #d97e00;
   --chart-3: #f5a623;
   --chart-4: #f8b84e;
@@ -190,14 +206,20 @@
   }
   body {
     @apply bg-background text-foreground min-h-screen;
-    font-feature-settings: "ss01", "ss02";
+    font-optical-sizing: auto;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading tracking-tight;
   }
   ::selection {
     background: var(--brand);
-    color: #1a1410;
+    color: #131210;
+  }
+  /* Um só anel de foco, visível em claro e em escuro. */
+  :where(a, button, summary, [role="tab"], [role="radio"]):focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
@@ -279,6 +301,157 @@
   to   { opacity: 1; transform: scale(1); }
 }
 
+/* ---- Desenho de 2026 ----
+ * Entrada do hero: sobe pouco e devagar, em cascata. Só acontece uma vez por
+ * visita à página — é o único sítio onde o movimento pode demorar 600ms. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Sublinhado desenhado à mão por baixo do título. `pathLength="1"` no SVG
+ * deixa o traço medir 1, seja qual for o comprimento real. */
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* A foto/vídeo do hero abre como uma cortina: recorte a alargar e a imagem a
+ * assentar. clip-path e transform correm no compositor. */
+@keyframes media-reveal {
+  from { clip-path: inset(10% 8% 10% 8% round 28px); opacity: 0; }
+  to   { clip-path: inset(0 0 0 0 round 28px); opacity: 1; }
+}
+@keyframes media-settle {
+  from { transform: scale(1.12); }
+  to   { transform: scale(1); }
+}
+
+/* Selo circular da home. Movimento contínuo: linear. */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* Troca de painel nos separadores dos serviços. */
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Número que muda (pontos em falta). O blur curto funde o valor antigo com o
+ * novo — sem ele vêem-se dois números sobrepostos. */
+@keyframes tick {
+  from { opacity: 0; transform: translateY(6px); filter: blur(2px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@layer components {
+  /* Títulos. O tracking é negativo e cresce com o tamanho: letras grandes
+   * leem-se demasiado afastadas com o espaçamento do corpo de texto. */
+  .display-1 {
+    font-size: clamp(2.75rem, 1.6rem + 5.6vw, 5.25rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .display-2 {
+    font-size: clamp(2.125rem, 1.5rem + 3.2vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .display-3 {
+    font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  /* Texto pequeno em caixa alta: aqui o tracking é positivo. */
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brand-ink);
+  }
+  .lead {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+
+  /* Botões em pílula. O toque responde logo (scale 0.97, 140ms). */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0 1.75rem;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      transform 140ms var(--ease-out-strong),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-sm { min-height: 2.75rem; padding: 0 1.125rem; font-size: 0.9375rem; }
+  .btn-ink { background: var(--ink); color: #fff; }
+  .btn-brand { background: var(--brand); color: var(--ink); }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+  .btn-outline-dark { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-ink:hover { background: #2a2622; }
+    .btn-brand:hover { background: var(--brand-hover); }
+    .btn-ghost:hover { border-color: var(--ink); }
+    .btn-outline-dark:hover { border-color: rgba(255,255,255,0.5); }
+  }
+
+  /* Cartão branco sobre o creme. */
+  .surface {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 1.75rem;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    border-radius: 9999px;
+    background: var(--bg-surface);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--foreground);
+    white-space: nowrap;
+  }
+  /* Botão redondo de ícone (cabeçalho, redes). 44px: alvo de toque mínimo. */
+  .icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: var(--bg-surface);
+    color: var(--foreground);
+    transition: transform 140ms var(--ease-out-strong), background-color 160ms ease;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover { background: var(--border); }
+  }
+}
+
 @layer utilities {
   .container-page {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
@@ -320,6 +493,57 @@
   .card-shine {
     animation: card-shine 780ms var(--ease-out-strong) both;
   }
+
+  /* Coluna de conteúdo das páginas públicas. */
+  .wrap {
+    @apply mx-auto w-full max-w-[1180px] px-6 sm:px-8;
+  }
+  /* Entrada em cascata do hero: cada filho define `--i`. */
+  .rise {
+    animation: rise 620ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .draw {
+    stroke-dasharray: 1;
+    animation: draw 720ms var(--ease-in-out-strong) both;
+    animation-delay: 520ms;
+  }
+  .media-reveal {
+    animation: media-reveal 900ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .media-reveal > .media-settle {
+    animation: media-settle 1400ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  /* Revelar ao entrar no ecrã. O estado "pending" só é posto por JS, e só em
+   * elementos que estão abaixo da dobra — sem JS (e para o Google) o conteúdo
+   * está sempre visível. */
+  .reveal {
+    transition:
+      opacity 640ms var(--ease-out-strong),
+      transform 640ms var(--ease-out-strong);
+    transition-delay: calc(var(--i, 0) * 60ms);
+  }
+  .reveal[data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  /* Carrossel horizontal sem barra de scroll à vista. Só abaixo de `lg`: no
+   * computador as mesmas listas passam a grelha (`lg:grid`). */
+  @media (max-width: 1023.98px) {
+    .snap-row {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .snap-row::-webkit-scrollbar { display: none; }
+    .snap-row > * { scroll-snap-align: start; flex-shrink: 0; }
+  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
 /* ---- Movimento reduzido ----
@@ -335,9 +559,20 @@
     scroll-behavior: auto !important;
   }
   .stagger > *,
-  .page-enter {
+  .page-enter,
+  .rise,
+  .media-reveal {
     animation: enter-fade 160ms ease both !important;
     animation-delay: 0ms !important;
+  }
+  .media-reveal > .media-settle {
+    animation: none !important;
+  }
+  .reveal[data-reveal="pending"] {
+    transform: none;
+  }
+  .spin-badge {
+    animation: none !important;
   }
   /* O feixe do scanner é puro movimento: desaparece em vez de congelar a meio.
    * Os cantos da moldura ficam à vista, opacos — continuam a dizer onde pôr o

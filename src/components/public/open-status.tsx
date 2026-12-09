@@ -7,12 +7,11 @@ import { useT } from "@/components/public/locale-provider";
 import { cn } from "@/lib/utils";
 
 /**
- * Selo de abertura do hero, calculado a partir do horário real da unidade.
+ * Selo de abertura, calculado a partir do horário real da unidade.
  *
- * Substitui o texto fixo "Aberto hoje · 09:30 — 19:30", que aparecia também ao
- * domingo e nos feriados. Renderiza no servidor (sem salto de layout) e volta a
- * calcular no browser a cada minuto — o servidor pode estar noutro fuso e a
- * página pode ficar aberta horas.
+ * Renderiza no servidor (sem salto de layout) e volta a calcular no browser a
+ * cada minuto — o servidor pode estar noutro fuso e a página pode ficar aberta
+ * horas.
  */
 export function OpenStatusBadge({ hours, className }: { hours: Hours | null; className?: string }) {
   const { t, tr, locale } = useT();
@@ -38,20 +37,23 @@ export function OpenStatusBadge({ hours, className }: { hours: Hours | null; cla
     label = tr(t.hero.opensOn, { day, time: status.time });
   }
 
+  return <StatusPill open={isOpen} label={label} className={className} />;
+}
+
+/** A pílula em si, para a home poder mostrar o estado das duas casas juntas. */
+export function StatusPill({ open, label, className }: { open: boolean; label: string; className?: string }) {
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 rounded-full bg-bg-surface/90 px-4 py-2 text-xs font-medium text-foreground/70 backdrop-blur-sm",
+        "inline-flex min-h-10 items-center gap-2.5 rounded-full border border-border bg-card px-4 text-[15px] font-medium text-foreground",
         className,
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "h-1.5 w-1.5 rounded-full transition-colors duration-200",
-          isOpen
-            ? "bg-green-500 shadow-[0_0_0_3px_rgba(34,197,94,0.2)]"
-            : "bg-muted-foreground/60",
+          "h-2 w-2 shrink-0 rounded-full transition-colors duration-200",
+          open ? "bg-good shadow-[0_0_0_4px_rgba(22,163,74,0.16)]" : "bg-muted-foreground/50",
         )}
       />
       <span suppressHydrationWarning>{label}</span>

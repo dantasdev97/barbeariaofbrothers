@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Space_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieBanner } from "@/components/public/cookie-banner";
 import { NativeProvider } from "@/components/native/native-provider";
@@ -8,17 +8,19 @@ import { getServerI18n } from "@/lib/i18n/server";
 import { absoluteUrl, siteUrl } from "@/lib/utils";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+/**
+ * Uma só família para o site público: Inter variável, com o eixo de tamanho
+ * óptico — a mesma fonte desenha-se mais apertada e contrastada nos títulos
+ * grandes e mais aberta no texto pequeno. Substitui Poppins + Space Grotesk
+ * (9 ficheiros de peso fixo) por um ficheiro variável.
+ *
+ * O painel usa a mesma: os diálogos do admin abrem em portais fora do
+ * `.admin`, e duas famílias dariam diálogos numa fonte e páginas noutra.
+ */
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  axes: ["opsz"],
   display: "swap",
 });
 
@@ -68,7 +70,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F39200",
+  themeColor: "#F9F8F4",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -86,7 +88,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${poppins.variable} ${spaceGrotesk.variable} h-full`}
+      className={`${inter.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground" suppressHydrationWarning>

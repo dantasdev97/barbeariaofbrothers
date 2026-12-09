@@ -340,6 +340,12 @@ export function buildUnitFaq(
   unit: UnitRow,
   dict: (typeof dictionaries)["pt"],
   formatPrice: (n: number) => string,
+  extra: {
+    /** A unidade tem cartão fidelidade com recompensas: entram as perguntas dos pontos. */
+    loyalty?: boolean;
+    /** A outra casa, para "Têm outra unidade?". */
+    otherUnit?: UnitRow | null;
+  } = {},
 ): FaqItem[] {
   const f = dict.faq;
   const vars = { unit: unit.name };
@@ -347,7 +353,7 @@ export function buildUnitFaq(
   const catalog = getUnitCatalog(unit.slug);
 
   if (unit.buk_url) {
-    items.push({ q: interpolate(f.qBook, vars), a: interpolate(f.aBook, { cta: dict.cta.book }) });
+    items.push({ q: interpolate(f.qBook, vars), a: interpolate(f.aBook, { cta: dict.site.hero.primary }) });
   }
   if (catalog) {
     const fade = basePrice(catalog, "degrade");
@@ -369,6 +375,19 @@ export function buildUnitFaq(
   if (hours) items.push({ q: interpolate(f.qHours, vars), a: interpolate(f.aHours, { hours }) });
   if (unit.address) {
     items.push({ q: interpolate(f.qWhere, vars), a: interpolate(f.aWhere, { address: unit.address }) });
+  }
+  // Como o cartão funciona de facto: os pontos entram quando o barbeiro lê o QR
+  // no fim do serviço, e a troca é feita pelo cliente no cartão, que recebe um
+  // código para mostrar ao balcão.
+  const s = dict.site.faq;
+  if (extra.loyalty) {
+    items.splice(Math.min(1, items.length), 0, { q: s.qRedeem, a: s.aRedeem }, { q: s.qWhen, a: s.aWhen });
+  }
+  if (extra.otherUnit?.address) {
+    items.push({
+      q: s.qOther,
+      a: interpolate(s.aOther, { name: extra.otherUnit.name, address: extra.otherUnit.address }),
+    });
   }
   return items;
 }

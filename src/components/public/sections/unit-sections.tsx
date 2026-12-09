@@ -1,14 +1,19 @@
 import Link from "next/link";
-import { ChevronDown, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
-import type { UnitRow } from "@/types/database.types";
+import { MessageCircle, Navigation, Phone } from "lucide-react";
+import type { LoyaltyServiceRow, UnitRow } from "@/types/database.types";
 import type { Locale } from "@/lib/i18n/config";
-import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { getUnitCatalog } from "@/lib/catalog/servicos";
+import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
+import { getUnitCatalog, type ServiceGroup } from "@/lib/catalog/servicos";
+import { pointsForItem } from "@/lib/catalog/pontos";
 import { DAY_KEYS, lisbonNow, parseAddress } from "@/lib/unit-info";
+import { unitSecondaryMedia } from "@/lib/unit-media";
 import type { FaqItem } from "@/lib/seo";
 import { formatPhonePT } from "@/lib/utils";
-import { BookingButton } from "@/components/public/booking-button";
 import { ContactLink } from "@/components/public/contact-link";
+import { Reveal } from "@/components/public/reveal";
+import { UnitMedia } from "@/components/public/unit-media";
+import { ServiceMenu, type MenuTab } from "@/components/public/sections/service-menu";
+import { FaqAccordion } from "@/components/public/sections/faq-accordion";
 
 /** "15 €" em pt/de/fr/es, "€15" em en — o formato que cada leitor espera. */
 export function euroFormatter(locale: Locale) {
@@ -20,164 +25,196 @@ export function euroFormatter(locale: Locale) {
   return (n: number) => nf.format(n);
 }
 
-export function SectionHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
+/** Cabeçalho de secção: rótulo pequeno em caixa alta e título grande. */
+export function SectionHeader({
+  eyebrow,
+  title,
+  subtitle,
+  className,
+}: {
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  className?: string;
+}) {
   return (
-    <div className="mx-auto mb-12 max-w-2xl text-center">
-      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">{eyebrow}</p>
-      <h2 className="font-heading text-4xl font-semibold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
-        {title}
-      </h2>
-      {subtitle && <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">{subtitle}</p>}
+    <div className={className}>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h2 className={`display-2 ${eyebrow ? "mt-3" : ""}`}>{title}</h2>
+      {subtitle && <p className="lead mt-4 max-w-xl">{subtitle}</p>}
     </div>
   );
 }
+
+/** Ordem dos separadores: os combos primeiro, que é o que mais se marca. */
+const TAB_ORDER: ServiceGroup["id"][] = ["combos", "cortes", "barba", "outros"];
 
 /**
  * Preçário da unidade, a partir das listas reais do Buk.
  *
  * É o conteúdo que as duas páginas de unidade não partilham: a Unidade 1 tem
- * 26 serviços, a Unidade 2 tem 8. Linhas finas, preço alinhado à direita em
- * algarismos tabulares — lê-se como uma carta, não como uma grelha de cartões.
+ * 26 serviços, a Unidade 2 tem 8. Cada linha abre o Buk dessa unidade.
+ *
+ * Com `services` (os serviços do programa de pontos dessa unidade), as linhas
+ * que têm correspondência clara mostram os pontos que dão.
  */
 export function UnitPriceList({
   unit,
   t,
   locale,
+  services = [],
   servicesHref,
   id = "servicos",
   heading,
   servicesLabel,
-  bookLabel,
 }: {
   unit: UnitRow;
   t: Dictionary;
   locale: Locale;
+  services?: LoyaltyServiceRow[];
   /** Link para a página geral de serviços, quando existir. */
   servicesHref?: string;
   /** Âncora da secção; a página /servicos mostra duas e precisa de ids distintos. */
   id?: string;
-  /** Substitui o cabeçalho "Preçário desta unidade" fora da página da unidade. */
+  /** Substitui o cabeçalho fora da página da unidade. */
   heading?: { eyebrow: string; title: string; subtitle?: string };
   /** Texto do link `servicesHref`; por omissão "Ver todos os serviços e preços". */
   servicesLabel?: string;
-  /** Rótulo fixo do botão, para páginas que não seguem o idioma do visitante. */
+  /** Mantido por compatibilidade com as páginas de serviço. */
   bookLabel?: string;
 }) {
   const catalog = getUnitCatalog(unit.slug);
   if (!catalog) return null;
   const fmt = euroFormatter(locale);
-  const h = heading ?? {
-    eyebrow: t.unitPage.pricesEyebrow,
-    title: t.unitPage.pricesTitle,
-    subtitle: t.unitPage.pricesSubtitle,
-  };
+  const h = heading ?? { eyebrow: t.site.menu.eyebrow, title: t.site.menu.title };
+
+  const tabs: MenuTab[] = TAB_ORDER.flatMap((groupId) => {
+    const group = catalog.groups.find((g) => g.id === groupId);
+    if (!group?.items.length) return [];
+    return [
+      {
+        id: group.id,
+        label: group.id === "outros" ? t.site.menu.care : t.unitPage.groups[group.id],
+        items: group.items.map((item) => {
+          const points = pointsForItem(item, services);
+          return {
+            name: item.name,
+            price: fmt(item.price),
+            points: points ? interpolate(t.site.menu.points, { n: points }) : null,
+          };
+        }),
+      },
+    ];
+  });
+  const anyPoints = tabs.some((tab) => tab.items.some((item) => item.points));
 
   return (
-    <section id={id} className="scroll-mt-32 px-4 py-24 sm:px-6">
-      <div className="mx-auto max-w-5xl">
-        <SectionHeader eyebrow={h.eyebrow} title={h.title} subtitle={h.subtitle} />
+    <section id={id} className="scroll-mt-36 py-16 lg:scroll-mt-24 lg:py-28">
+      <div className="wrap lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+        <Reveal className="lg:sticky lg:top-28 lg:self-start">
+          <SectionHeader eyebrow={h.eyebrow} title={h.title} subtitle={h.subtitle} />
+        </Reveal>
 
-        {/* `columns` em vez de grelha: os grupos têm alturas muito diferentes
-            (1 a 9 linhas) e as colunas equilibram-se sozinhas. */}
-        <div className="columns-1 gap-6 lg:columns-2">
-          {catalog.groups.map((group) => (
-            <div
-              key={group.id}
-              className="mb-6 break-inside-avoid rounded-2xl border border-border bg-card px-6 pb-3 pt-6 sm:px-8 sm:pt-7"
-            >
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
-                {t.unitPage.groups[group.id]}
-              </h3>
-              <ul className="mt-2 divide-y divide-border">
-                {group.items.map((item) => (
-                  <li key={item.name} className="flex items-baseline justify-between gap-6 py-3.5">
-                    <span className="text-[15px] leading-snug text-foreground">{item.name}</span>
-                    <span className="shrink-0 font-heading text-[17px] font-semibold tabular-nums tracking-[-0.01em]">
-                      {fmt(item.price)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-4 flex flex-col items-center gap-4">
-          <BookingButton
-            unit={unit}
-            label={bookLabel}
-            className="rounded-full px-7 py-3.5 text-[15px] font-medium"
-          />
+        <Reveal index={1} className="mt-6 lg:mt-0">
+          <ServiceMenu id={id} unitId={unit.id} bukUrl={unit.buk_url} tabs={tabs} />
+          {unit.buk_url && (
+            <p className="mt-4 text-[14.5px] leading-relaxed text-muted-foreground">
+              {anyPoints ? t.site.menu.notePoints : t.site.menu.note}
+            </p>
+          )}
           {servicesHref && (
             <Link
               href={servicesHref}
-              className="text-sm font-medium text-muted-foreground transition-colors duration-150 hover-fine:hover:text-foreground"
+              className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-foreground underline decoration-border decoration-2 underline-offset-[5px] transition-colors duration-150 hover-fine:hover:decoration-brand"
             >
               {servicesLabel ?? t.homeLanding.allServices}
             </Link>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   );
 }
 
 /**
- * Morada, horário e contactos diretos — na própria página da unidade, que antes
- * só os tinha no rodapé. O dia de hoje fica destacado.
+ * "Visita-nos": morada, horário da semana com o dia de hoje destacado e os
+ * três contactos diretos. Com foto ou vídeo da casa quando o painel tem um
+ * que o topo da página não usou.
  */
 export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
   const address = parseAddress(unit.address);
   const phone = unit.phone ?? unit.whatsapp;
   const today = lisbonNow().day;
+  const media = unitSecondaryMedia(unit);
+  const hasMedia = Boolean(media.video || media.image);
 
   return (
-    <section className="px-4 py-24 sm:px-6">
-      <div className="mx-auto max-w-5xl">
-        <SectionHeader eyebrow={t.unitPage.whereEyebrow} title={t.unitPage.whereTitle} />
+    <section id="visita" className="scroll-mt-36 py-16 lg:scroll-mt-24 lg:py-28">
+      <div className="wrap">
+        <Reveal>
+          <SectionHeader title={t.site.visit.title} />
+        </Reveal>
 
-        <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-          <div className="flex flex-col rounded-2xl border border-border bg-card p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
-              <MapPin className="h-3.5 w-3.5" />
-              {t.contato.address}
+        <Reveal
+          index={1}
+          className={`surface mt-8 overflow-hidden ${hasMedia ? "lg:grid lg:grid-cols-2" : "lg:max-w-3xl"}`}
+        >
+          {hasMedia && (
+            <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[420px]">
+              <UnitMedia
+                video={media.video}
+                image={media.image}
+                alt={unit.name}
+                sizes="(min-width: 1024px) 560px, 100vw"
+              />
             </div>
+          )}
+
+          <div className="p-5 sm:p-8">
             {address ? (
-              <address className="mt-4 not-italic">
-                <span className="block font-heading text-2xl font-semibold leading-tight tracking-[-0.01em]">
-                  {address.street}
-                </span>
-                <span className="mt-1 block text-[15px] text-muted-foreground">
+              <address className="not-italic">
+                <span className="display-3 block">{address.street}</span>
+                <span className="mt-1 block text-[16px] text-muted-foreground">
                   {[address.postalCode, address.locality].filter(Boolean).join(" ")}
                 </span>
               </address>
             ) : (
-              <p className="mt-4 text-sm text-muted-foreground">{t.contato.notSet}</p>
+              <p className="text-muted-foreground">{t.contato.notSet}</p>
             )}
 
-            <div className="mt-8 flex flex-wrap gap-2">
+            {unit.hours && (
+              <dl className="mt-6">
+                {DAY_KEYS.map((day) => {
+                  const slot = unit.hours?.[day];
+                  const isToday = day === today;
+                  const open = Boolean(slot?.open && slot?.close);
+                  return (
+                    <div
+                      key={day}
+                      aria-current={isToday ? "date" : undefined}
+                      className={`flex min-h-10 items-center justify-between rounded-[10px] px-3 text-[16px] ${
+                        isToday ? "bg-bg-surface font-semibold text-foreground" : "text-muted-foreground"
+                      }`}
+                    >
+                      <dt>
+                        {t.contato.days[day]}
+                        {isToday && <span className="font-medium text-brand-ink"> · {t.site.visit.today}</span>}
+                      </dt>
+                      <dd className={open ? "tabular-nums" : "opacity-60"}>
+                        {open ? `${slot!.open} – ${slot!.close}` : t.site.visit.closed}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
+
+            <div className="mt-6 flex flex-wrap gap-2.5">
               {unit.maps_url && (
-                <a
-                  href={unit.maps_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-medium transition-[background-color,color,scale] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:bg-foreground hover-fine:hover:text-background"
-                >
+                <a href={unit.maps_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-ink">
                   <Navigation className="h-4 w-4" />
-                  Google Maps
+                  {t.site.visit.directions}
                 </a>
-              )}
-              {unit.whatsapp && (
-                <ContactLink
-                  kind="whatsapp"
-                  number={unit.whatsapp}
-                  unitId={unit.id}
-                  source="unit-where"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-medium transition-[background-color,color,scale] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:bg-foreground hover-fine:hover:text-background"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  WhatsApp
-                </ContactLink>
               )}
               {phone && (
                 <ContactLink
@@ -185,76 +222,48 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
                   number={phone}
                   unitId={unit.id}
                   source="unit-where"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-medium tabular-nums transition-[background-color,color,scale] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:bg-foreground hover-fine:hover:text-background"
+                  aria-label={`${t.site.visit.call} ${formatPhonePT(phone)}`}
+                  className="btn btn-sm btn-ghost"
                 >
                   <Phone className="h-4 w-4" />
-                  {formatPhonePT(phone)}
+                  {t.site.visit.call}
+                </ContactLink>
+              )}
+              {unit.whatsapp && (
+                <ContactLink
+                  kind="whatsapp"
+                  number={unit.whatsapp}
+                  unitId={unit.id}
+                  source="unit-where"
+                  className="btn btn-sm btn-ghost"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp
                 </ContactLink>
               )}
             </div>
+            {phone && (
+              <p className="mt-4 text-[14.5px] tabular-nums text-muted-foreground">{formatPhonePT(phone)}</p>
+            )}
           </div>
-
-          {unit.hours && (
-            <div className="rounded-2xl border border-border bg-bg-surface p-6 sm:p-8">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
-                {t.contato.hoursTitle}
-              </div>
-              <dl className="mt-3 divide-y divide-border">
-                {DAY_KEYS.map((day) => {
-                  const slot = unit.hours?.[day];
-                  const isToday = day === today;
-                  return (
-                    <div
-                      key={day}
-                      className="flex items-center justify-between py-2.5 text-[15px]"
-                      aria-current={isToday ? "date" : undefined}
-                    >
-                      <dt className={isToday ? "font-semibold text-foreground" : "text-muted-foreground"}>
-                        {t.contato.days[day]}
-                      </dt>
-                      <dd
-                        className={
-                          slot?.open && slot?.close
-                            ? `tabular-nums ${isToday ? "font-semibold text-foreground" : ""}`
-                            : "text-muted-foreground/60"
-                        }
-                      >
-                        {slot?.open && slot?.close ? `${slot.open} — ${slot.close}` : t.contato.closed}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            </div>
-          )}
-        </div>
+        </Reveal>
       </div>
     </section>
   );
 }
 
-/**
- * Perguntas frequentes com `<details>` nativo: acessível por teclado e leitor
- * de ecrã sem JavaScript. Abre sem animação de altura — é informação, e a
- * resposta tem de estar lá no instante do toque.
- */
+/** Perguntas frequentes. As respostas ficam no HTML mesmo fechadas. */
 export function FaqSection({ items, t }: { items: FaqItem[]; t: Dictionary }) {
   if (!items.length) return null;
   return (
-    <section className="px-4 py-24 sm:px-6">
-      <div className="mx-auto max-w-3xl">
-        <SectionHeader eyebrow={t.unitPage.faqEyebrow} title={t.unitPage.faqTitle} />
-        <div className="divide-y divide-border border-y border-border">
-          {items.map((item) => (
-            <details key={item.q} className="group">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-4 text-left font-heading text-[17px] font-medium leading-snug tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
-                {item.q}
-                <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out-strong group-open:rotate-180" />
-              </summary>
-              <p className="pb-5 pr-10 text-[15px] leading-relaxed text-muted-foreground">{item.a}</p>
-            </details>
-          ))}
-        </div>
+    <section id="perguntas" className="scroll-mt-36 pb-20 pt-0 lg:scroll-mt-24 lg:pb-32 lg:pt-4">
+      <div className="wrap lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+        <Reveal className="lg:sticky lg:top-28 lg:self-start">
+          <SectionHeader title={t.site.faq.title} />
+        </Reveal>
+        <Reveal index={1} className="mt-8 lg:mt-0">
+          <FaqAccordion items={items} />
+        </Reveal>
       </div>
     </section>
   );
