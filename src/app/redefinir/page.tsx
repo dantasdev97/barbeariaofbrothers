@@ -22,10 +22,10 @@ export default async function RedefinirPage() {
         <div className="page-enter">
           <Image src="/logo.png" alt="" width={56} height={56} className="mb-6" />
           <h1 className="font-heading text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">
-            Escolha uma palavra-passe nova
+            Escolhe uma palavra-passe nova
           </h1>
           <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-            Depois de guardar, entra directamente no seu cartão.
+            Depois de guardar, entras diretamente no teu cartão.
           </p>
 
           <ResetForm />

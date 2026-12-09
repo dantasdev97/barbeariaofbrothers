@@ -377,8 +377,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       comingSoon: "Em breve a nossa equipa estará disponível aqui.",
     },
     barberDetail: {
-      back: "Voltar aos barbeiros",
-      bookIntro: "Marque diretamente com {name} e escolha o dia e a hora que preferir.",
+      back: "Voltar à equipa",
+      bookIntro: "Marca diretamente com {name} e escolhe o dia e a hora que te der jeito.",
     },
     contato: {
       eyebrow: "Contacto",
@@ -434,9 +434,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       aWhere: "Na {address}.",
     },
     productDetail: {
-      back: "Voltar aos produtos",
+      back: "Voltar à loja",
       share: "Partilhar:",
-      whatsappNote: "✂ Encomendas confirmadas via WhatsApp. Levantamento na barbearia ou envio para casa.",
+      whatsappNote: "Encomendas confirmadas por WhatsApp. Levantamento na barbearia ou envio para casa.",
       otherProducts: "Outros produtos",
       shareWhatsapp: "Partilhar no WhatsApp",
       shareFacebook: "Partilhar no Facebook",
@@ -444,8 +444,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
     },
     cart: {
       eyebrow: "Carrinho",
-      title: "O seu pedido",
-      empty: "O seu carrinho está vazio.",
+      title: "O teu pedido",
+      empty: "O teu carrinho está vazio.",
       viewProducts: "Ver produtos",
       remove: "Remover",
       decrease: "Diminuir",

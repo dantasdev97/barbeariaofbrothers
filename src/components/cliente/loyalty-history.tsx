@@ -26,7 +26,7 @@ const KIND_STYLE: Record<
 > = {
   earn: {
     label: "Ganho",
-    chip: "bg-brand/10 text-brand",
+    chip: "bg-brand/12 text-brand-ink",
     icon: Scissors,
   },
   bonus: {
@@ -99,7 +99,7 @@ export function LoyaltyHistory({
     return (
       <p
         className={cn(
-          "rounded-2xl border border-dashed border-border bg-bg-surface p-8 text-center text-sm text-muted-foreground",
+          "surface border-dashed p-8 text-center text-sm text-muted-foreground",
           className,
         )}
       >
@@ -150,7 +150,7 @@ export function LoyaltyHistory({
       )}
 
       {filtered.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border bg-bg-surface p-8 text-center text-sm text-muted-foreground">
+        <p className="surface border-dashed p-8 text-center text-sm text-muted-foreground">
           Nada neste filtro.
         </p>
       ) : (
@@ -160,7 +160,7 @@ export function LoyaltyHistory({
               <h3 className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                 {group.label}
               </h3>
-              <ul className="stagger overflow-hidden rounded-2xl border border-border bg-bg-surface">
+              <ul className="stagger overflow-hidden surface">
                 {group.items.map((e) => {
                   const style = KIND_STYLE[e.kind];
                   const Icon = style.icon;

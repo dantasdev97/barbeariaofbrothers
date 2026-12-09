@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { UnitRow } from "@/types/database.types";
-import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -72,23 +71,13 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
   if (outOfStock) {
     return (
       <div className={cn("flex flex-col gap-3", className)}>
-        <Button
-          type="button"
-          size="lg"
-          disabled
-          className="bg-bg-surface text-muted-foreground"
-        >
-          <ShoppingBag className="mr-2 h-4 w-4" />
+        <button type="button" disabled className="btn bg-bg-surface text-muted-foreground">
+          <ShoppingBag className="h-[18px] w-[18px]" />
           {t.shop.soldOut}
-        </Button>
-        <Button
-          type="button"
-          size="lg"
-          onClick={buyNow}
-          className="bg-brand text-primary-foreground shadow-premium hover:bg-brand-hover"
-        >
-          {t.cta.book}
-        </Button>
+        </button>
+        <button type="button" onClick={buyNow} className="btn btn-brand">
+          {t.site.hero.primary}
+        </button>
       </div>
     );
   }
@@ -96,45 +85,36 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <div className="flex items-center gap-3">
-        <div className="inline-flex items-center rounded-full border border-border bg-bg-surface">
+        <div className="inline-flex h-[3.25rem] items-center rounded-full border border-border bg-white">
           <button
             type="button"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
-            className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:text-foreground active:scale-90"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-[color,scale] duration-150 ease-out-strong hover-fine:hover:text-foreground active:scale-90"
             aria-label={t.productActions.decrease}
           >
             <Minus className="h-4 w-4" />
           </button>
-          <span className="w-10 text-center text-sm font-semibold">{qty}</span>
+          <span className="w-8 text-center text-[15px] font-semibold tabular-nums">{qty}</span>
           <button
             type="button"
             onClick={() => setQty((q) => q + 1)}
-            className="inline-flex h-10 w-10 items-center justify-center text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:text-foreground active:scale-90"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-[color,scale] duration-150 ease-out-strong hover-fine:hover:text-foreground active:scale-90"
             aria-label={t.productActions.increase}
           >
             <Plus className="h-4 w-4" />
           </button>
         </div>
 
-        <Button
-          type="button"
-          size="lg"
-          onClick={addToCart}
-          className="flex-1 bg-bg-surface text-foreground hover:bg-secondary"
-        >
-          <ShoppingBag className="mr-2 h-4 w-4" />
+        <button type="button" onClick={addToCart} className="btn btn-brand flex-1 px-4">
+          <ShoppingBag className="h-[18px] w-[18px]" />
           {t.productActions.addToCart}
-        </Button>
+        </button>
       </div>
 
-      <Button
-        type="button"
-        size="lg"
-        onClick={buyNow}
-        className="bg-brand text-primary-foreground shadow-premium hover:bg-brand-hover"
-      >
-        {t.cta.book}
-      </Button>
+      {/* A marcação fica em segundo plano: nesta página o assunto é o produto. */}
+      <button type="button" onClick={buyNow} className="btn btn-ghost">
+        {t.site.hero.primary}
+      </button>
     </div>
   );
 }

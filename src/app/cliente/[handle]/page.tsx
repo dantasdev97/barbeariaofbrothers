@@ -149,7 +149,7 @@ export default async function CartaoPublico({
     <>
       {primaryUnit && <Header unit={primaryUnit} units={allUnits} />}
       <main className="flex-1 bg-background">
-        <div className="page-enter mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="page-enter mx-auto w-full max-w-2xl px-5 py-8 sm:px-6 sm:py-12">
           <LoyaltyCard
             name={client.name}
             unitName={primaryUnit?.name ?? null}
@@ -163,7 +163,7 @@ export default async function CartaoPublico({
 
           {/* Saldos noutras unidades */}
           {otherBalances.length > 0 && (
-            <section className="mt-8 rounded-2xl border border-border bg-bg-surface p-5">
+            <section className="mt-8 surface p-5">
               <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                 Saldos noutras unidades
               </h2>
@@ -171,12 +171,12 @@ export default async function CartaoPublico({
                 {otherBalances.map((b) => (
                   <div
                     key={b.unit_id}
-                    className="flex items-center justify-between rounded-lg bg-background px-4 py-3 text-sm"
+                    className="flex items-center justify-between rounded-[14px] bg-background px-4 py-3 text-sm"
                   >
                     <span className="font-medium">
                       {unitMap.get(b.unit_id) ?? "—"}
                     </span>
-                    <span className="font-mono font-semibold text-brand">
+                    <span className="font-mono font-semibold text-brand-ink">
                       {b.balance}
                       <span aria-hidden> pts</span>
                       <span className="sr-only"> pontos</span>
@@ -197,18 +197,18 @@ export default async function CartaoPublico({
           <section className="mt-10">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
-                <h2 className="font-heading text-[22px] font-semibold leading-tight tracking-tight">
+                <h2 className="display-3">
                   Recompensas
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {primaryUnit?.name}
                 </p>
               </div>
-              <Gift aria-hidden className="h-5 w-5 shrink-0 text-brand" />
+              <Gift aria-hidden className="h-5 w-5 shrink-0 text-brand-ink" />
             </div>
 
             {visibleRewards.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-border bg-bg-surface p-8 text-center text-sm text-muted-foreground">
+              <p className="surface border-dashed p-8 text-center text-sm text-muted-foreground">
                 Recompensas em breve.
               </p>
             ) : (
@@ -223,15 +223,11 @@ export default async function CartaoPublico({
                     <div
                       key={r.id}
                       {...staggerIndex(i)}
-                      className={`rounded-2xl border p-5 transition-[border-color] duration-150 ${
-                        unlocked
-                          ? "border-brand bg-brand/5 shadow-[0_4px_20px_-8px_rgba(243,146,0,0.35)]"
-                          : "border-border bg-bg-surface hover-fine:hover:border-brand/40"
-                      }`}
+                      className={`surface p-5 ${unlocked ? "border-brand" : ""}`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h3 className="font-heading text-base font-semibold leading-tight">
+                          <h3 className="text-base font-semibold tracking-[-0.01em] leading-tight">
                             {r.name}
                           </h3>
                           {r.description && (
@@ -240,7 +236,7 @@ export default async function CartaoPublico({
                             </p>
                           )}
                         </div>
-                        <div className="shrink-0 rounded-full bg-foreground px-2.5 py-1 font-mono text-[11px] font-bold text-background">
+                        <div className="shrink-0 rounded-full bg-bg-surface px-3 py-1 text-[13px] font-bold tabular-nums">
                           {r.points_cost} pts
                         </div>
                       </div>
@@ -259,7 +255,7 @@ export default async function CartaoPublico({
                       </div>
                       <p
                         className={`mt-2 text-right text-[11.5px] font-medium ${
-                          unlocked ? "text-brand" : "text-muted-foreground"
+                          unlocked ? "text-brand-ink" : "text-muted-foreground"
                         }`}
                       >
                         {unlocked
@@ -275,7 +271,7 @@ export default async function CartaoPublico({
 
           {/* Histórico */}
           <section className="mt-10">
-            <h2 className="mb-4 font-heading text-[22px] font-semibold leading-tight tracking-tight">
+            <h2 className="mb-4 display-3">
               Histórico
             </h2>
             <LoyaltyHistory
@@ -290,23 +286,23 @@ export default async function CartaoPublico({
            * onde os trocar. */}
           <Link
             href={isOwner ? "/minha-conta" : "/entrar"}
-            className="mt-10 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border bg-bg-surface px-5 py-4 transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.99] hover-fine:hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="mt-10 flex min-h-14 items-center justify-between gap-3 surface px-5 py-4 transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.99] hover-fine:hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <span className="min-w-0">
               <span className="block font-medium leading-tight">
-                {isOwner ? "Gerir o meu cartão" : "É o seu cartão?"}
+                {isOwner ? "Gerir o meu cartão" : "É o teu cartão?"}
               </span>
               <span className="mt-0.5 block text-[13px] text-muted-foreground">
                 {isOwner
                   ? "Resgatar pontos, ver cupões e dados da conta"
-                  : "Entre para resgatar os seus pontos"}
+                  : "Entra para resgatar os teus pontos"}
               </span>
             </span>
-            <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-brand" />
+            <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-brand-ink" />
           </Link>
         </div>
       </main>
-      {primaryUnit && <Footer unit={primaryUnit} />}
+      {primaryUnit && <Footer unit={primaryUnit} units={allUnits} />}
     </>
   );
 }

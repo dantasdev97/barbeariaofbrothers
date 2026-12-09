@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarPlus, Maximize2, MapPin, QrCode, Sparkles } from "lucide-react";
+import { CalendarPlus, MapPin, QrCode } from "lucide-react";
 import { AnimatedNumber } from "@/components/admin/animated-number";
 import {
   Dialog,
@@ -59,128 +59,133 @@ export function LoyaltyCard({
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-3xl bg-foreground p-1 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)]",
+        "relative overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_70px_-34px_rgba(19,18,16,0.55)] sm:p-8",
         className,
       )}
     >
-      <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-foreground via-foreground to-[#1a1410] p-6 text-background ring-1 ring-inset ring-white/10 sm:p-8">
-        {/* Halo da marca por trás do saldo. Dá profundidade ao cartão sem
-         * imagem nenhuma — é um gradiente, não custa um pedido. */}
+      {/* Halo da marca por trás do saldo. Dá profundidade ao cartão sem
+       * imagem nenhuma — é um gradiente, não custa um pedido. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-brand/25 blur-3xl"
+      />
+      {/* Marca de água. Discreta de propósito: se se lê, está errada. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo.png"
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute -bottom-10 -right-8 w-44 select-none opacity-[0.05]"
+      />
+
+      {celebrateKey > 0 && (
         <div
+          key={celebrateKey}
           aria-hidden
-          className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-brand/20 blur-3xl"
+          className="card-shine pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
         />
-        {/* Marca de água. Discreta de propósito: se se lê, está errada. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logo.png"
-          alt=""
-          aria-hidden
-          className="pointer-events-none absolute -bottom-8 -right-6 w-40 opacity-[0.06] select-none"
-        />
+      )}
 
-        {celebrateKey > 0 && (
-          <div
-            key={celebrateKey}
-            aria-hidden
-            className="card-shine pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-          />
-        )}
-
-        <div className="relative">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
-              <Sparkles aria-hidden className="h-3 w-3" />
-              Cartão Fidelidade
-            </p>
+      <div className="relative">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="eyebrow text-brand">Cartão fidelidade</p>
+            <h1 className="mt-2.5 text-[26px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[30px]">
+              {name}
+            </h1>
             {unitName && (
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-background/90">
-                <MapPin aria-hidden className="h-3 w-3" />
-                {unitName}
+              <p className="mt-1.5 flex items-center gap-1.5 text-[13.5px] text-white/70">
+                <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{unitName}</span>
               </p>
             )}
           </div>
 
-          <h1 className="mt-4 font-heading text-[26px] font-semibold leading-tight tracking-tight sm:text-[30px]">
-            {name}
-          </h1>
-
-          <div className="mt-5 flex items-end gap-2">
-            <p className="font-heading text-[60px] font-bold leading-none tracking-tight tabular-nums text-brand sm:text-[68px]">
-              <AnimatedNumber value={balance} />
-            </p>
-            {/* `/75` e não `/60`: sobre este fundo, 60% de opacidade fica
-             * abaixo do contraste mínimo para texto pequeno. */}
-            <p className="mb-2.5 text-sm uppercase tracking-[0.18em] text-background/75">
-              pontos
-            </p>
-          </div>
-
-          {nextReward && (
-            <div className="mt-6 rounded-2xl bg-white/10 p-4">
-              <div className="flex items-center justify-between gap-3 text-[12.5px]">
-                <span className="text-background/85">
-                  Falta para{" "}
-                  <strong className="font-semibold text-background">
-                    {nextReward.name}
-                  </strong>
-                </span>
-                <span className="shrink-0 font-mono tabular-nums text-brand">
-                  {nextReward.missing} pts
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-valuenow={nextReward.pct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`Progresso para ${nextReward.name}`}
-                className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/15"
-              >
-                <div
-                  className="progress-grow h-full rounded-full bg-brand"
-                  style={{ width: `${nextReward.pct}%` }}
-                />
-              </div>
-            </div>
-          )}
-
+          {/* O QR fica à vista, pequeno, e abre em grande com um toque: o
+           * cartão deixa de ocupar o ecrã inteiro e o saldo, o progresso e as
+           * recompensas passam a caber na primeira dobra. */}
           {qrDataUrl && (
-            <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => setQrOpen(true)}
+              aria-label="Abrir o código QR em grande"
+              className="shrink-0 rounded-[18px] bg-white p-2 transition-transform duration-150 ease-out-strong active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={qrDataUrl}
+                alt=""
+                width={84}
+                height={84}
+                className="h-[84px] w-[84px]"
+              />
+            </button>
+          )}
+        </div>
+
+        <div className="mt-7 flex items-end gap-2.5">
+          <p className="text-[72px] font-bold leading-[0.9] tracking-[-0.05em] tabular-nums text-brand sm:text-[84px]">
+            <AnimatedNumber value={balance} />
+          </p>
+          {/* `/75` e não `/60`: sobre este fundo, 60% de opacidade fica
+           * abaixo do contraste mínimo para texto pequeno. */}
+          <p className="mb-1.5 text-[15px] font-medium text-white/75">pontos</p>
+        </div>
+
+        {nextReward && (
+          <div className="mt-6">
+            <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
+              <span className="min-w-0 truncate text-white/75">
+                Próxima:{" "}
+                <strong className="font-semibold text-white">
+                  {nextReward.name}
+                </strong>
+              </span>
+              <span className="shrink-0 font-semibold tabular-nums text-brand">
+                faltam {nextReward.missing}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={nextReward.pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Progresso para ${nextReward.name}`}
+              className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/15"
+            >
+              <div
+                className="progress-grow h-full rounded-full bg-brand"
+                style={{ width: `${nextReward.pct}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {(qrDataUrl || bookingUrl) && (
+          <div className="mt-7 flex gap-2.5">
+            {qrDataUrl && (
               <button
                 type="button"
                 onClick={() => setQrOpen(true)}
-                className="group flex w-full flex-col items-center gap-3 rounded-2xl bg-background p-5 transition-transform duration-150 ease-out-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+                className="btn btn-outline-dark flex-1 px-4"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={qrDataUrl}
-                  alt="Código QR do seu cartão"
-                  width={176}
-                  height={176}
-                  className="h-44 w-44"
-                />
-                <span className="flex items-center gap-1.5 text-[11.5px] font-medium uppercase tracking-[0.14em] text-foreground/70">
-                  <QrCode aria-hidden className="h-3.5 w-3.5" />
-                  Mostre ao barbeiro
-                  <Maximize2 aria-hidden className="h-3.5 w-3.5 opacity-60" />
-                </span>
+                <QrCode aria-hidden className="h-[18px] w-[18px]" />
+                Mostrar QR
               </button>
-            </div>
-          )}
-
-          {bookingUrl && (
-            <a
-              href={bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-[15px] font-semibold text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
-            >
-              <CalendarPlus aria-hidden className="h-4 w-4" />
-              Marcar corte
-            </a>
-          )}
-        </div>
+            )}
+            {bookingUrl && (
+              <a
+                href={bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-brand flex-1 px-4"
+              >
+                <CalendarPlus aria-hidden className="h-[18px] w-[18px]" />
+                Marcar
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
       <QrDialog
@@ -240,17 +245,17 @@ function QrDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[min(92vw,26rem)] bg-white text-[#111827]">
-        <DialogTitle className="text-center font-heading text-base font-semibold">
+        <DialogTitle className="text-center text-base font-semibold tracking-[-0.01em]">
           {name}
         </DialogTitle>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={qrDataUrl}
-          alt="Código QR do seu cartão"
+          alt="Código QR do teu cartão"
           className="mx-auto h-auto w-full max-w-[20rem]"
         />
         <p className="text-center text-[13px] text-[#6b7280]">
-          O barbeiro lê este código para somar os seus pontos.
+          O barbeiro lê este código para somar os teus pontos.
         </p>
       </DialogContent>
     </Dialog>

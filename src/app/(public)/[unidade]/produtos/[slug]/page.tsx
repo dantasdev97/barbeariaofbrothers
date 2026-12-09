@@ -79,25 +79,25 @@ export default async function ProductDetail({
       />
       <TrackPageView unitId={unit.id} type="product_view" refId={p.id} />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="wrap pb-20 pt-6 sm:pt-10">
         <Link
           href={`/${unit.slug}#produtos`}
-          className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:text-brand active:scale-[0.96]"
+          className="-ml-2 mb-6 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[15px] font-medium text-muted-foreground transition-colors duration-150 hover-fine:hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           {t.productDetail.back}
         </Link>
 
-        <article className="grid gap-12 lg:grid-cols-2 lg:items-start">
+        <article className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
           {/* Image */}
-          <div className="group relative aspect-square overflow-hidden rounded-3xl bg-bg-surface shadow-premium-lg">
+          <div className="media-reveal relative aspect-square overflow-hidden rounded-[28px] border border-border bg-white">
             {p.image_url ? (
               <Image
                 src={p.image_url}
                 alt={p.name}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover hover-fine:group-hover:scale-105 transition-[scale] duration-300 ease-out-strong"
+                className="media-settle object-cover"
                 priority
               />
             ) : (
@@ -108,29 +108,29 @@ export default async function ProductDetail({
           </div>
 
           {/* Info */}
-          <div className="pt-2">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              {p.name.split(" ")[0]}
+          <div>
+            <p className="eyebrow mb-3">
+              {t.site.shop.eyebrow}
             </p>
-            <h1 className="font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[40px]">
               {p.name}
             </h1>
             <div className="mt-4 flex items-baseline gap-3">
               {p.compare_at_price_cents != null && p.compare_at_price_cents > p.price_cents && (
-                <s className="text-2xl text-muted-foreground">{formatPrice(p.compare_at_price_cents)}</s>
+                <s className="text-xl text-muted-foreground">{formatPrice(p.compare_at_price_cents)}</s>
               )}
-              <p className="font-heading text-4xl font-semibold tracking-tight text-brand">
+              <p className="text-[28px] font-bold tracking-[-0.03em] text-foreground">
                 {formatPriceOrAsk(p.price_cents)}
               </p>
               {(p.out_of_stock || p.stock === 0) && (
-                <span className="rounded-full bg-foreground px-3 py-1 text-xs font-semibold uppercase tracking-widest text-background">
+                <span className="chip">
                   {t.shop.soldOut}
                 </span>
               )}
             </div>
 
             {p.description && (
-              <p className="mt-6 text-[17px] leading-relaxed text-muted-foreground">
+              <p className="lead mt-6">
                 {p.description}
               </p>
             )}
@@ -156,7 +156,7 @@ export default async function ProductDetail({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t.productDetail.shareWhatsapp}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:border-[#25D366] hover:bg-[#25D366] hover:text-white active:scale-[0.96]"
+                className="icon-btn"
               >
                 <WhatsAppIcon className="h-4 w-4" />
               </a>
@@ -165,7 +165,7 @@ export default async function ProductDetail({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t.productDetail.shareFacebook}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white active:scale-[0.96]"
+                className="icon-btn"
               >
                 <FacebookIcon className="h-4 w-4" />
               </a>
@@ -174,13 +174,13 @@ export default async function ProductDetail({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t.productDetail.sharePinterest}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-surface text-muted-foreground transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:border-[#E60023] hover:bg-[#E60023] hover:text-white active:scale-[0.96]"
+                className="icon-btn"
               >
                 <PinterestIcon className="h-4 w-4" />
               </a>
             </div>
 
-            <div className="mt-6 rounded-xl border border-border bg-bg-surface p-4">
+            <div className="surface mt-6 p-5">
               <p className="text-sm text-muted-foreground">
                 {t.productDetail.whatsappNote}
               </p>
@@ -190,19 +190,18 @@ export default async function ProductDetail({
 
         {/* Related products */}
         {related.length > 0 && (
-          <section className="mt-20">
-            <div className="mb-8 flex items-center gap-4">
-              <h2 className="font-heading text-2xl font-semibold">
+          <section className="mt-16 sm:mt-24">
+            <div className="mb-6">
+              <h2 className="display-3">
                 {t.productDetail.otherProducts}
               </h2>
-              <div className="flex-1 border-t border-white/8" />
             </div>
-            <div className="-mx-4 flex gap-4 overflow-x-auto snap-x snap-mandatory px-4 pb-4 sm:-mx-6 sm:px-6">
+            <div className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8">
               {related.map((rp) => (
                 <Link
                   key={rp.id}
                   href={`/${unit.slug}/produtos/${rp.slug}`}
-                  className="group w-[180px] shrink-0 snap-start flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow,translate,scale] duration-200 ease-out-strong hover-fine:hover:-translate-y-1 hover-fine:hover:border-brand/40 hover-fine:hover:shadow-[0_24px_50px_-24px_rgba(26,20,16,0.2)] active:scale-[0.97] sm:w-[220px]"
+                  className="group surface flex w-[200px] shrink-0 snap-start flex-col overflow-hidden transition-[border-color,scale] duration-200 ease-out-strong hover-fine:hover:border-ink active:scale-[0.97] sm:w-[240px]"
                 >
                   <div className="relative aspect-square overflow-hidden bg-bg-surface">
                     {rp.image_url ? (
@@ -215,15 +214,15 @@ export default async function ProductDetail({
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center">
-                        <ShoppingBag className="h-10 w-10 text-white/10" />
+                        <ShoppingBag className="h-10 w-10 text-muted-foreground/30" />
                       </div>
                     )}
                   </div>
                   <div className="flex flex-1 flex-col p-4">
-                    <h3 className="font-heading text-base font-medium leading-tight">
+                    <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em]">
                       {rp.name}
                     </h3>
-                    <span className="mt-auto pt-2 font-heading text-lg font-semibold text-brand">
+                    <span className="mt-auto pt-2 text-[15px] font-medium text-muted-foreground">
                       {formatPriceOrAsk(rp.price_cents)}
                     </span>
                   </div>

@@ -37,14 +37,14 @@ export function EarnList({
 
   return (
     <div
-      className={`stagger overflow-hidden rounded-2xl border border-border bg-bg-surface ${className ?? ""}`}
+      className={`stagger surface overflow-hidden ${className ?? ""}`}
     >
       {showSignup && (
         <EarnRow
           index={0}
           icon={<UserPlus className="h-5 w-5" />}
           title="Criar conta"
-          detail={`${bonuses!.signup.points} pontos de boas-vindas`}
+          detail={`+${bonuses!.signup.points} pts`}
         />
       )}
       {showInstagram && (
@@ -52,7 +52,7 @@ export function EarnList({
           index={showSignup ? 1 : 0}
           icon={<Camera className="h-5 w-5" />}
           title="Seguir no Instagram"
-          detail={`${bonuses!.instagram.points} pontos`}
+          detail={`+${bonuses!.instagram.points} pts`}
         />
       )}
       {services.map((s, i) => (
@@ -61,7 +61,7 @@ export function EarnList({
           index={i + offset}
           icon={<Scissors className="h-5 w-5" />}
           title={s.name}
-          detail={`${s.points_value} pontos`}
+          detail={`+${s.points_value} pts`}
         />
       ))}
     </div>
@@ -86,13 +86,13 @@ function EarnRow({
         index > 0 ? "border-t border-border" : ""
       }`}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-bg-surface text-foreground">
         {icon}
       </div>
-      <div className="min-w-0">
-        <p className="font-medium leading-tight">{title}</p>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">{detail}</p>
-      </div>
+      <p className="min-w-0 flex-1 font-medium leading-tight">{title}</p>
+      <p className="shrink-0 text-[15px] font-bold tabular-nums text-brand-ink">
+        {detail}
+      </p>
     </div>
   );
 }

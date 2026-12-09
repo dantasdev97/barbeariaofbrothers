@@ -60,7 +60,7 @@ export function CouponCode({
   return (
     <div
       className={cn(
-        "flex items-stretch gap-2 rounded-2xl border-2 border-dashed border-border bg-bg-surface p-2",
+        "flex items-stretch gap-2 rounded-2xl border-2 border-dashed border-border bg-white p-2",
         className,
       )}
     >

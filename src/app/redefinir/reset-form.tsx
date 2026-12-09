@@ -44,7 +44,7 @@ export function ResetForm() {
       const raw = err instanceof Error ? err.message : "";
       toast.error(
         /Auth session missing|session_not_found|expired/i.test(raw)
-          ? "O link expirou. Peça um novo em Entrar."
+          ? "O link expirou. Pede um novo em Entrar."
           : raw || "Não foi possível alterar a palavra-passe.",
       );
     }

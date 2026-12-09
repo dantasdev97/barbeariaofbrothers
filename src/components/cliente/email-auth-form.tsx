@@ -19,10 +19,10 @@ const MIN_PASSWORD = 6;
 function toMessage(raw: string): string {
   if (/Invalid login credentials/i.test(raw)) return "Email ou palavra-passe errados.";
   if (/User already registered/i.test(raw)) {
-    return "Já existe conta com este email. Entre em vez de criar.";
+    return "Já existe conta com este email. Entra em vez de criar.";
   }
   if (/Email not confirmed/i.test(raw)) {
-    return "Falta confirmar o email. Verifique a sua caixa de correio.";
+    return "Falta confirmar o email. Vê a tua caixa de correio.";
   }
   if (/Password should be at least/i.test(raw)) {
     return `A palavra-passe precisa de pelo menos ${MIN_PASSWORD} caracteres.`;
@@ -57,11 +57,11 @@ export function EmailAuthForm({ next }: { next: string }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!email.trim()) return toast.error("Escreva o seu email.");
+    if (!email.trim()) return toast.error("Escreve o teu email.");
     if (password.length < MIN_PASSWORD) {
       return toast.error(`A palavra-passe precisa de pelo menos ${MIN_PASSWORD} caracteres.`);
     }
-    if (isSignup && !name.trim()) return toast.error("Escreva o seu nome.");
+    if (isSignup && !name.trim()) return toast.error("Escreve o teu nome.");
 
     setPending(true);
     try {
@@ -132,7 +132,7 @@ export function EmailAuthForm({ next }: { next: string }) {
 
   async function forgotPassword() {
     if (!email.trim()) {
-      return toast.error("Escreva o seu email primeiro, para lhe enviarmos o link.");
+      return toast.error("Escreve o teu email primeiro, para te enviarmos o link.");
     }
     setPending(true);
     try {
@@ -141,7 +141,7 @@ export function EmailAuthForm({ next }: { next: string }) {
         redirectTo: `${window.location.origin}/redefinir`,
       });
       if (error) throw error;
-      toast.success("Enviámos um link para o seu email.");
+      toast.success("Enviámos um link para o teu email.");
     } catch (err) {
       toast.error(
         toMessage(err instanceof Error ? err.message : "Não foi possível enviar."),
@@ -157,11 +157,11 @@ export function EmailAuthForm({ next }: { next: string }) {
   if (awaitingConfirmation) {
     return (
       <div className="rounded-2xl border border-brand/40 bg-brand/5 p-6 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/15 text-brand">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/15 text-brand-ink">
           <MailCheck className="h-6 w-6" />
         </div>
         <h2 className="mt-4 font-heading text-lg font-semibold leading-tight">
-          Confirme o seu email
+          Confirma o teu email
         </h2>
         <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">
           Enviámos um link para{" "}
@@ -200,16 +200,16 @@ export function EmailAuthForm({ next }: { next: string }) {
   return (
     <div>
       {/* Alternador de modo */}
-      <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-bg-surface p-1">
+      <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-bg-surface p-1">
         {(["signin", "signup"] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
             aria-pressed={mode === m}
-            className={`min-h-11 rounded-lg text-sm font-semibold transition-[background-color,color] duration-150 ease-out-strong ${
+            className={`min-h-11 rounded-full text-sm font-semibold transition-[background-color,color] duration-150 ease-out-strong ${
               mode === m
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-white text-foreground shadow-sm"
                 : "text-muted-foreground hover-fine:hover:text-foreground"
             }`}
           >
@@ -228,7 +228,7 @@ export function EmailAuthForm({ next }: { next: string }) {
               id="auth-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Como quer ser tratado"
+              placeholder="Como queres ser tratado"
               autoComplete="name"
               className="h-11"
             />
@@ -244,7 +244,7 @@ export function EmailAuthForm({ next }: { next: string }) {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="voce@exemplo.pt"
+            placeholder="nome@exemplo.pt"
             autoComplete="email"
             inputMode="email"
             className="h-11"
@@ -269,7 +269,7 @@ export function EmailAuthForm({ next }: { next: string }) {
         <Button
           type="submit"
           disabled={pending}
-          className="h-12 w-full bg-brand text-primary-foreground hover:bg-brand-hover"
+          className="h-[3.25rem] w-full rounded-full bg-brand text-base font-semibold text-ink hover:bg-brand-hover"
         >
           {pending ? (
             <>

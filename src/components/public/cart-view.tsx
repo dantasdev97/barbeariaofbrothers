@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
 import { trackEvent } from "@/lib/analytics";
 import { buildCheckoutMessage, whatsappLink } from "@/lib/whatsapp";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, formatPriceOrAsk } from "@/lib/utils";
 import { useT } from "@/components/public/locale-provider";
 
 type Props = { unit: UnitRow };
@@ -37,7 +37,7 @@ export function CartView({ unit }: Props) {
 
   if (!hydrated) {
     return (
-      <div className="container-page py-16">
+      <div className="wrap py-16">
         <div className="h-8 w-48 animate-pulse rounded bg-bg-surface" />
       </div>
     );
@@ -68,24 +68,21 @@ export function CartView({ unit }: Props) {
   }
 
   return (
-    <section className="container-page py-12 sm:py-16">
+    <section className="wrap pb-20 pt-8 sm:pt-12">
       <header className="mb-8">
-        <span className="text-xs uppercase tracking-[0.2em] text-brand">{t.cart.eyebrow}</span>
-        <h1 className="mt-2 font-heading text-4xl font-semibold sm:text-5xl">
+        <span className="eyebrow">{t.cart.eyebrow}</span>
+        <h1 className="display-2 mt-3">
           {t.cart.title}
         </h1>
       </header>
 
       {unitItems.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-bg-surface p-10 text-center">
-          <ShoppingBag className="mx-auto mb-3 h-10 w-10 text-brand" />
+        <div className="surface p-10 text-center">
+          <ShoppingBag className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
           <p className="text-muted-foreground">{t.cart.empty}</p>
-          <Button
-            asChild
-            className="mt-6 bg-brand text-primary-foreground hover:bg-brand-hover"
-          >
-            <Link href={`/${unit.slug}#produtos`}>{t.cart.viewProducts}</Link>
-          </Button>
+          <Link href={`/${unit.slug}#produtos`} className="btn btn-ink mt-6">
+            {t.cart.viewProducts}
+          </Link>
         </div>
       ) : (
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -93,9 +90,9 @@ export function CartView({ unit }: Props) {
             {unitItems.map((item) => (
               <li
                 key={item.product_id}
-                className="flex gap-4 rounded-2xl border border-border bg-bg-surface p-3 sm:p-4"
+                className="surface flex gap-4 p-3 sm:p-4"
               >
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-background sm:h-24 sm:w-24">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[18px] bg-background sm:h-24 sm:w-24">
                   {item.image_url ? (
                     <Image
                       src={item.image_url}
@@ -106,7 +103,7 @@ export function CartView({ unit }: Props) {
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center">
-                      <ShoppingBag className="h-6 w-6 text-brand" />
+                      <ShoppingBag className="h-6 w-6 text-muted-foreground/50" />
                     </div>
                   )}
                 </div>
@@ -115,7 +112,7 @@ export function CartView({ unit }: Props) {
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/${unit.slug}/produtos/${item.slug}`}
-                      className="font-heading text-base font-semibold hover:text-brand"
+                      className="text-base font-semibold leading-snug tracking-[-0.01em]"
                     >
                       {item.name}
                     </Link>
@@ -129,11 +126,13 @@ export function CartView({ unit }: Props) {
                     </button>
                   </div>
                   <span className="text-sm text-muted-foreground">
-                    {formatPrice(item.price_cents)} {t.cart.each}
+                    {item.price_cents > 0
+                      ? `${formatPrice(item.price_cents)} ${t.cart.each}`
+                      : formatPriceOrAsk(item.price_cents)}
                   </span>
 
                   <div className="mt-auto flex items-center justify-between">
-                    <div className="inline-flex items-center rounded-full border border-border bg-bg-surface">
+                    <div className="inline-flex items-center rounded-full border border-border bg-white">
                       <button
                         type="button"
                         onClick={() =>
@@ -158,35 +157,33 @@ export function CartView({ unit }: Props) {
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <span className="font-bold text-brand">
-                      {formatPrice(item.price_cents * item.quantity)}
-                    </span>
+                    {item.price_cents > 0 && (
+                      <span className="font-bold tabular-nums">
+                        {formatPrice(item.price_cents * item.quantity)}
+                      </span>
+                    )}
                   </div>
                 </div>
               </li>
             ))}
           </ul>
 
-          <aside className="h-fit rounded-2xl border border-border bg-bg-surface p-6">
-            <h2 className="font-heading text-lg font-semibold">{t.cart.summary}</h2>
+          <aside className="surface h-fit p-6">
+            <h2 className="text-lg font-bold tracking-[-0.02em]">{t.cart.summary}</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <dt>{t.cart.subtotal}</dt>
-                <dd>{formatPrice(total)}</dd>
+                <dd>{formatPriceOrAsk(total)}</dd>
               </div>
               <div className="flex justify-between border-t border-border pt-3 text-base font-semibold">
                 <dt>{t.cart.total}</dt>
-                <dd className="text-brand">{formatPrice(total)}</dd>
+                <dd>{formatPriceOrAsk(total)}</dd>
               </div>
             </dl>
 
-            <Button
-              onClick={checkout}
-              size="lg"
-              className="mt-6 w-full bg-brand text-primary-foreground shadow-premium hover:bg-brand-hover"
-            >
+            <button type="button" onClick={checkout} className="btn btn-brand mt-6 w-full">
               {t.cart.checkout}
-            </Button>
+            </button>
             <Button
               variant="ghost"
               size="sm"

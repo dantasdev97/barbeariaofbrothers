@@ -54,13 +54,13 @@ export function CookieBanner() {
         <div
           role="dialog"
           aria-label={t.cookieBanner.dialogLabel}
-          className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-2xl rounded-2xl border border-white/10 bg-[#0b1115]/95 p-5 shadow-[0_8px_40px_rgba(0,0,0,0.4)] backdrop-blur-sm sm:flex sm:items-center sm:gap-5"
+          className="animate-panel-in fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-2xl rounded-[28px] bg-ink p-5 shadow-[0_18px_50px_-18px_rgba(19,18,16,0.6)] sm:flex sm:items-center sm:gap-5 sm:p-6"
         >
-          <p className="flex-1 text-[15px] leading-relaxed text-white/70">
+          <p className="flex-1 text-[15px] leading-relaxed text-white/75">
             {t.cookieBanner.message}{" "}
             <Link
               href="/privacidade"
-              className="text-white/90 underline underline-offset-2 transition-colors duration-150 hover:text-brand"
+              className="font-medium text-white underline underline-offset-4"
             >
               {t.cookieBanner.policyLink}
             </Link>
@@ -69,13 +69,13 @@ export function CookieBanner() {
           <div className="mt-4 flex shrink-0 gap-2 sm:mt-0">
             <button
               onClick={reject}
-              className="rounded-xl border border-white/20 px-4 py-2 text-sm text-white/70 transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:border-white/40 hover:text-white active:scale-[0.96]"
+              className="btn btn-sm btn-outline-dark flex-1 sm:flex-none"
             >
               {t.cookieBanner.reject}
             </button>
             <button
               onClick={accept}
-              className="rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-[#1a1410] transition-[color,background-color,border-color,scale] duration-150 ease-out-strong hover:bg-brand-hover active:scale-[0.96]"
+              className="btn btn-sm btn-brand flex-1 sm:flex-none"
             >
               {t.cookieBanner.accept}
             </button>

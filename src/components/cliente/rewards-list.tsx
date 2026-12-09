@@ -27,7 +27,7 @@ export function RewardsList({
   if (rewards.length === 0) {
     return (
       <div
-        className={`flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-bg-surface px-6 py-10 text-center ${className ?? ""}`}
+        className={`flex flex-col items-center gap-3 surface border-dashed px-6 py-10 text-center ${className ?? ""}`}
       >
         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-background text-muted-foreground">
           <Gift className="h-5 w-5" />
@@ -51,21 +51,20 @@ export function RewardsList({
           <div
             key={r.id}
             {...staggerIndex(i)}
-            className={`rounded-2xl border p-5 transition-[border-color,box-shadow] duration-200 ease-out-strong ${
-              balance != null && affordable
-                ? "border-brand bg-brand/5"
-                : "border-border bg-bg-surface"
+            className={`surface p-5 ${
+              balance != null && affordable ? "border-brand" : ""
             }`}
           >
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+            <div className="flex items-center gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-bg-surface text-foreground">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="font-heading text-base font-semibold leading-tight">
+                <h3 className="text-base font-semibold tracking-[-0.01em] leading-tight">
                   {r.name}
-                  {value && (
-                    <span className="ml-2 font-sans text-sm font-medium text-brand">
+                  {/* Quando o nome já diz o valor ("Desconto 3 €"), não se repete. */}
+                  {value && !r.name.includes(value) && (
+                    <span className="ml-2 font-sans text-sm font-medium text-brand-ink">
                       {value}
                     </span>
                   )}
@@ -81,8 +80,8 @@ export function RewardsList({
                   </p>
                 )}
               </div>
-              <span className="shrink-0 rounded-full bg-foreground px-3 py-1 font-mono text-[12px] font-bold tabular-nums text-background">
-                {r.points_cost}
+              <span className="shrink-0 rounded-full bg-ink px-3 py-1 text-[13px] font-bold tabular-nums text-white">
+                {r.points_cost} pts
               </span>
             </div>
 

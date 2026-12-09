@@ -55,6 +55,22 @@ const LEGACY_REDIRECTS = [
   // do plano de SEO), com as páginas de cada serviço por baixo.
 ];
 
+/**
+ * Páginas que o desenho de 2026 juntou a outras. A página da unidade passou a
+ * ter a equipa e os contactos em secções, e o programa de pontos passou a ser
+ * uma página só — os endereços antigos seguem para onde o conteúdo está agora.
+ *
+ * O `(?!admin|api)` é essencial: sem ele `/:unidade/barbeiros` apanhava
+ * `/admin/barbeiros`, que é uma página do painel.
+ */
+const UNIT = ":unidade((?!admin|api|servicos|programa|cliente|_next)[^/]+)";
+const MERGED_PAGES = [
+  { source: `/${UNIT}/contato`, destination: "/:unidade#visita", permanent: true },
+  { source: `/${UNIT}/barbeiros`, destination: "/:unidade#equipa", permanent: true },
+  { source: "/programa/ganhar", destination: "/programa", permanent: true },
+  { source: "/programa/resgatar", destination: "/programa", permanent: true },
+];
+
 /** Áreas privadas: nunca indexar, nunca cachear. */
 const privatePaths = ["/admin/:path*", "/login", "/cliente/:path*"];
 
@@ -83,11 +99,14 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return LEGACY_REDIRECTS.map(({ from, to }) => ({
-      source: from,
-      destination: to,
-      permanent: true,
-    }));
+    return [
+      ...LEGACY_REDIRECTS.map(({ from, to }) => ({
+        source: from,
+        destination: to,
+        permanent: true,
+      })),
+      ...MERGED_PAGES,
+    ];
   },
   // cacheComponents is opt-in PPR. Re-enable once Suspense boundaries are added
   // around all dynamic data fetches.

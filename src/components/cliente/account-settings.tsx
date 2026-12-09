@@ -40,16 +40,16 @@ export function AccountSettings({
 }) {
   return (
     <section className={className}>
-      <h2 className="font-heading text-[20px] font-semibold tracking-tight">
+      <h2 className="display-3">
         A minha conta
       </h2>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-bg-surface">
+      <div className="mt-4 overflow-hidden surface">
         <EditableField
           icon={<User aria-hidden className="h-4 w-4" />}
           label="Nome"
           value={name}
-          placeholder="Como quer ser tratado"
+          placeholder="Como queres ser tratado"
           inputMode="text"
           maxLength={60}
           emptyText="Sem nome"
@@ -66,7 +66,7 @@ export function AccountSettings({
           inputMode="tel"
           maxLength={20}
           emptyText="Sem telefone"
-          hint={`${PHONE_HINT} Serve para o avisarmos sobre a sua marcação — é opcional e pode retirá-lo quando quiser.`}
+          hint={`${PHONE_HINT} Serve para te avisarmos sobre a tua marcação. É opcional e podes retirá-lo quando quiseres.`}
           allowEmpty
           onSave={(v) => setMyPhone(v)}
           successMessage={(v) => (v ? "Telefone guardado." : "Telefone removido.")}
@@ -156,7 +156,7 @@ function EditableField({
   return (
     <div className="border-b border-border last:border-b-0">
       <div className="flex items-center gap-3 px-5 py-4">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/12 text-brand-ink">
           {icon}
         </span>
 

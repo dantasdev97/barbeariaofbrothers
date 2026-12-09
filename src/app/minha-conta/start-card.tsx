@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, MapPin, Sparkles } from "lucide-react";
+import { Loader2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createMyCard } from "@/lib/loyalty/client-actions";
@@ -48,7 +48,7 @@ export function StartCard({
   const [name, setName] = useState(defaultName);
 
   function start() {
-    if (!unitId) return toast.error("Escolha a barbearia.");
+    if (!unitId) return toast.error("Escolhe a barbearia.");
     startTransition(async () => {
       const result = await createMyCard(unitId, name);
       if (!result.ok) {
@@ -64,25 +64,22 @@ export function StartCard({
     <div className="mx-auto max-w-xl px-5 py-10">
       <div className="stagger">
         <header {...staggerIndex(0)} className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
-            <Sparkles className="h-3 w-3" />
-            Cartão Fidelidade
-          </span>
-          <h1 className="mt-4 font-heading text-[30px] font-semibold leading-tight tracking-tight sm:text-[36px]">
+          <span className="eyebrow">Cartão fidelidade</span>
+          <h1 className="display-2 mt-4">
             Falta só escolher a barbearia
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-            O seu cartão é criado na hora e já entra com pontos de boas-vindas.
+            O teu cartão é criado na hora e já entra com pontos de boas-vindas.
           </p>
         </header>
 
         {(autoError || misconfigured) && (
           <div
             {...staggerIndex(1)}
-            className="mt-6 rounded-xl border border-border bg-bg-surface p-4 text-left text-[12.5px] leading-relaxed text-muted-foreground"
+            className="mt-6 rounded-xl border border-border bg-white p-4 text-left text-[12.5px] leading-relaxed text-muted-foreground"
           >
             <p>
-              Devia ter chegado directamente ao seu cartão. Escolha a
+              Devias ter chegado diretamente ao teu cartão. Escolhe a
               barbearia aqui em baixo — funciona à mesma.
             </p>
             {misconfigured && (
@@ -101,10 +98,10 @@ export function StartCard({
 
         <div
           {...staggerIndex(1)}
-          className="mt-8 rounded-2xl border border-border bg-bg-surface p-5"
+          className="mt-8 surface p-5"
         >
           <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            Onde costuma cortar
+            Onde costumas cortar
           </p>
           <div className="grid gap-2">
             {units.map((u) => {
@@ -126,7 +123,7 @@ export function StartCard({
                   <MapPin
                     className={cn(
                       "h-4 w-4 shrink-0",
-                      active ? "text-brand" : "text-muted-foreground",
+                      active ? "text-brand-ink" : "text-muted-foreground",
                     )}
                   />
                   <span className="font-medium">{u.name}</span>
@@ -145,13 +142,13 @@ export function StartCard({
             htmlFor="start-name"
             className="mt-5 mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground"
           >
-            Como quer ser tratado
+            Como queres ser tratado
           </label>
           <Input
             id="start-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="O seu nome"
+            placeholder="O teu nome"
             className="h-11"
           />
 
@@ -159,7 +156,7 @@ export function StartCard({
             onClick={start}
             disabled={pending}
             size="lg"
-            className="mt-5 h-12 w-full bg-brand text-primary-foreground hover:bg-brand-hover"
+            className="mt-5 h-[3.25rem] w-full rounded-full bg-brand text-base font-semibold text-ink hover:bg-brand-hover"
           >
             {pending ? (
               <>

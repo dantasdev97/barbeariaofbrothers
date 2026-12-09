@@ -25,7 +25,13 @@ import {
 import { grantBonus, selfRedeem, setMyDisplayName } from "@/lib/loyalty/client-actions";
 import { normalizeInstagramHandle } from "@/lib/loyalty/instagram";
 import type { ClientAccount } from "@/lib/loyalty/client-actions";
-import type { LoyaltyCouponRow, LoyaltyRewardRow } from "@/types/database.types";
+import { unitShortName } from "@/lib/unit-media";
+import type { LoyaltyCouponRow, LoyaltyRewardRow, UnitRow } from "@/types/database.types";
+
+/** "Fátima" em vez de "Barbearia Of Brothers": o nome não distingue as duas casas. */
+function unitLabel(unit: UnitRow) {
+  return unitShortName(unit, unit.name);
+}
 
 export function MyCard({
   account,
@@ -104,7 +110,7 @@ export function MyCard({
       setToRedeem(null);
       setFresh(result.data);
       setCelebrations((n) => n + 1);
-      toast.success("Resgatado! Guarde o código.");
+      toast.success("Resgatado! Guarda o código.");
       router.refresh();
     });
   }
@@ -129,7 +135,7 @@ export function MyCard({
   function claimInstagram() {
     const handle = normalizeInstagramHandle(igHandle);
     if (!handle) {
-      toast.error("Escreva o seu nome de Instagram.");
+      toast.error("Escreve o teu nome de Instagram.");
       return;
     }
     setBusyId("instagram");
@@ -146,10 +152,10 @@ export function MyCard({
   }
 
   return (
-    <div className="page-enter mx-auto max-w-xl px-5 py-8">
+    <div className="page-enter mx-auto w-full max-w-xl px-5 py-8 sm:py-12">
       <LoyaltyCard
         name={displayName.trim() || client.name}
-        unitName={unit?.name ?? null}
+        unitName={unit ? unitLabel(unit) : null}
         balance={balance}
         qrDataUrl={qrDataUrl ?? null}
         nextReward={nextReward}
@@ -163,15 +169,15 @@ export function MyCard({
        * É a única tela que o cliente vê raramente e com expectativa, por
        * isso é onde a animação se justifica. */}
       {fresh && (
-        <section className="mt-6 animate-[enter-up_320ms_var(--ease-out-strong)_both] rounded-2xl border-2 border-brand/40 bg-brand/5 p-5">
-          <div className="flex items-center gap-2 text-brand">
+        <section className="mt-6 animate-[enter-up_320ms_var(--ease-out-strong)_both] rounded-[28px] border-2 border-brand bg-white p-5">
+          <div className="flex items-center gap-2 text-brand-ink">
             <Ticket className="h-5 w-5" />
-            <p className="font-heading text-base font-semibold">
+            <p className="text-base font-semibold tracking-[-0.01em]">
               {fresh.reward_label}
             </p>
           </div>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            Mostre ou diga este código ao barbeiro.
+            Mostra ou diz este código ao barbeiro.
           </p>
           <CouponCode code={fresh.code} className="mt-4" />
           {client.email && (
@@ -185,8 +191,8 @@ export function MyCard({
       {/* Cupons */}
       {sortedCoupons.length > 0 && (
         <section className="mt-10">
-          <h2 className="font-heading text-[20px] font-semibold tracking-tight">
-            Os meus cupons
+          <h2 className="display-3">
+            Os meus cupões
           </h2>
           <div className="stagger mt-4 grid gap-3">
             {sortedCoupons.map((c, i) => {
@@ -196,20 +202,20 @@ export function MyCard({
                 <div
                   key={c.id}
                   {...staggerIndex(i)}
-                  className={`rounded-2xl border p-5 ${
+                  className={`surface p-5 ${
                     usable
-                      ? "border-border bg-bg-surface"
-                      : "border-border bg-bg-surface opacity-60"
+                      ? ""
+                      : "opacity-60"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <p className="font-heading text-base font-semibold leading-tight">
+                    <p className="text-base font-semibold tracking-[-0.01em] leading-tight">
                       {c.reward_label}
                     </p>
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         usable
-                          ? "bg-emerald-500/15 text-emerald-700"
+                          ? "bg-good/12 text-[#0f7a37]"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -256,11 +262,11 @@ export function MyCard({
 
       {/* Recompensas */}
       <section className="mt-10">
-        <h2 className="font-heading text-[20px] font-semibold tracking-tight">
+        <h2 className="display-3">
           Resgatar pontos
         </h2>
         {rewards.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-border bg-bg-surface p-8 text-center text-sm text-muted-foreground">
+          <p className="mt-4 surface border-dashed p-8 text-center text-sm text-muted-foreground">
             Recompensas em preparação.
           </p>
         ) : (
@@ -270,21 +276,22 @@ export function MyCard({
               const busy = busyId === r.id;
               const Icon = rewardKindIcon(r.kind);
               const value = formatRewardValue(r.kind, r.value_cents, r.percent);
+              const pct = Math.min(100, Math.round((balance / r.points_cost) * 100));
               return (
                 <button
                   key={r.id}
                   {...staggerIndex(i)}
                   disabled={!enough || pending}
                   onClick={() => setToRedeem(r)}
-                  className={`flex min-h-16 w-full items-center gap-4 rounded-2xl border p-5 text-left transition-[border-color,background-color,transform,opacity] duration-150 ease-out-strong ${
+                  className={`surface flex min-h-16 w-full items-center gap-4 p-4 text-left transition-[border-color,transform,opacity] duration-150 ease-out-strong sm:p-5 ${
                     enough
-                      ? "border-brand/40 bg-bg-surface hover-fine:hover:border-brand active:scale-[0.99] disabled:opacity-60"
-                      : "border-border bg-bg-surface opacity-60"
+                      ? "border-brand hover-fine:hover:border-brand-hover active:scale-[0.99] disabled:opacity-60"
+                      : ""
                   }`}
                 >
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                      enough ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${
+                      enough ? "bg-brand text-ink" : "bg-bg-surface text-muted-foreground"
                     }`}
                   >
                     {busy ? (
@@ -294,22 +301,43 @@ export function MyCard({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-heading text-base font-semibold leading-tight">
+                    <p className="text-base font-semibold leading-tight tracking-[-0.01em]">
                       {r.name}
-                      {value && (
-                        <span className="ml-2 font-sans text-sm font-medium text-brand">
+                      {value && !r.name.includes(value) && (
+                        <span className="ml-2 text-sm font-medium text-brand-ink">
                           {value}
                         </span>
                       )}
                     </p>
-                    <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                      {enough
-                        ? "Pronto a resgatar"
-                        : `Faltam ${r.points_cost - balance} pts`}
-                    </p>
+                    {enough ? (
+                      <p className="mt-1 text-[13px] font-medium text-good">
+                        Pronto a resgatar
+                      </p>
+                    ) : (
+                      <>
+                        {/* A barra diz o mesmo que o "faltam N", mas de relance:
+                         * vê-se logo qual é a recompensa mais perto. */}
+                        <div
+                          aria-hidden
+                          className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-surface"
+                        >
+                          <div
+                            className="h-full rounded-full bg-brand"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <p className="mt-1.5 text-[12.5px] text-muted-foreground">
+                          Faltam {r.points_cost - balance} pts
+                        </p>
+                      </>
+                    )}
                   </div>
-                  <span className="shrink-0 rounded-full bg-foreground px-3 py-1 font-mono text-[12px] font-bold tabular-nums text-background">
-                    {r.points_cost}
+                  <span
+                    className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-bold tabular-nums ${
+                      enough ? "bg-ink text-white" : "bg-bg-surface text-foreground"
+                    }`}
+                  >
+                    {r.points_cost} pts
                   </span>
                 </button>
               );
@@ -321,13 +349,13 @@ export function MyCard({
       {/* Bónus de Instagram. Pede o @ antes de dar os pontos: sem isso era um
        * clique livre e não havia como saber quem seguiu de facto. */}
       {!claimedBonuses.includes("instagram") && bonuses.instagram.active && (
-        <section className="mt-6 rounded-2xl border border-dashed border-border bg-bg-surface p-5">
+        <section className="mt-6 surface border-dashed p-5">
           <div className="flex items-center gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/12 text-brand-ink">
               <Camera className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-heading text-base font-semibold leading-tight">
+              <p className="text-base font-semibold tracking-[-0.01em] leading-tight">
                 Seguir no Instagram
               </p>
               <p className="mt-0.5 text-[12.5px] text-muted-foreground">
@@ -340,7 +368,7 @@ export function MyCard({
             htmlFor="ig-handle"
             className="mt-4 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
           >
-            O seu Instagram
+            O teu Instagram
           </label>
           <div className="mt-1.5 flex items-center gap-2">
             <div className="relative flex-1">
@@ -354,7 +382,7 @@ export function MyCard({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && igHandle.trim() && !pending) claimInstagram();
                 }}
-                placeholder="oseunome"
+                placeholder="oteunome"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
@@ -364,7 +392,7 @@ export function MyCard({
             <Button
               onClick={claimInstagram}
               disabled={pending || !igHandle.trim()}
-              className="h-12 shrink-0 bg-brand px-5 text-primary-foreground hover:bg-brand-hover"
+              className="h-12 shrink-0 rounded-full bg-brand px-5 font-semibold text-ink hover:bg-brand-hover"
             >
               {busyId === "instagram" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -374,7 +402,7 @@ export function MyCard({
             </Button>
           </div>
           <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-            Siga-nos e escreva aqui o seu nome de utilizador — confirmamos na
+            Segue-nos e escreve aqui o teu nome de utilizador. Confirmamos na
             barbearia.
           </p>
         </section>
@@ -384,12 +412,12 @@ export function MyCard({
        * Instagram tem o botão logo acima. */}
       {services.length > 0 && (
         <section className="mt-10">
-          <h2 className="font-heading text-[20px] font-semibold tracking-tight">
+          <h2 className="display-3">
             Como ganhar pontos
           </h2>
           <EarnList services={services} className="mt-4" />
           <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-            Os pontos de cada serviço entram na sua conta no fim do
+            Os pontos de cada serviço entram na tua conta no fim do
             atendimento.
           </p>
         </section>
@@ -397,7 +425,7 @@ export function MyCard({
 
       {/* Histórico */}
       <section className="mt-10">
-        <h2 className="mb-4 font-heading text-[20px] font-semibold tracking-tight">
+        <h2 className="mb-4 display-3">
           Histórico
         </h2>
         <LoyaltyHistory
@@ -423,7 +451,7 @@ export function MyCard({
         title="Confirmar resgate"
         description={
           toRedeem
-            ? `Resgatar "${toRedeem.name}" por ${toRedeem.points_cost} pontos? Fica com ${balance - toRedeem.points_cost} pontos e recebe um código para usar na barbearia.`
+            ? `Resgatar "${toRedeem.name}" por ${toRedeem.points_cost} pontos? Ficas com ${balance - toRedeem.points_cost} pontos e recebes um código para usar na barbearia.`
             : ""
         }
         confirmLabel="Resgatar"
@@ -434,7 +462,7 @@ export function MyCard({
 
       <p className="mt-12 pb-8 text-center text-[11.5px] leading-relaxed text-muted-foreground">
         <Gift className="mr-1 inline h-3.5 w-3.5" />
-        Resgate quando quiser: recebe um código por email e mostra-o na
+        Resgata quando quiseres: recebes um código por email e mostras na
         barbearia.
       </p>
 
@@ -443,11 +471,11 @@ export function MyCard({
       <Dialog open={askName} onOpenChange={(o) => !o && setAskName(false)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Como quer ser tratado?</DialogTitle>
+            <DialogTitle>Como queres ser tratado?</DialogTitle>
           </DialogHeader>
           <p className="text-[13.5px] leading-relaxed text-muted-foreground">
-            É o nome que aparece no seu cartão e que o barbeiro vê ao lançar os
-            pontos. Pode mudá-lo depois em &ldquo;A minha conta&rdquo;.
+            É o nome que aparece no teu cartão e que o barbeiro vê ao lançar os
+            pontos. Podes mudá-lo depois em &ldquo;A minha conta&rdquo;.
           </p>
           <Input
             value={displayName}
@@ -455,7 +483,7 @@ export function MyCard({
             onKeyDown={(e) => {
               if (e.key === "Enter" && displayName.trim() && !pending) saveName();
             }}
-            placeholder="O seu nome"
+            placeholder="O teu nome"
             autoFocus
             maxLength={60}
             className="mt-1 h-12 text-base"
@@ -475,7 +503,7 @@ export function MyCard({
             <Button
               onClick={saveName}
               disabled={pending || !displayName.trim()}
-              className="flex-1 bg-brand text-primary-foreground hover:bg-brand-hover"
+              className="flex-1 rounded-full bg-brand font-semibold text-ink hover:bg-brand-hover"
             >
               {busyId === "name" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

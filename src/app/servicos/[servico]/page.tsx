@@ -75,8 +75,8 @@ export default async function ServicePageRoute({ params }: { params: Promise<Par
 
       <main className="bg-background text-foreground" lang="pt-PT">
         {/* ───────────────────────────── HERO ───────────────────────────── */}
-        <section className="px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14">
-          <div className="mx-auto max-w-5xl">
+        <section className="pb-14 pt-8 sm:pb-20 sm:pt-12">
+          <div className="wrap">
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-1 text-[13px] text-muted-foreground">
                 {crumbs.map((c, i) => (
@@ -99,18 +99,18 @@ export default async function ServicePageRoute({ params }: { params: Promise<Par
               </ol>
             </nav>
 
-            <h1 className="mt-8 max-w-3xl font-heading text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[64px] lg:text-[76px]">
+            <h1 className="rise display-1 mt-8 max-w-3xl">
               {page.h1}
             </h1>
-            <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted-foreground sm:text-[19px]">
+            <p className="rise lead mt-5 max-w-2xl" style={{ "--i": 1 } as React.CSSProperties}>
               {page.lead}
             </p>
 
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-border pt-6">
+            <div className="rise mt-9 flex flex-wrap items-center justify-between gap-6 border-t border-border pt-6" style={{ "--i": 2 } as React.CSSProperties}>
               {from && (
                 <div className="flex items-end gap-3">
                   <span className="text-[13px] uppercase tracking-[0.08em] text-muted-foreground">desde</span>
-                  <span className="font-heading text-4xl font-semibold leading-none tabular-nums tracking-[-0.02em]">
+                  <span className="text-[40px] font-bold leading-none tabular-nums tracking-[-0.04em]">
                     {from}
                   </span>
                 </div>
@@ -118,27 +118,27 @@ export default async function ServicePageRoute({ params }: { params: Promise<Par
               {/* A marcação é por unidade: o botão leva aos cartões das duas. */}
               <a
                 href="#precos"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-6 text-[15px] font-medium text-primary-foreground shadow-premium transition-[background-color,scale] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:bg-brand-hover"
+                className="btn btn-brand"
               >
-                <Calendar className="h-4 w-4" />
-                {t.header.bookNow}
+                <Calendar className="h-[18px] w-[18px]" />
+                {t.site.hero.primary}
               </a>
             </div>
           </div>
         </section>
 
         {/* ────────────────────────── PREÇOS ────────────────────────────── */}
-        <section id="precos" className="scroll-mt-24 bg-bg-surface px-4 py-20 sm:px-6 sm:py-24">
-          <div className="mx-auto max-w-5xl">
+        <section id="precos" className="scroll-mt-24 bg-bg-surface py-16 sm:py-24">
+          <div className="wrap">
             <div className="mb-10 max-w-2xl">
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
+              <p className="eyebrow mb-3">
                 Preços por unidade
               </p>
-              <h2 className="font-heading text-3xl font-semibold leading-[1.1] tracking-[-0.02em] sm:text-4xl">
-                Escolha a unidade e marque.
+              <h2 className="display-2">
+                Escolhe a unidade e marca.
               </h2>
-              <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
-                Os mesmos preços que vê ao marcar no Buk.
+              <p className="lead mt-3">
+                Os mesmos preços que vês ao marcar no Buk.
               </p>
             </div>
             <ServiceUnitPrices page={page} units={units} t={t} fmt={fmt} />
@@ -146,12 +146,12 @@ export default async function ServicePageRoute({ params }: { params: Promise<Par
         </section>
 
         {/* ─────────────────────────── TEXTO ────────────────────────────── */}
-        <section className="px-4 py-20 sm:px-6 sm:py-24">
+        <section className="py-16 sm:py-24">
           {/* Mesma margem esquerda do hero; só a medida do texto é mais curta. */}
-          <div className="mx-auto max-w-5xl space-y-16 [&>*]:max-w-3xl">
+          <div className="wrap space-y-14 [&>*]:max-w-3xl">
             {page.sections.map((sec) => (
               <div key={sec.title} id={sec.id} className="scroll-mt-24">
-                <h2 className="font-heading text-3xl font-semibold leading-[1.1] tracking-[-0.02em]">
+                <h2 className="display-3">
                   {sec.title}
                 </h2>
                 <div className="mt-5 space-y-4 text-[17px] leading-relaxed text-foreground/80">
@@ -167,9 +167,9 @@ export default async function ServicePageRoute({ params }: { params: Promise<Par
         <FaqSection items={faq} t={t} />
 
         {/* ─────────────────────── OUTROS SERVIÇOS ──────────────────────── */}
-        <section className="px-4 pb-24 sm:px-6">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="mb-6 font-heading text-2xl font-semibold tracking-[-0.015em]">Outros serviços</h2>
+        <section className="pb-24 pt-16">
+          <div className="wrap">
+            <h2 className="display-3 mb-6">Outros serviços</h2>
             <ServiceTiles exclude={page.slug} t={t} fmt={fmt} />
             <div className="mt-8">
               <Link

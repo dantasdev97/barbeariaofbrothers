@@ -29,7 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from("units")
       .select("slug, created_at")
       .eq("active", true);
-    // Inclui o slug da unidade: a página /barbeiros só entra se tiver equipa.
     const { data: barbers } = await sb
       .from("barbers")
       .select("slug, units!inner(slug)")
@@ -39,20 +38,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select("slug, units!inner(slug)")
       .eq("active", true);
 
-    const unitsWithTeam = new Set(
-      ((barbers ?? []) as unknown as { units: { slug: string } }[]).map((b) => b.units.slug),
-    );
     for (const u of (units ?? []) as unknown as { slug: string; created_at: string | null }[]) {
-      const base = `/${u.slug}`;
       // `created_at` nunca muda e mentia sobre a última alteração. Sem data
-      // real de atualização, é melhor não declarar nenhuma.
-      entries.push(
-        { url: absoluteUrl(base), priority: 0.9, changeFrequency: "weekly" },
-        { url: absoluteUrl(`${base}/contato`), priority: 0.6, changeFrequency: "monthly" },
-      );
-      if (unitsWithTeam.has(u.slug)) {
-        entries.push({ url: absoluteUrl(`${base}/barbeiros`), priority: 0.7, changeFrequency: "monthly" });
-      }
+      // real de atualização, é melhor não declarar nenhuma. A equipa e os
+      // contactos são secções desta página — já não têm endereço próprio.
+      entries.push({ url: absoluteUrl(`/${u.slug}`), priority: 0.9, changeFrequency: "weekly" });
     }
     // `barbers` e `products` não têm coluna de timestamp, por isso ficam sem
     // `lastModified` em vez de levarem uma data inventada. Acrescentar

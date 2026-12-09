@@ -20,6 +20,7 @@ import { BookingButton } from "@/components/public/booking-button";
 import { TrackPageView } from "@/components/public/track-page-view";
 import { getServerI18n } from "@/lib/i18n/server";
 import { interpolate } from "@/lib/i18n/dictionaries";
+import { unitShortName } from "@/lib/unit-media";
 
 type Params = { unidade: string; slug: string };
 
@@ -54,12 +55,21 @@ export default async function BarberDetail({
   if (!b) notFound();
   const { dict: t } = await getServerI18n();
 
+  // A lista de barbeiros deixou de ter página própria (é a secção "Equipa" da
+  // unidade), por isso o caminho passa direto da unidade para o barbeiro.
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Início", path: "/" },
     { name: unit.name, path: `/${unit.slug}` },
-    { name: "Barbeiros", path: `/${unit.slug}/barbeiros` },
     { name: b.name, path: `/${unit.slug}/barbeiros/${b.slug}` },
   ]);
+
+  const firstName = b.name.split(" ")[0];
+  const place = unitShortName(unit, "");
+  const socials = [
+    { href: b.socials?.instagram, label: "Instagram", Icon: InstagramIcon },
+    { href: b.socials?.facebook, label: "Facebook", Icon: FacebookIcon },
+    { href: b.socials?.tiktok, label: "TikTok", Icon: TikTokIcon },
+  ].filter((x): x is { href: string; label: string; Icon: typeof InstagramIcon } => !!x.href);
 
   return (
     <>
@@ -69,109 +79,83 @@ export default async function BarberDetail({
       />
       <TrackPageView unitId={unit.id} type="barber_view" refId={b.id} />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="wrap pb-20 pt-6 sm:pt-10">
         <Link
-          href={`/${unit.slug}/barbeiros`}
-          className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-150 hover:text-brand"
+          href={`/${unit.slug}#equipa`}
+          className="-ml-2 mb-6 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[15px] font-medium text-muted-foreground transition-colors duration-150 hover-fine:hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           {t.barberDetail.back}
         </Link>
 
-        <article className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-start">
-          {/* Photo */}
-          <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-border bg-card">
+        <article className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+          <div className="media-reveal relative aspect-[4/5] overflow-hidden rounded-[28px] bg-ink">
             {b.photo_url ? (
               <Image
                 src={b.photo_url}
                 alt={b.name}
                 fill
                 sizes="(min-width: 1024px) 40vw, 100vw"
-                className="object-cover"
+                className="media-settle object-cover"
                 priority
               />
             ) : (
-              <div
-                className="flex h-full items-center justify-center"
-                style={{
-                  background: "linear-gradient(135deg, #1a1410, #2d2218)",
-                  backgroundImage:
-                    "repeating-linear-gradient(45deg, transparent 0 12px, rgba(255,255,255,0.05) 12px 13px)",
-                }}
-              >
-                <span className="font-heading text-[120px] font-bold tracking-tighter text-white/80">
-                  {b.name.slice(0, 2).toUpperCase()}
+              // Sem foto: as iniciais sobre o escuro da marca, em vez de um
+              // retrato genérico que não é de ninguém.
+              <div className="flex h-full items-center justify-center">
+                <span aria-hidden className="text-[112px] font-bold tracking-[-0.06em] text-white/85">
+                  {b.name
+                    .split(" ")
+                    .map((w) => w[0])
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase()}
                 </span>
               </div>
             )}
           </div>
 
-          {/* Info */}
-          <div className="pt-2">
-            {b.speciality && (
-              <span className="mb-4 inline-flex items-center rounded-full bg-brand/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
-                {b.speciality}
-              </span>
-            )}
-            <h1 className="font-heading text-5xl font-semibold leading-tight tracking-tight sm:text-6xl">
+          <div>
+            <p className="rise eyebrow" style={{ "--i": 0 } as React.CSSProperties}>
+              {b.speciality ?? t.site.team.role}
+              {place ? ` · ${place}` : ""}
+            </p>
+            <h1 className="rise display-1 mt-3" style={{ "--i": 1 } as React.CSSProperties}>
               {b.name}
             </h1>
 
             {b.description && (
-              <p className="mt-6 text-[17px] leading-relaxed text-muted-foreground">
+              <p className="rise lead mt-5 max-w-xl" style={{ "--i": 2 } as React.CSSProperties}>
                 {b.description}
               </p>
             )}
 
-            {/* Social */}
-            {(b.socials?.instagram || b.socials?.facebook || b.socials?.tiktok) && (
-              <div className="mt-8 flex gap-3">
-                {b.socials?.instagram && (
+            {socials.length > 0 && (
+              <div className="rise mt-6 flex gap-2.5" style={{ "--i": 3 } as React.CSSProperties}>
+                {socials.map(({ href, label, Icon }) => (
                   <a
-                    href={b.socials.instagram}
+                    key={label}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Instagram"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
+                    aria-label={`${label} de ${firstName}`}
+                    className="icon-btn"
                   >
-                    <InstagramIcon className="h-4 w-4" />
+                    <Icon className="h-[18px] w-[18px]" />
                   </a>
-                )}
-                {b.socials?.facebook && (
-                  <a
-                    href={b.socials.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
-                  >
-                    <FacebookIcon className="h-4 w-4" />
-                  </a>
-                )}
-                {b.socials?.tiktok && (
-                  <a
-                    href={b.socials.tiktok}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="TikTok"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-muted-foreground transition-colors duration-150 hover:bg-brand hover:text-[#1a1410]"
-                  >
-                    <TikTokIcon className="h-4 w-4" />
-                  </a>
-                )}
+                ))}
               </div>
             )}
 
-            {/* Booking CTA */}
-            <div className="mt-10 rounded-2xl border border-border bg-bg-surface p-6">
-              <p className="mb-4 text-sm text-muted-foreground">
-                {interpolate(t.barberDetail.bookIntro, { name: b.name.split(" ")[0] })}
+            <div className="rise surface mt-8 p-6 sm:p-7" style={{ "--i": 4 } as React.CSSProperties}>
+              <p className="text-[15px] leading-relaxed text-muted-foreground">
+                {interpolate(t.barberDetail.bookIntro, { name: firstName })}
               </p>
               <BookingButton
                 unit={unit}
                 barber={b}
-                label={`${interpolate(t.hero.bookWith, { name: b.name.split(" ")[0] })} →`}
-                className="w-full rounded-xl py-3.5 text-base font-semibold"
+                source="barber-page"
+                className="mt-5 w-full"
               />
             </div>
           </div>

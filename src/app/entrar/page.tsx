@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Entrar · Cartão Fidelidade",
-  description: "Aceda ao seu cartão de fidelidade da Barbearia Of Brothers.",
+  description: "Entra no teu cartão fidelidade da Barbearia Of Brothers.",
   robots: { index: false, follow: false },
 };
 
@@ -82,12 +82,12 @@ export default async function EntrarPage({
             height={56}
             className="mb-6"
           />
-          <h1 className="font-heading text-[30px] font-semibold leading-tight tracking-tight sm:text-[34px]">
-            O seu cartão fidelidade
+          <h1 className="display-2">
+            O teu cartão fidelidade
           </h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-            Entre com a Google para ver os seus pontos, resgatar recompensas e
-            guardar os cupons.
+          <p className="lead mt-3">
+            Entra com a Google para veres os teus pontos, resgatares recompensas e
+            guardares os cupões.
           </p>
 
           {erro && (
@@ -112,7 +112,7 @@ export default async function EntrarPage({
           </div>
 
           <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-            Ao entrar aceita os{" "}
+            Ao entrar aceitas os{" "}
             <Link href="/termos" className="underline underline-offset-2">
               termos
             </Link>{" "}

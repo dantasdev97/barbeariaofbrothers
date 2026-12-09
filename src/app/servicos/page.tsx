@@ -49,8 +49,8 @@ export default async function ServicosPage() {
       <SiteHeader units={units} current="services" />
 
       <main className="bg-background text-foreground" lang="pt-PT">
-        <section className="px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
-          <div className="mx-auto max-w-5xl">
+        <section className="pb-16 pt-8 sm:pt-12">
+          <div className="wrap">
             <nav aria-label="Breadcrumb">
               <ol className="flex items-center gap-1 text-[13px] text-muted-foreground">
                 <li>
@@ -67,10 +67,10 @@ export default async function ServicosPage() {
               </ol>
             </nav>
 
-            <h1 className="mt-8 max-w-3xl font-heading text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[64px] lg:text-[76px]">
+            <h1 className="rise display-1 mt-8 max-w-3xl">
               Serviços e preços
             </h1>
-            <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted-foreground sm:text-[19px]">
+            <p className="rise lead mt-5 max-w-2xl" style={{ "--i": 1 } as React.CSSProperties}>
               Degradê, corte tradicional, barba e barboterapia nas duas barbearias Of Brothers em
               Leiria. Cada unidade tem o seu preçário: abaixo estão os dois, tal como aparecem no Buk.
             </p>
@@ -81,7 +81,7 @@ export default async function ServicosPage() {
                 <li key={u.id}>
                   <a
                     href={`#unidade-${unitNumber(u)}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-medium transition-[background-color,color,scale] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:bg-foreground hover-fine:hover:text-background"
+                    className="btn btn-sm btn-ghost"
                   >
                     {t.header.unitLabel} {unitNumber(u)}
                     {streetLabel(u) && <span className="ml-1.5 text-muted-foreground">· {streetLabel(u)}</span>}
@@ -96,8 +96,8 @@ export default async function ServicosPage() {
           </div>
         </section>
 
-        {units.map((u, i) => (
-          <div key={u.id} className={i % 2 === 0 ? "bg-bg-surface" : undefined}>
+        {units.map((u) => (
+          <div key={u.id}>
             <UnitPriceList
               unit={u}
               t={t}
@@ -110,7 +110,7 @@ export default async function ServicosPage() {
               }}
               servicesHref={`/${u.slug}`}
               servicesLabel={`${t.homeLanding.viewUnit} →`}
-              bookLabel={t.header.bookNow}
+              bookLabel={t.site.hero.primary}
             />
           </div>
         ))}

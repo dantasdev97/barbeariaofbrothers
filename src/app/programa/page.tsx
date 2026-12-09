@@ -1,28 +1,33 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Gift, HandCoins, Sparkles } from "lucide-react";
 import { getProgramaContext } from "@/lib/loyalty/programa";
+import { startingPoints } from "@/lib/loyalty/unit-program";
+import { getServerI18n } from "@/lib/i18n/server";
+import { interpolate } from "@/lib/i18n/dictionaries";
+import { unitShortName } from "@/lib/unit-media";
 import { ClientShell } from "@/components/cliente/client-shell";
+import { EarnList } from "@/components/cliente/earn-list";
+import { RewardsList } from "@/components/cliente/rewards-list";
 import { GoogleSignInButton } from "@/components/cliente/google-signin-button";
-import { NavRow } from "@/components/cliente/nav-row";
+import { Reveal } from "@/components/public/reveal";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Programa de Pontos · Barbearia Of Brothers",
   description:
-    "Ganhe pontos em cada corte e troque por cortes, descontos e brindes da Barbearia Of Brothers.",
+    "Ganha pontos em cada corte e troca por cortes, descontos e brindes da Barbearia Of Brothers.",
 };
 
 /**
- * Página de entrada do programa de fidelidade.
+ * O programa de fidelidade, numa página só.
  *
  * Fica aberta a quem ainda não tem conta de propósito: mostrar primeiro o
  * que se ganha e só depois pedir o registo é o que faz a pessoa criar conta.
  *
- * As duas listas vivem em páginas próprias (`/programa/ganhar` e
- * `/programa/resgatar`), no molde da referência que o dono mandou: aqui
- * ficam só as duas linhas de navegação.
+ * As duas listas viviam em páginas próprias (`/programa/ganhar` e
+ * `/programa/resgatar`). Eram dois toques para ler oito linhas: agora estão
+ * aqui, uma a seguir à outra, e os endereços antigos redirecionam para cá.
  */
 export default async function ProgramaPage({
   searchParams,
@@ -30,109 +35,103 @@ export default async function ProgramaPage({
   searchParams: Promise<{ unidade?: string }>;
 }) {
   const { unidade } = await searchParams;
-  const { unit, units, hasCard } = await getProgramaContext(unidade);
+  const { unit, units, hasCard, services, rewards, bonuses } =
+    await getProgramaContext(unidade);
+  const { dict } = await getServerI18n();
+  const t = dict.site.loyalty;
 
   const slug = unit?.slug;
   const q = slug ? `?unidade=${slug}` : "";
+  const start = startingPoints(bonuses);
+  const place = unit ? unitShortName(unit, "") : "";
+
+  const cta = hasCard ? (
+    <Link href="/minha-conta" className="btn btn-brand w-full sm:w-auto">
+      {t.myCard}
+    </Link>
+  ) : (
+    <div className="w-full sm:max-w-sm">
+      <GoogleSignInButton
+        next={`/minha-conta${q}`}
+        unitSlug={slug}
+        label={
+          // Só o bónus de registo: é o que entra mesmo ao criar a conta.
+          start.signup > 0 ? interpolate(t.cta, { n: start.signup }) : t.ctaPlain
+        }
+        className="min-h-[3.25rem] rounded-full border-transparent bg-brand text-ink hover-fine:hover:bg-brand-hover"
+      />
+      <p className="mt-3 text-center text-[14px] text-white/70">
+        {t.haveAccount}{" "}
+        <Link
+          href={`/entrar${q}`}
+          className="font-semibold text-white underline underline-offset-4"
+        >
+          {t.signIn}
+        </Link>
+      </p>
+    </div>
+  );
 
   const content = (
-    <div className="flex-1 bg-background">
-      {/* Hero */}
-      <section className="bg-foreground px-6 pb-16 pt-14 text-background">
-        <div className="mx-auto max-w-xl page-enter">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
-            <Sparkles className="h-3 w-3" />
-            Cartão Fidelidade
-          </p>
-          <h1 className="mt-4 font-heading text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-[42px]">
-            Cada corte conta pontos
-          </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-background/70">
-            Junte pontos em cada visita e troque por cortes, descontos e
-            brindes da casa. Sem cartão de papel para perder.
-          </p>
-
-          <div className="mt-8">
-            {hasCard ? (
-              <Link
-                href="/minha-conta"
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand px-6 text-[15px] font-semibold text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong hover-fine:hover:opacity-90 active:scale-[0.98]"
-              >
-                Ver o meu cartão
-              </Link>
-            ) : (
-              <>
-                <GoogleSignInButton
-                  next={`/minha-conta${q}`}
-                  unitSlug={slug}
-                  label="Criar conta grátis"
-                  className="border-transparent bg-brand text-[#0e0a07] hover-fine:hover:opacity-90"
-                />
-                <p className="mt-3 text-center text-[13px] text-background/60">
-                  Já tem conta?{" "}
-                  <Link
-                    href={`/entrar${q}`}
-                    className="font-semibold text-brand underline underline-offset-2"
-                  >
-                    Iniciar sessão
-                  </Link>
-                </p>
-              </>
-            )}
+    <div className="flex-1 pb-20">
+      {/* Topo escuro: é o mesmo cartão que a pessoa vai ter no bolso. */}
+      <section className="wrap pt-6 sm:pt-10">
+        <div className="relative overflow-hidden rounded-[32px] bg-ink px-6 py-10 text-white sm:px-12 sm:py-16">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-brand/25 blur-3xl"
+          />
+          <div className="relative max-w-2xl">
+            <p className="rise eyebrow text-brand" style={{ "--i": 0 } as React.CSSProperties}>
+              {t.badge}
+              {place ? ` · ${place}` : ""}
+            </p>
+            <h1 className="rise display-1 mt-4" style={{ "--i": 1 } as React.CSSProperties}>
+              {t.title}
+            </h1>
+            <p
+              className="rise mt-5 max-w-xl text-[17px] leading-relaxed text-white/75"
+              style={{ "--i": 2 } as React.CSSProperties}
+            >
+              {t.text}
+            </p>
+            <div className="rise mt-8" style={{ "--i": 3 } as React.CSSProperties}>
+              {cta}
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-xl space-y-10 px-6 py-12">
-        {/* Pontos — as duas metades do programa, cada uma na sua página */}
-        <section>
-          <div className="rounded-2xl border border-border bg-bg-surface px-5 pb-1 pt-6 text-center">
-            <h2 className="font-heading text-[22px] font-semibold tracking-tight">
-              Pontos
+      <div className="wrap mt-14 grid gap-14 lg:mt-20 lg:grid-cols-2 lg:gap-12">
+        <section aria-labelledby="ganhar">
+          <Reveal>
+            <h2 id="ganhar" className="display-3">
+              {t.earnTitle}
             </h2>
-            <p className="mx-auto mt-2 max-w-xs text-[14px] leading-relaxed text-muted-foreground">
-              Junte pontos por várias acções e troque-os por recompensas da
-              casa.
+            <p className="lead mt-2">
+              Os pontos entram no fim de cada serviço. O barbeiro lê o teu
+              código e fica feito.
             </p>
-
-            <div className="stagger mt-6 -mx-5 border-t border-border text-left">
-              <NavRow
-                index={0}
-                href={`/programa/ganhar${q}`}
-                icon={<HandCoins className="h-5 w-5" />}
-                title="Formas de ganhar"
-              />
-              <NavRow
-                index={1}
-                href={`/programa/resgatar${q}`}
-                icon={<Gift className="h-5 w-5" />}
-                title="Formas de resgatar"
-              />
-            </div>
-          </div>
+          </Reveal>
+          <Reveal index={1}>
+            <EarnList services={services} bonuses={bonuses} className="mt-6" />
+          </Reveal>
         </section>
 
-        {/* Fecho para quem ainda não tem cartão. A pessoa acabou de ver o
-         * que o programa dá — é aqui que decide. */}
-        {!hasCard && (
-          <section className="rounded-2xl bg-foreground p-7 text-center text-background">
-            <h2 className="font-heading text-[22px] font-semibold leading-tight tracking-tight">
-              Comece a ganhar hoje
+        <section aria-labelledby="resgatar">
+          <Reveal>
+            <h2 id="resgatar" className="display-3">
+              {t.rewardsTitle}
             </h2>
-            <p className="mx-auto mt-2 max-w-xs text-[14px] leading-relaxed text-background/70">
-              Criar conta é grátis e leva um toque. Os pontos começam a contar
-              no próximo corte.
+            <p className="lead mt-2">
+              Resgatas no teu cartão e recebes um código para mostrar na
+              barbearia.
             </p>
-            <div className="mt-6">
-              <GoogleSignInButton
-                next={`/minha-conta${q}`}
-                unitSlug={slug}
-                label="Criar conta grátis"
-                className="border-transparent bg-brand text-[#0e0a07] hover-fine:hover:opacity-90"
-              />
-            </div>
-          </section>
-        )}
+          </Reveal>
+          <Reveal index={1}>
+            <RewardsList rewards={rewards} className="mt-6" />
+          </Reveal>
+        </section>
       </div>
     </div>
   );

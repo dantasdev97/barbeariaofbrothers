@@ -37,7 +37,7 @@ function toMessage(error: unknown, fallback: string): string {
   if (raw.includes("saldo insuficiente")) return "Pontos insuficientes.";
   if (raw.includes("bónus já atribuído")) return "Este bónus já foi atribuído.";
   if (raw.includes("conta sem cartão")) {
-    return "A sua conta ainda não está ligada a um cartão.";
+    return "A tua conta ainda não está ligada a um cartão.";
   }
   if (raw.includes("telefone já associado")) {
     return "Este número já está associado a outro cartão.";
@@ -47,7 +47,7 @@ function toMessage(error: unknown, fallback: string): string {
   // Supabase, o PostgREST responde "Could not find the function" — que não é
   // frase para mostrar a um cliente. O resto da página continua a funcionar.
   if (raw.includes("Could not find the function")) {
-    return "Esta opção ainda não está disponível. Tente mais tarde.";
+    return "Esta opção ainda não está disponível. Tenta mais tarde.";
   }
   return raw;
 }

@@ -57,7 +57,7 @@ export const SERVICE_PAGES: ServicePage[] = [
         title: "O que é um degradê",
         body: [
           "No degradê o cabelo vai ficando mais curto à medida que desce para a nuca e para as laterais, sem uma linha de corte à vista. A altura onde a transição começa (baixa, média ou alta) e o comprimento que fica em cima é que definem o resultado.",
-          "Se não tiver a certeza do que quer, traga uma fotografia. É a forma mais rápida de o barbeiro perceber a altura e o acabamento que procura.",
+          "Se não tiveres a certeza do que queres, traz uma fotografia. É a forma mais rápida de o barbeiro perceber a altura e o acabamento que procuras.",
         ],
       },
       {
@@ -75,7 +75,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       },
       {
         q: "Como marco um degradê?",
-        a: "Escolha a unidade nesta página e carregue em Agendar. A marcação é feita no Buk, onde escolhe o serviço, o barbeiro e a hora.",
+        a: "Escolhe a unidade nesta página e carrega em «Marcar agora». A marcação é feita no Buk, onde escolhes o serviço, o barbeiro e a hora.",
       },
     ],
   },
@@ -95,20 +95,20 @@ export const SERVICE_PAGES: ServicePage[] = [
         title: "O que é o corte tradicional",
         body: [
           "É o corte masculino clássico: comprimento mais uniforme, transição suave entre as laterais e o cabelo de cima, sem a nuca rente do degradê. Funciona tanto curto como com mais comprimento.",
-          "Na Unidade 1 pode escolher entre o tradicional curto e o tradicional na tesoura. Na Unidade 2 há o corte tradicional. Os preços de cada um estão na tabela acima.",
+          "Na Unidade 1 podes escolher entre o tradicional curto e o tradicional na tesoura. Na Unidade 2 há o corte tradicional. Os preços de cada um estão na tabela acima.",
         ],
       },
       {
         title: "Corte tradicional ou degradê?",
         body: [
-          "Se prefere um corte que cresce de forma mais uniforme e aguenta mais tempo entre visitas, o tradicional é a escolha natural. Se quer laterais rentes e mais contraste, veja o degradê.",
+          "Se preferes um corte que cresce de forma mais uniforme e aguenta mais tempo entre visitas, o tradicional é a escolha natural. Se queres laterais rentes e mais contraste, vê o degradê.",
         ],
       },
     ],
     faq: [
       {
         q: "Como marco um corte tradicional?",
-        a: "Escolha a unidade nesta página e carregue em Agendar. A marcação é feita no Buk, onde escolhe o serviço, o barbeiro e a hora.",
+        a: "Escolhe a unidade nesta página e carrega em «Marcar agora». A marcação é feita no Buk, onde escolhes o serviço, o barbeiro e a hora.",
       },
     ],
   },
@@ -142,7 +142,7 @@ export const SERVICE_PAGES: ServicePage[] = [
     faq: [
       {
         q: "Como marco a barba?",
-        a: "Escolha a unidade nesta página e carregue em Agendar. A marcação é feita no Buk, onde escolhe o serviço, o barbeiro e a hora.",
+        a: "Escolhe a unidade nesta página e carrega em «Marcar agora». A marcação é feita no Buk, onde escolhes o serviço, o barbeiro e a hora.",
       },
     ],
   },

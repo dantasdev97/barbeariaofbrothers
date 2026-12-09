@@ -50,9 +50,9 @@ export function CardStats({
           <div
             key={t.label}
             {...staggerIndex(i)}
-            className="rounded-2xl border border-border bg-bg-surface p-3.5 text-center"
+            className="surface p-3.5 text-center"
           >
-            <span className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-brand/10 text-brand">
+            <span className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-brand/12 text-brand-ink">
               {t.icon}
             </span>
             <p className="mt-2 font-heading text-[22px] font-semibold leading-none tabular-nums">

@@ -17,32 +17,32 @@ export default function PrivacidadePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Nav mínima */}
-      <header className="border-b border-border px-4 py-4 sm:px-6">
+      <header className="border-b border-border px-6 py-3 sm:px-8">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
             <Image src="/logo.png" alt="Barbearia Of Brothers" width={36} height={36} className="h-9 w-auto" />
-            <span className="font-heading text-sm font-semibold text-foreground">Barbearia Of Brothers</span>
+            <span className="text-sm font-semibold text-foreground">Barbearia Of Brothers</span>
           </Link>
-          <Link href="/" className="text-sm text-muted-foreground transition hover:text-brand">
+          <Link href="/" className="btn btn-sm btn-ghost">
             ← Voltar ao site
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Legal</p>
-        <h1 className="font-heading text-4xl font-semibold tracking-tight">Política de Privacidade</h1>
+      <main className="mx-auto max-w-3xl px-6 py-12 sm:px-8 sm:py-16">
+        <p className="eyebrow mb-3">Legal</p>
+        <h1 className="display-2">Política de Privacidade</h1>
         <p className="mt-3 text-sm text-muted-foreground">Última atualização: {updated}</p>
 
         <div className="mt-10 space-y-10 text-[15px] leading-relaxed text-foreground/80">
 
           <section>
-            <h2 className="mb-3 font-heading text-xl font-semibold text-foreground">1. Quem somos</h2>
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em] text-foreground">1. Quem somos</h2>
             <p>
               O responsável pelo tratamento de dados é a <strong className="text-foreground">Barbearia Of Brothers</strong>,
               com sede em Leiria, Portugal. Para questões relacionadas com privacidade, pode contactar-nos
               através do endereço de e-mail{" "}
-              <a href="mailto:geral@barbeariaofbrothers.pt" className="text-brand underline underline-offset-2 hover:opacity-80">
+              <a href="mailto:geral@barbeariaofbrothers.pt" className="font-medium text-brand-ink underline underline-offset-2">
                 geral@barbeariaofbrothers.pt
               </a>
               .
@@ -50,7 +50,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="mb-3 font-heading text-xl font-semibold text-foreground">2. Que dados recolhemos</h2>
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em] text-foreground">2. Que dados recolhemos</h2>
             <p className="mb-4">
               Recolhemos apenas os dados estritamente necessários para o funcionamento do site e melhoria da experiência:
             </p>
@@ -73,7 +73,7 @@ export default function PrivacidadePage() {
                   d: "Se inicias uma conversa via WhatsApp para encomendas ou agendamentos, os dados que partilhas (nome, contacto, pedido) são tratados pela Meta/WhatsApp e pela nossa equipa, exclusivamente para responder ao teu pedido.",
                 },
               ].map((item) => (
-                <li key={item.t} className="rounded-xl border border-border bg-bg-surface p-4">
+                <li key={item.t} className="rounded-[18px] border border-border bg-white p-4">
                   <p className="font-semibold text-foreground">{item.t}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{item.d}</p>
                 </li>
@@ -82,7 +82,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="mb-3 font-heading text-xl font-semibold text-foreground">3. Finalidade do tratamento</h2>
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em] text-foreground">3. Finalidade do tratamento</h2>
             <p>
               Os dados são tratados para as seguintes finalidades:
             </p>
@@ -98,8 +98,8 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="mb-3 font-heading text-xl font-semibold text-foreground">4. Cookies e tecnologias similares</h2>
-            <div className="overflow-x-auto rounded-xl border border-border">
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em] text-foreground">4. Cookies e tecnologias similares</h2>
+            <div className="overflow-x-auto rounded-[18px] border border-border bg-white">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-bg-surface text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -140,7 +140,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="mb-3 font-heading text-xl font-semibold text-foreground">5. Partilha com terceiros</h2>
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em] text-foreground">5. Partilha com terceiros</h2>
             <p>
               Os teus dados podem ser processados pelos seguintes subcontratantes, exclusivamente para
               prestação dos serviços de infraestrutura:
@@ -156,7 +156,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="mb-3 font-heading text-xl font-semibold text-foreground">6. Os teus direitos (RGPD)</h2>
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em] text-foreground">6. Os teus direitos (RGPD)</h2>
             <p className="mb-3">
               Ao abrigo do Regulamento Geral de Proteção de Dados (UE) 2016/679, tens os seguintes direitos:
             </p>
@@ -170,7 +170,7 @@ export default function PrivacidadePage() {
             </ul>
             <p className="mt-4">
               Para exercer qualquer destes direitos, contacta-nos em{" "}
-              <a href="mailto:geral@barbeariaofbrothers.pt" className="text-brand underline underline-offset-2 hover:opacity-80">
+              <a href="mailto:geral@barbeariaofbrothers.pt" className="font-medium text-brand-ink underline underline-offset-2">
                 geral@barbeariaofbrothers.pt
               </a>
               . Tens também o direito de apresentar reclamação à{" "}
@@ -178,7 +178,7 @@ export default function PrivacidadePage() {
                 href="https://www.cnpd.pt"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand underline underline-offset-2 hover:opacity-80"
+                className="font-medium text-brand-ink underline underline-offset-2"
               >
                 CNPD — Comissão Nacional de Proteção de Dados
               </a>
@@ -187,7 +187,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="mb-3 font-heading text-xl font-semibold text-foreground">7. Segurança e retenção</h2>
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em] text-foreground">7. Segurança e retenção</h2>
             <p>
               Adotamos medidas técnicas e organizativas adequadas para proteger os dados contra acesso
               não autorizado, alteração ou destruição. Os dados analíticos são retidos por um máximo
@@ -196,7 +196,7 @@ export default function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="mb-3 font-heading text-xl font-semibold text-foreground">8. Alterações a esta política</h2>
+            <h2 className="mb-3 text-xl font-bold tracking-[-0.02em] text-foreground">8. Alterações a esta política</h2>
             <p>
               Podemos atualizar esta Política de Privacidade. Em caso de alterações relevantes,
               publicaremos a nova versão nesta página com a data de atualização. Recomendamos
@@ -209,8 +209,8 @@ export default function PrivacidadePage() {
         <div className="mt-14 border-t border-border pt-8 text-sm text-muted-foreground">
           <p>Barbearia Of Brothers · Leiria, Portugal</p>
           <div className="mt-3 flex gap-4">
-            <Link href="/termos" className="underline underline-offset-2 transition hover:text-brand">Termos de Utilização</Link>
-            <Link href="/" className="underline underline-offset-2 transition hover:text-brand">Voltar ao site</Link>
+            <Link href="/termos" className="underline underline-offset-2 hover-fine:hover:text-foreground">Termos de Utilização</Link>
+            <Link href="/" className="underline underline-offset-2 hover-fine:hover:text-foreground">Voltar ao site</Link>
           </div>
         </div>
       </main>

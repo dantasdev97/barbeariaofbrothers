@@ -21,7 +21,7 @@ function PriceRows({ items, fmt }: { items: { name: string; price: number }[]; f
       {items.map((item) => (
         <li key={item.name} className="flex items-baseline justify-between gap-6 py-3.5">
           <span className="text-[15px] leading-snug text-foreground">{item.name}</span>
-          <span className="shrink-0 font-heading text-[17px] font-semibold tabular-nums tracking-[-0.01em]">
+          <span className="shrink-0 text-[17px] font-bold tabular-nums tracking-[-0.02em]">
             {fmt(item.price)}
           </span>
         </li>
@@ -64,12 +64,12 @@ export function ServiceUnitPrices({
         return (
           <article
             key={unit.id}
-            className="flex flex-col rounded-3xl border border-border bg-card px-6 pb-6 pt-7 sm:px-8 sm:pt-8"
+            className="surface flex flex-col px-6 pb-6 pt-7 sm:px-8 sm:pt-8"
           >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
+            <p className="eyebrow">
               {t.header.unitLabel} {unitNumber(unit)}
             </p>
-            <h3 className="mt-2 font-heading text-2xl font-semibold leading-tight tracking-[-0.015em]">
+            <h3 className="display-3 mt-2">
               {street ?? unit.name}
             </h3>
 
@@ -80,7 +80,7 @@ export function ServiceUnitPrices({
             )}
             {combos.length > 0 && (
               <div className="mt-6">
-                <h4 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <h4 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   {t.unitPage.groups.combos}
                 </h4>
                 <div className="mt-1">
@@ -92,8 +92,8 @@ export function ServiceUnitPrices({
             <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-7">
               <BookingButton
                 unit={unit}
-                label={t.header.bookNow}
-                className="rounded-full px-6 py-3 text-[15px] font-medium"
+                label={t.site.hero.primary}
+                source="service-page"
               />
               <Link
                 href={`/${unit.slug}`}
@@ -135,15 +135,15 @@ export function ServiceTiles({
           <li key={p.slug}>
             <Link
               href={`/servicos/${p.slug}`}
-              className="group/tile flex h-full flex-col rounded-3xl border border-border bg-bg-surface p-6 transition-[border-color,background-color,scale] duration-200 ease-out-strong active:scale-[0.98] hover-fine:hover:border-brand/40 hover-fine:hover:bg-card sm:p-7"
+              className="group/tile surface flex h-full flex-col p-6 transition-[border-color,scale] duration-200 ease-out-strong active:scale-[0.98] hover-fine:hover:border-ink sm:p-7"
             >
-              <span className="font-heading text-2xl font-semibold tracking-[-0.015em]">{p.name}</span>
+              <span className="display-3">{p.name}</span>
               {price !== null && (
                 <span className="mt-1 text-[15px] tabular-nums text-muted-foreground">
                   {t.homeLanding.fromPrice.replace("{price}", fmt(price))}
                 </span>
               )}
-              <span className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-brand">
+              <span className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-ink">
                 Ver serviço
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-strong hover-fine:group-hover/tile:translate-x-0.5" />
               </span>

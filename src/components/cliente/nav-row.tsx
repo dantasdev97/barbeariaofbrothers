@@ -29,7 +29,7 @@ export function NavRow({
         index > 0 ? "border-t border-border" : ""
       }`}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/12 text-brand-ink">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
