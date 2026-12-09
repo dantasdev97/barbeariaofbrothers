@@ -90,7 +90,7 @@ export default async function ProductDetail({
 
         <article className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
           {/* Image */}
-          <div className="media-reveal relative aspect-square overflow-hidden rounded-[28px] border border-border bg-white">
+          <div className="media-reveal relative aspect-square overflow-hidden rounded-[28px] bg-white">
             {p.image_url ? (
               <Image
                 src={p.image_url}
@@ -201,9 +201,9 @@ export default async function ProductDetail({
                 <Link
                   key={rp.id}
                   href={`/${unit.slug}/produtos/${rp.slug}`}
-                  className="group surface flex w-[200px] shrink-0 snap-start flex-col overflow-hidden transition-[border-color,scale] duration-200 ease-out-strong hover-fine:hover:border-ink active:scale-[0.97] sm:w-[240px]"
+                  className="group flex w-[200px] shrink-0 snap-start flex-col transition-[scale] duration-200 ease-out-strong active:scale-[0.97] sm:w-[240px]"
                 >
-                  <div className="relative aspect-square overflow-hidden bg-bg-surface">
+                  <div className="relative aspect-square overflow-hidden rounded-[1.25rem] bg-white">
                     {rp.image_url ? (
                       <Image
                         src={rp.image_url}
@@ -218,7 +218,7 @@ export default async function ProductDetail({
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col p-4">
+                  <div className="flex flex-1 flex-col pt-3">
                     <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em]">
                       {rp.name}
                     </h3>

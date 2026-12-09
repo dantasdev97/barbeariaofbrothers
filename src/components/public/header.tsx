@@ -78,9 +78,9 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
         <Link
           href={base}
           aria-label={`${unit.name} — ${t.nav.home}`}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-bg-surface transition-transform duration-150 ease-out-strong active:scale-[0.96]"
+          className="flex h-12 shrink-0 items-center transition-transform duration-150 ease-out-strong active:scale-[0.96]"
         >
-          <Image src="/logo.png" alt="" width={36} height={36} className="h-8 w-auto" priority />
+          <Image src="/logo.png" alt="" width={576} height={433} className="h-11 w-auto" priority />
         </Link>
 
         {/* Navegação — computador */}

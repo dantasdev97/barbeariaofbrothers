@@ -92,7 +92,7 @@ export function CartView({ unit }: Props) {
                 key={item.product_id}
                 className="surface flex gap-4 p-3 sm:p-4"
               >
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[18px] bg-background sm:h-24 sm:w-24">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[18px] bg-white sm:h-24 sm:w-24">
                   {item.image_url ? (
                     <Image
                       src={item.image_url}

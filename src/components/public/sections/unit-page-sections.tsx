@@ -403,9 +403,9 @@ export function ShopSection({
               <Reveal index={Math.min(idx, 4)} className="h-full">
                 <Link
                   href={`/${unit.slug}/produtos/${p.slug}`}
-                  className="surface group flex h-full flex-col p-3 pb-4 transition-transform duration-150 ease-out-strong active:scale-[0.98]"
+                  className="group flex h-full flex-col transition-transform duration-150 ease-out-strong active:scale-[0.98]"
                 >
-                  <div className="relative aspect-square overflow-hidden rounded-[1.25rem] bg-bg-surface">
+                  <div className="relative aspect-square overflow-hidden rounded-[1.25rem] bg-white">
                     {p.image_url ? (
                       <Image
                         src={p.image_url}
@@ -429,10 +429,10 @@ export function ShopSection({
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="mt-3.5 line-clamp-2 px-1 text-[16px] font-semibold leading-snug tracking-[-0.01em]">
+                  <h3 className="mt-3.5 line-clamp-2 text-[16px] font-semibold leading-snug tracking-[-0.01em]">
                     {p.name}
                   </h3>
-                  <p className="mt-auto flex items-baseline gap-2 px-1 pt-2">
+                  <p className="mt-auto flex items-baseline gap-2 pt-1.5">
                     <span className={p.price_cents > 0 ? "text-[19px] font-bold tracking-[-0.03em] num" : "text-[15px] text-muted-foreground"}>
                       {formatPriceOrAsk(p.price_cents)}
                     </span>

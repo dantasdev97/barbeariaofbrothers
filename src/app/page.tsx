@@ -101,9 +101,9 @@ export default async function HomePage() {
             <Link
               href="/"
               aria-label="Barbearia Of Brothers"
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] bg-bg-surface"
+              className="flex h-14 shrink-0 items-center"
             >
-              <Image src="/logo.png" alt="" width={44} height={44} priority className="h-9 w-auto" />
+              <Image src="/logo.png" alt="" width={576} height={433} priority className="h-14 w-auto" />
             </Link>
             <SpinBadge />
           </div>

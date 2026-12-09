@@ -20,9 +20,9 @@ export async function SiteHeader({ units, current }: { units: UnitRow[]; current
         <Link
           href="/"
           aria-label="Barbearia Of Brothers"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-bg-surface transition-transform duration-150 ease-out-strong active:scale-[0.96]"
+          className="flex h-12 shrink-0 items-center transition-transform duration-150 ease-out-strong active:scale-[0.96]"
         >
-          <Image src="/logo.png" alt="" width={36} height={36} className="h-8 w-auto" priority />
+          <Image src="/logo.png" alt="" width={576} height={433} className="h-11 w-auto" priority />
         </Link>
         <nav aria-label="Principal" className="min-w-0">
           <ul className="no-scrollbar -mr-2 flex items-center overflow-x-auto text-[15px] font-medium">
