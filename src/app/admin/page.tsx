@@ -1,3 +1,4 @@
+import { cache, Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarCheck, Eye, Package, ShoppingCart } from "lucide-react";
@@ -7,8 +8,20 @@ import { PageHeader } from "@/components/admin/page-header";
 import { MetricCard } from "@/components/admin/metric-card";
 import { DateFilter } from "@/components/admin/date-filter";
 import { Pagination } from "@/components/admin/pagination";
+import { SectionBoundary } from "@/components/admin/section-boundary";
+import {
+  MetricCardsSkeleton,
+  PanelSkeleton,
+} from "@/components/admin/section-skeletons";
 import { pageLabelFromPath, shortUnitName } from "@/lib/event-labels";
-import { dailySeries, dayKey, resolveRange, shiftDayKey, TZ } from "@/lib/date-range";
+import {
+  dailySeries,
+  dayKey,
+  resolveRange,
+  shiftDayKey,
+  TZ,
+  type DateRange,
+} from "@/lib/date-range";
 import { staggerIndex } from "@/lib/motion";
 import type { EventType } from "@/types/database.types";
 import { ActivityFeed, type ActivityItem } from "./activity-feed";
@@ -56,7 +69,6 @@ export default async function AdminDashboard({
 }) {
   const { profile } = await requireRole(["super_admin", "manager"]);
   if (profile.role === "barbeiro") redirect("/admin/operacao");
-  const sb = await createClient();
 
   const sp = await searchParams;
   const range = resolveRange(sp);
@@ -69,76 +81,204 @@ export default async function AdminDashboard({
     year: "numeric",
   });
 
+  const periodLabel = range.label;
+  // Muda com o filtro: ao escolher outro período as secções voltam ao
+  // esqueleto em vez de ficarem com os números do período anterior à vista.
+  const rangeKey = `${range.fromISO}|${range.toISO}`;
+
+  // O cabeçalho e o filtro aparecem logo a seguir à sessão. Cada secção abaixo
+  // carrega por si: a actividade (que espera pelos nomes dos produtos) não
+  // atrasa os indicadores, e um erro numa não apaga as outras.
+  return (
+    <div>
+      <PageHeader
+        title="Dashboard"
+        description={`Visão geral das duas unidades · ${todayStr}`}
+        actions={
+          <Link
+            href="/admin/barbeiros"
+            className="inline-flex items-center gap-2 rounded-[10px] bg-brand px-4 py-2.5 text-[13px] font-medium text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong hover:opacity-90 active:scale-[0.97]"
+          >
+            + Novo barbeiro
+          </Link>
+        }
+      />
+
+      <DateFilter range={range} basePath="/admin" />
+
+      <div className="mb-5">
+        <SectionBoundary label="os indicadores">
+          <Suspense key={rangeKey} fallback={<MetricCardsSkeleton count={4} />}>
+            <DashboardMetrics range={range} />
+          </Suspense>
+        </SectionBoundary>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr] xl:items-start">
+        {/* `min-w-0`: sem isto o item da grelha assume como largura mínima a
+         * do conteúdo, e o caminho da página (que não quebra) empurrava a
+         * hora para fora do cartão no telemóvel. */}
+        <div className="min-w-0">
+          <SectionBoundary label="a atividade recente">
+            <Suspense
+              key={`${rangeKey}|${page}`}
+              fallback={
+                <PanelSkeleton
+                  title="Atividade recente"
+                  subtitle={`Páginas vistas, produtos e barbeiros · ${periodLabel}`}
+                  rows={ACTIVITY_PAGE_SIZE}
+                />
+              }
+            >
+              <DashboardActivity range={range} page={page} />
+            </Suspense>
+          </SectionBoundary>
+        </div>
+
+        <SectionBoundary label="as páginas mais vistas">
+          <Suspense
+            key={rangeKey}
+            fallback={
+              <PanelSkeleton
+                title="Páginas mais vistas"
+                subtitle={periodLabel}
+                rows={6}
+                variant="bars"
+              />
+            }
+          >
+            <DashboardTopPages range={range} />
+          </Suspense>
+        </SectionBoundary>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Leituras partilhadas entre secções
+//
+// `cache()` dura um pedido: os indicadores e o ranking de páginas usam a
+// mesma leitura de eventos, e as duas secções que precisam das unidades
+// partilham uma só ida à base.
+// ─────────────────────────────────────────────────────────────────────────
+
+const db = cache(() => createClient());
+
+const loadUnits = cache(async () => {
+  const sb = await db();
+  const { data, error } = await sb.from("units").select("id, name, slug");
+  if (error) throw new Error(`unidades: ${error.message}`);
+  return data ?? [];
+});
+
+type TrendRow = { type: string; meta: unknown; created_at: string };
+
+/** Uma leitura para os quatro gráficos e para o ranking de páginas. */
+const loadTrend = cache(async (fromISO: string, toISO: string) => {
+  const sb = await db();
+  const { data, error } = await sb
+    .from("events")
+    .select("type, meta, created_at")
+    .in("type", ["booking_click", "page_view", "product_view", "add_to_cart"])
+    .gte("created_at", fromISO)
+    .lt("created_at", toISO)
+    .limit(SERIES_LIMIT);
+  if (error) throw new Error(`eventos: ${error.message}`);
+  return (data ?? []) as TrendRow[];
+});
+
+// ─────────────────────────────────────────────────────────────────────────
+// Secções
+// ─────────────────────────────────────────────────────────────────────────
+
+async function DashboardMetrics({ range }: { range: DateRange }) {
+  const sb = await db();
+
   /** Contagem exacta de um tipo de evento dentro do intervalo. */
-  const countOf = (type: EventType) =>
-    sb
+  const countOf = async (type: EventType) => {
+    const { count, error } = await sb
       .from("events")
       .select("id", { count: "exact", head: true })
       .eq("type", type)
       .gte("created_at", range.fromISO)
       .lt("created_at", range.toISO);
+    if (error) throw new Error(`contagem ${type}: ${error.message}`);
+    return count ?? 0;
+  };
 
-  const [
-    { count: bookings },
-    { count: pageViews },
-    { count: productViews },
-    { count: addToCart },
-    { data: recentEvents, count: activityTotal },
-    { data: trendEvents },
-    { data: units },
-  ] = await Promise.all([
+  const [bookings, pageViews, productViews, addToCart, trend] = await Promise.all([
     countOf("booking_click"),
     countOf("page_view"),
     countOf("product_view"),
     countOf("add_to_cart"),
-    // Agendamentos ficam de fora do registo: o clique no botão de marcação já
-    // tem cartão próprio em cima, e enchia a lista com a única linha que não
-    // diz nada sobre o que a pessoa esteve a ver.
-    sb
-      .from("events")
-      .select("id, type, ref_id, meta, unit_id, created_at", { count: "exact" })
-      .neq("type", "booking_click")
-      .gte("created_at", range.fromISO)
-      .lt("created_at", range.toISO)
-      .order("created_at", { ascending: false })
-      .range((page - 1) * ACTIVITY_PAGE_SIZE, page * ACTIVITY_PAGE_SIZE - 1),
-    // Uma leitura para os quatro gráficos e para o ranking de páginas.
-    sb
-      .from("events")
-      .select("type, meta, created_at")
-      .in("type", ["booking_click", "page_view", "product_view", "add_to_cart"])
-      .gte("created_at", range.fromISO)
-      .lt("created_at", range.toISO)
-      .limit(SERIES_LIMIT),
-    sb.from("units").select("id, name, slug"),
+    loadTrend(range.fromISO, range.toISO),
   ]);
 
-  const total = activityTotal ?? 0;
-  const pageCount = Math.max(1, Math.ceil(total / ACTIVITY_PAGE_SIZE));
-  // Página pedida à mão além do fim: em vez de um registo vazio com 300
-  // eventos no intervalo, volta-se à última página real.
-  if (page > pageCount && total > 0) {
-    const qs = new URLSearchParams(range.params as Record<string, string>);
-    if (pageCount > 1) qs.set("page", String(pageCount));
-    redirect(`/admin${qs.toString() ? `?${qs}` : ""}`);
-  }
-
-  const trend = (trendEvents ?? []) as Array<{
-    type: string;
-    meta: unknown;
-    created_at: string;
-  }>;
   const seriesOf = (type: string) =>
     dailySeries(
       trend.filter((e) => e.type === type),
       range,
       (e) => e.created_at,
     );
+  const periodLabel = range.label;
 
-  const unitById = new Map(
-    (units ?? []).map((u) => [u.id, shortUnitName(u.name as string)]),
+  // ── Stat cards ──
+  // Os quatro seguem o filtro e contam o mesmo percurso, por ordem: quem
+  // chegou ao site, quem abriu a ficha de um produto, quem o pôs no
+  // carrinho e quem foi marcar.
+  return (
+    <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div {...staggerIndex(0)}>
+        <MetricCard
+          label={`Agendamentos · ${periodLabel}`}
+          value={bookings}
+          hint="cliques em marcar"
+          tone="brand"
+          icon={<CalendarCheck className="h-4 w-4" />}
+          series={seriesOf("booking_click")}
+        />
+      </div>
+      <div {...staggerIndex(1)}>
+        <MetricCard
+          label={`Visualizações · ${periodLabel}`}
+          value={pageViews}
+          hint="páginas vistas"
+          tone="green"
+          icon={<Eye className="h-4 w-4" />}
+          series={seriesOf("page_view")}
+        />
+      </div>
+      <div {...staggerIndex(2)}>
+        <MetricCard
+          label={`Produtos vistos · ${periodLabel}`}
+          value={productViews}
+          hint="fichas abertas"
+          tone="blue"
+          icon={<Package className="h-4 w-4" />}
+          series={seriesOf("product_view")}
+        />
+      </div>
+      <div {...staggerIndex(3)}>
+        <MetricCard
+          label={`Carrinho · ${periodLabel}`}
+          value={addToCart}
+          hint="produtos adicionados"
+          tone="mute"
+          icon={<ShoppingCart className="h-4 w-4" />}
+          series={seriesOf("add_to_cart")}
+        />
+      </div>
+    </div>
   );
-  const unitSlugs = new Set((units ?? []).map((u) => u.slug as string));
+}
+
+async function DashboardTopPages({ range }: { range: DateRange }) {
+  const [trend, units] = await Promise.all([
+    loadTrend(range.fromISO, range.toISO),
+    loadUnits(),
+  ]);
+  const unitSlugs = new Set(units.map((u) => u.slug as string));
 
   // ── Páginas mais vistas ──
   const pathCount = new Map<string, number>();
@@ -157,10 +297,59 @@ export default async function AdminDashboard({
       views,
     }));
 
+  return (
+    <TopPages
+      rows={topPages}
+      subtitle={range.label}
+      truncated={trend.length >= SERIES_LIMIT}
+    />
+  );
+}
+
+async function DashboardActivity({
+  range,
+  page,
+}: {
+  range: DateRange;
+  page: number;
+}) {
+  const sb = await db();
+
+  const [recentRes, units] = await Promise.all([
+    // Agendamentos ficam de fora do registo: o clique no botão de marcação já
+    // tem cartão próprio em cima, e enchia a lista com a única linha que não
+    // diz nada sobre o que a pessoa esteve a ver.
+    sb
+      .from("events")
+      .select("id, type, ref_id, meta, unit_id, created_at", { count: "exact" })
+      .neq("type", "booking_click")
+      .gte("created_at", range.fromISO)
+      .lt("created_at", range.toISO)
+      .order("created_at", { ascending: false })
+      .range((page - 1) * ACTIVITY_PAGE_SIZE, page * ACTIVITY_PAGE_SIZE - 1),
+    loadUnits(),
+  ]);
+  if (recentRes.error) throw new Error(`actividade: ${recentRes.error.message}`);
+
+  const total = recentRes.count ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / ACTIVITY_PAGE_SIZE));
+  // Página pedida à mão além do fim: em vez de um registo vazio com 300
+  // eventos no intervalo, volta-se à última página real.
+  if (page > pageCount && total > 0) {
+    const qs = new URLSearchParams(range.params as Record<string, string>);
+    if (pageCount > 1) qs.set("page", String(pageCount));
+    redirect(`/admin${qs.toString() ? `?${qs}` : ""}`);
+  }
+
+  const unitById = new Map(
+    units.map((u) => [u.id, shortUnitName(u.name as string)]),
+  );
+  const unitSlugs = new Set(units.map((u) => u.slug as string));
+
   // ── Actividade recente ──
   // Os eventos guardam só um `ref_id`. Sem esta segunda ida à base, a tabela
   // mostrava oito caracteres de um UUID onde devia estar o nome do produto.
-  const events = recentEvents ?? [];
+  const events = recentRes.data ?? [];
   const productIds = [
     ...new Set(
       events
@@ -178,6 +367,8 @@ export default async function AdminDashboard({
     ),
   ];
 
+  // Os nomes são um extra: se esta leitura falhar, a linha diz "Produto" em
+  // vez de partir a secção inteira.
   const [{ data: products }, { data: barbers }] = await Promise.all([
     productIds.length
       ? sb.from("products").select("id, name, image_url").in("id", productIds)
@@ -244,96 +435,22 @@ export default async function AdminDashboard({
     };
   });
 
-  const periodLabel = range.label;
-  const truncated = trend.length >= SERIES_LIMIT;
-
   return (
-    <div>
-      <PageHeader
-        title="Dashboard"
-        description={`Visão geral das duas unidades · ${todayStr}`}
-        actions={
-          <Link
-            href="/admin/barbeiros"
-            className="inline-flex items-center gap-2 rounded-[10px] bg-brand px-4 py-2.5 text-[13px] font-medium text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong hover:opacity-90 active:scale-[0.97]"
-          >
-            + Novo barbeiro
-          </Link>
-        }
+    <>
+      <ActivityFeed
+        items={activity}
+        subtitle={`Páginas vistas, produtos e barbeiros · ${range.label}`}
       />
-
-      <DateFilter range={range} basePath="/admin" />
-
-      {/* ── Stat cards ──
-       * Os quatro seguem o filtro e contam o mesmo percurso, por ordem: quem
-       * chegou ao site, quem abriu a ficha de um produto, quem o pôs no
-       * carrinho e quem foi marcar. */}
-      <div className="stagger mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div {...staggerIndex(0)}>
-          <MetricCard
-            label={`Agendamentos · ${periodLabel}`}
-            value={bookings ?? 0}
-            hint="cliques em marcar"
-            tone="brand"
-            icon={<CalendarCheck className="h-4 w-4" />}
-            series={seriesOf("booking_click")}
-          />
-        </div>
-        <div {...staggerIndex(1)}>
-          <MetricCard
-            label={`Visualizações · ${periodLabel}`}
-            value={pageViews ?? 0}
-            hint="páginas vistas"
-            tone="green"
-            icon={<Eye className="h-4 w-4" />}
-            series={seriesOf("page_view")}
-          />
-        </div>
-        <div {...staggerIndex(2)}>
-          <MetricCard
-            label={`Produtos vistos · ${periodLabel}`}
-            value={productViews ?? 0}
-            hint="fichas abertas"
-            tone="blue"
-            icon={<Package className="h-4 w-4" />}
-            series={seriesOf("product_view")}
-          />
-        </div>
-        <div {...staggerIndex(3)}>
-          <MetricCard
-            label={`Carrinho · ${periodLabel}`}
-            value={addToCart ?? 0}
-            hint="produtos adicionados"
-            tone="mute"
-            icon={<ShoppingCart className="h-4 w-4" />}
-            series={seriesOf("add_to_cart")}
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr] xl:items-start">
-        {/* `min-w-0`: sem isto o item da grelha assume como largura mínima a
-         * do conteúdo, e o caminho da página (que não quebra) empurrava a
-         * hora para fora do cartão no telemóvel. */}
-        <div className="min-w-0">
-          <ActivityFeed
-            items={activity}
-            subtitle={`Páginas vistas, produtos e barbeiros · ${periodLabel}`}
-          />
-          <Pagination
-            page={page}
-            pageCount={pageCount}
-            total={total}
-            pageSize={ACTIVITY_PAGE_SIZE}
-            basePath="/admin"
-            params={range.params}
-            noun={["evento", "eventos"]}
-          />
-        </div>
-
-        <TopPages rows={topPages} subtitle={periodLabel} truncated={truncated} />
-      </div>
-    </div>
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        total={total}
+        pageSize={ACTIVITY_PAGE_SIZE}
+        basePath="/admin"
+        params={range.params}
+        noun={["evento", "eventos"]}
+      />
+    </>
   );
 }
 

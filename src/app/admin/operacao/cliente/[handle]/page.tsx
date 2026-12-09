@@ -24,10 +24,13 @@ export default async function ClienteOperacaoPage({
   const { profile } = await requireRole(["super_admin", "manager", "barbeiro"]);
   const [{ handle }, { unidade }] = await Promise.all([params, searchParams]);
 
-  const client = await getClientByHandle(handle);
+  // Em paralelo: a lista de unidades não depende do cliente. Eram duas idas
+  // em série no ecrã mais usado ao balcão.
+  const [client, allUnits] = await Promise.all([
+    getClientByHandle(handle),
+    getLoyaltyUnits(),
+  ]);
   if (!client) notFound();
-
-  const allUnits = await getLoyaltyUnits();
 
   // Unidades em que este utilizador pode lançar pontos.
   //

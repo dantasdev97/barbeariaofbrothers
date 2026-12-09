@@ -40,25 +40,30 @@ export default async function ClienteDetailPage({
   const { id } = await params;
   const sb = createAdminClient();
 
-  const [{ data: client }, { data: units }] = await Promise.all([
+  // Uma só onda: os saldos, o extracto e os nomes de serviços e recompensas
+  // só precisam do id, que já vem no URL. Antes esperavam pelo cliente.
+  const [
+    { data: client },
+    { data: units },
+    { data: balances },
+    { data: transactions },
+    { data: services },
+    { data: rewards },
+  ] = await Promise.all([
     sb.from("clients").select("*").eq("id", id).maybeSingle(),
     sb.from("units").select("id, name, slug").order("name"),
+    sb.from("client_unit_balances").select("unit_id, balance").eq("client_id", id),
+    sb
+      .from("loyalty_transactions")
+      .select("*")
+      .eq("client_id", id)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    sb.from("loyalty_services").select("id, name"),
+    sb.from("loyalty_rewards").select("id, name"),
   ]);
 
   if (!client) notFound();
-
-  const [{ data: balances }, { data: transactions }, { data: services }, { data: rewards }] =
-    await Promise.all([
-      sb.from("client_unit_balances").select("unit_id, balance").eq("client_id", id),
-      sb
-        .from("loyalty_transactions")
-        .select("*")
-        .eq("client_id", id)
-        .order("created_at", { ascending: false })
-        .limit(100),
-      sb.from("loyalty_services").select("id, name"),
-      sb.from("loyalty_rewards").select("id, name"),
-    ]);
 
   // Preferir o slug amigável (mais legível em SMS/partilha)
   const url = cardUrl(client.public_slug ?? client.qr_token);
