@@ -179,7 +179,7 @@ export default async function HomePage() {
 
                       <div className="flex items-start justify-between gap-4 px-3 pt-5">
                         <div className="min-w-0">
-                          <h2 className="text-[30px] font-bold leading-none tracking-[-0.04em] lg:text-[36px]">
+                          <h2 className="text-[30px] font-bold leading-none tracking-[-0.03em] lg:text-[36px]">
                             {short}
                           </h2>
                           {unit.address && (

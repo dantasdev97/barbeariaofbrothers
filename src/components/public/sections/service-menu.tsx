@@ -157,7 +157,7 @@ export function ServiceMenu({ id, unitId, bukUrl, tabs }: Props) {
                         </span>
                       )}
                     </span>
-                    <span className="shrink-0 text-[21px] font-bold tabular-nums tracking-[-0.03em]">
+                    <span className="shrink-0 text-[21px] font-bold num tracking-[-0.03em]">
                       {item.price}
                     </span>
                   </>

@@ -55,7 +55,7 @@ export function CardStats({
             <span className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-brand/12 text-brand-ink">
               {t.icon}
             </span>
-            <p className="mt-2 font-heading text-[22px] font-semibold leading-none tabular-nums">
+            <p className="mt-2 num text-[24px] font-bold leading-none">
               {t.value}
             </p>
             <p className="mt-1 text-[11.5px] leading-tight text-muted-foreground">

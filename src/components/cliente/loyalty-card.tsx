@@ -124,7 +124,7 @@ export function LoyaltyCard({
         </div>
 
         <div className="mt-7 flex items-end gap-2.5">
-          <p className="text-[72px] font-bold leading-[0.9] tracking-[-0.05em] tabular-nums text-brand sm:text-[84px]">
+          <p className="text-[72px] font-bold leading-[0.9] tracking-[-0.04em] num text-brand sm:text-[84px]">
             <AnimatedNumber value={balance} />
           </p>
           {/* `/75` e não `/60`: sobre este fundo, 60% de opacidade fica

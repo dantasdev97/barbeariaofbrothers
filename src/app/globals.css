@@ -16,7 +16,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
-  --font-heading: var(--font-inter);
+  --font-heading: var(--font-space-grotesk);
   --font-mono: var(--font-geist-mono);
 
   /* Brand */
@@ -355,30 +355,45 @@
 @layer components {
   /* Títulos. O tracking é negativo e cresce com o tamanho: letras grandes
    * leem-se demasiado afastadas com o espaçamento do corpo de texto. */
+  /* Títulos em Space Grotesk. Os tamanhos partem do telemóvel (o mínimo do
+   * clamp é o ecrã de 360px) e só crescem a partir daí. A Space Grotesk é
+   * mais larga do que a Inter, por isso o tracking negativo é mais leve: com
+   * os valores antigos as letras tocavam-se no "rr" e no "ç". */
   .display-1 {
-    font-size: clamp(2.75rem, 1.6rem + 5.6vw, 5.25rem);
+    font-family: var(--font-heading);
+    font-size: clamp(2.5rem, 1.55rem + 5.2vw, 5rem);
     font-weight: 700;
     line-height: 1.02;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.035em;
   }
   .display-2 {
-    font-size: clamp(2.125rem, 1.5rem + 3.2vw, 3.5rem);
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 1.45rem + 3vw, 3.375rem);
     font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
   }
   .display-3 {
+    font-family: var(--font-heading);
     font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem);
     font-weight: 700;
     line-height: 1.12;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
+  }
+  /* Números que se leem de relance: saldo, preços, estatísticas. Algarismos
+   * da mesma largura, para não dançarem quando o valor muda. */
+  .num {
+    font-family: var(--font-heading);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
   /* Texto pequeno em caixa alta: aqui o tracking é positivo. */
   .eyebrow {
+    font-family: var(--font-heading);
     font-size: 0.8125rem;
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0.16em;
+    line-height: 1.25;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--brand-ink);
   }

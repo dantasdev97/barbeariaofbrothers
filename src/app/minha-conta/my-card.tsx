@@ -206,7 +206,7 @@ export function MyCard({
                 <div
                   key={c.id}
                   {...staggerIndex(i)}
-                  className={`surface p-5 ${
+                  className={`surface min-w-0 p-4 min-[380px]:p-5 ${
                     usable
                       ? ""
                       : "opacity-60"
@@ -337,7 +337,7 @@ export function MyCard({
                     )}
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-bold tabular-nums ${
+                    className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-bold num ${
                       enough ? "bg-ink text-white" : "bg-bg-surface text-foreground"
                     }`}
                   >

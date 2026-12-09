@@ -84,8 +84,11 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      <div className="flex items-center gap-3">
-        <div className="inline-flex h-[3.25rem] items-center rounded-full border border-border bg-white">
+      {/* Mobile first: no telemóvel a quantidade ocupa a linha toda (alvos
+       * grandes nos dois extremos) e o botão vai para baixo, a toda a
+       * largura. A partir de 640px ficam lado a lado. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex h-[3.25rem] items-center justify-between rounded-full border border-border bg-white px-1 sm:inline-flex sm:justify-start sm:px-0">
           <button
             type="button"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -105,7 +108,7 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
           </button>
         </div>
 
-        <button type="button" onClick={addToCart} className="btn btn-brand flex-1 px-4">
+        <button type="button" onClick={addToCart} className="btn btn-brand px-4 sm:flex-1">
           <ShoppingBag className="h-[18px] w-[18px]" />
           {t.productActions.addToCart}
         </button>

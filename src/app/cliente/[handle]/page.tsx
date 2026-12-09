@@ -236,7 +236,7 @@ export default async function CartaoPublico({
                             </p>
                           )}
                         </div>
-                        <div className="shrink-0 rounded-full bg-bg-surface px-3 py-1 text-[13px] font-bold tabular-nums">
+                        <div className="shrink-0 rounded-full bg-bg-surface px-3 py-1 text-[13px] font-bold num">
                           {r.points_cost} pts
                         </div>
                       </div>

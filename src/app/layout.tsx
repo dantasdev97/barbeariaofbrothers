@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieBanner } from "@/components/public/cookie-banner";
 import { NativeProvider } from "@/components/native/native-provider";
@@ -9,14 +9,25 @@ import { absoluteUrl, siteUrl } from "@/lib/utils";
 import "./globals.css";
 
 /**
- * Uma só família para o site público: Inter variável, com o eixo de tamanho
- * óptico — a mesma fonte desenha-se mais apertada e contrastada nos títulos
- * grandes e mais aberta no texto pequeno. Substitui Poppins + Space Grotesk
- * (9 ficheiros de peso fixo) por um ficheiro variável.
+ * Duas famílias, cada uma com o seu trabalho:
  *
- * O painel usa a mesma: os diálogos do admin abrem em portais fora do
- * `.admin`, e duas famílias dariam diálogos numa fonte e páginas noutra.
+ * - **Space Grotesk** nos títulos, preços e números grandes. É a voz da
+ *   marca: geométrica, com o "a" e o "g" de desenho próprio, lê-se como
+ *   letreiro de barbearia e não como interface genérica.
+ * - **Inter** no texto corrido, botões e formulários, com o eixo de tamanho
+ *   óptico. Em 14–16px num telemóvel é mais legível do que a Space Grotesk.
+ *
+ * Ambas variáveis: dois ficheiros, em vez de um por peso.
+ *
+ * O painel usa as mesmas: os diálogos do admin abrem em portais fora do
+ * `.admin`, e famílias diferentes dariam diálogos numa fonte e páginas noutra.
  */
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -88,7 +99,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} h-full`}
+      className={`${inter.variable} ${spaceGrotesk.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground" suppressHydrationWarning>

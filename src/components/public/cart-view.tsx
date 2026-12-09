@@ -158,7 +158,7 @@ export function CartView({ unit }: Props) {
                       </button>
                     </div>
                     {item.price_cents > 0 && (
-                      <span className="font-bold tabular-nums">
+                      <span className="font-bold num">
                         {formatPrice(item.price_cents * item.quantity)}
                       </span>
                     )}

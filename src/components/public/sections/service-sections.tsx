@@ -21,7 +21,7 @@ function PriceRows({ items, fmt }: { items: { name: string; price: number }[]; f
       {items.map((item) => (
         <li key={item.name} className="flex items-baseline justify-between gap-6 py-3.5">
           <span className="text-[15px] leading-snug text-foreground">{item.name}</span>
-          <span className="shrink-0 text-[17px] font-bold tabular-nums tracking-[-0.02em]">
+          <span className="shrink-0 text-[17px] font-bold num tracking-[-0.02em]">
             {fmt(item.price)}
           </span>
         </li>

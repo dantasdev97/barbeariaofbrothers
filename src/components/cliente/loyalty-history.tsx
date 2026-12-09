@@ -199,7 +199,7 @@ export function LoyaltyHistory({
 
                       <span
                         className={cn(
-                          "shrink-0 font-mono text-[13.5px] font-bold tabular-nums",
+                          "shrink-0 num text-[14px] font-bold",
                           e.points > 0 ? "text-emerald-600" : "text-muted-foreground",
                         )}
                       >

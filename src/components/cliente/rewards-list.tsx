@@ -80,7 +80,7 @@ export function RewardsList({
                   </p>
                 )}
               </div>
-              <span className="shrink-0 rounded-full bg-ink px-3 py-1 text-[13px] font-bold tabular-nums text-white">
+              <span className="shrink-0 rounded-full bg-ink px-3 py-1 text-[13px] font-bold num text-white">
                 {r.points_cost} pts
               </span>
             </div>

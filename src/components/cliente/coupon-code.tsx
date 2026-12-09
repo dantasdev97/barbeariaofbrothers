@@ -67,7 +67,7 @@ export function CouponCode({
       <div className="flex min-w-0 flex-1 items-center justify-center px-2 py-3">
         <span
           id={`coupon-${code}`}
-          className="truncate font-mono text-[22px] font-bold tracking-[0.12em] tabular-nums sm:text-[26px]"
+          className="whitespace-nowrap font-mono text-[18px] font-bold tracking-[0.08em] tabular-nums min-[380px]:text-[21px] min-[380px]:tracking-[0.12em] sm:text-[26px]"
         >
           {code}
         </span>

@@ -21,7 +21,7 @@ export default async function RedefinirPage() {
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
         <div className="page-enter">
           <Image src="/logo.png" alt="" width={56} height={56} className="mb-6" />
-          <h1 className="font-heading text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">
+          <h1 className="display-2">
             Escolhe uma palavra-passe nova
           </h1>
           <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">

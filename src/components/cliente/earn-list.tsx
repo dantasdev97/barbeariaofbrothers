@@ -90,7 +90,7 @@ function EarnRow({
         {icon}
       </div>
       <p className="min-w-0 flex-1 font-medium leading-tight">{title}</p>
-      <p className="shrink-0 text-[15px] font-bold tabular-nums text-brand-ink">
+      <p className="shrink-0 text-[15px] font-bold num text-brand-ink">
         {detail}
       </p>
     </div>

@@ -165,7 +165,7 @@ export function UnitHero({
             {stats.map((s, idx) => (
               <div key={s.label} className={`flex flex-col-reverse px-4 lg:px-6 ${idx > 0 ? "border-l border-border" : ""}`}>
                 <dt className="mt-0.5 text-[13px] text-muted-foreground">{s.label}</dt>
-                <dd className="text-[23px] font-bold leading-tight tracking-[-0.04em] tabular-nums lg:text-[28px]">
+                <dd className="text-[23px] font-bold leading-tight tracking-[-0.03em] num lg:text-[28px]">
                   {s.value}
                 </dd>
               </div>
@@ -332,7 +332,7 @@ export function LoyaltySection({
               {tiles.map((tile) => (
                 <li key={tile.label} className="rounded-[14px] border border-white/[0.07] bg-ink-soft px-4 py-3.5">
                   <span className="block text-[15.5px] leading-snug text-white/65">{tile.label}</span>
-                  <span className="mt-1 block text-[24px] font-bold leading-tight tracking-[-0.03em] tabular-nums">
+                  <span className="mt-1 block text-[24px] font-bold leading-tight tracking-[-0.03em] num">
                     +{tile.points} <span className="text-[15px] font-semibold tracking-normal text-brand">{l.pts}</span>
                   </span>
                 </li>
@@ -433,7 +433,7 @@ export function ShopSection({
                     {p.name}
                   </h3>
                   <p className="mt-auto flex items-baseline gap-2 px-1 pt-2">
-                    <span className={p.price_cents > 0 ? "text-[19px] font-bold tracking-[-0.03em] tabular-nums" : "text-[15px] text-muted-foreground"}>
+                    <span className={p.price_cents > 0 ? "text-[19px] font-bold tracking-[-0.03em] num" : "text-[15px] text-muted-foreground"}>
                       {formatPriceOrAsk(p.price_cents)}
                     </span>
                     {onSale && (

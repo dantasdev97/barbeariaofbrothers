@@ -110,7 +110,7 @@ export default async function ServicePageRoute({ params }: { params: Promise<Par
               {from && (
                 <div className="flex items-end gap-3">
                   <span className="text-[13px] uppercase tracking-[0.08em] text-muted-foreground">desde</span>
-                  <span className="text-[40px] font-bold leading-none tabular-nums tracking-[-0.04em]">
+                  <span className="text-[40px] font-bold leading-none num tracking-[-0.03em]">
                     {from}
                   </span>
                 </div>

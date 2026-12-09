@@ -112,7 +112,7 @@ export default async function ProductDetail({
             <p className="eyebrow mb-3">
               {t.site.shop.eyebrow}
             </p>
-            <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[40px]">
+            <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.025em] sm:text-[40px]">
               {p.name}
             </h1>
             <div className="mt-4 flex items-baseline gap-3">

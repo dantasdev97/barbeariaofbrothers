@@ -65,7 +65,9 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
         onClick={() => trackEvent({ type: "booking_click", unit_id: unit.id, meta: { source } })}
         className={className}
       >
-        <CalendarDays className="h-[18px] w-[18px]" />
+        {/* Em ecrãs de 360px o ícone é o que sobra: sem ele as três ligações
+         * do menu cabem inteiras ao lado do botão. */}
+        <CalendarDays className="hidden h-[18px] w-[18px] min-[380px]:block" />
         {t.header.bookShort}
       </a>
     ) : null;
@@ -174,12 +176,15 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
       {/* Navegação — telemóvel */}
       <nav aria-label={unit.name} className="lg:hidden">
         <div className="wrap flex h-14 items-center justify-between gap-2 pb-2">
-          <ul className="no-scrollbar -ml-2 flex min-w-0 items-center overflow-x-auto">
+          {/* Mobile first: a lista desliza na horizontal se não couber (ecrãs
+           * abaixo de 360px) e esbate-se na ponta, para se ver que há mais —
+           * o botão de marcar nunca sai do ecrã. */}
+          <ul className="no-scrollbar -ml-2 flex min-w-0 items-center overflow-x-auto [mask-image:linear-gradient(to_right,#000_94%,transparent)] min-[380px]:[mask-image:none]">
             {nav.map((item) => (
               <li key={item.href} className="shrink-0">
                 <Link
                   href={item.href}
-                  className="inline-flex h-11 items-center px-2 text-[15.5px] font-medium text-muted-foreground transition-colors duration-150 active:text-foreground min-[420px]:px-2.5 min-[420px]:text-[16px]"
+                  className="inline-flex h-11 items-center whitespace-nowrap px-1.5 text-[15px] min-[380px]:px-2 font-medium text-muted-foreground transition-colors duration-150 active:text-foreground min-[420px]:px-2.5 min-[420px]:text-[16px]"
                 >
                   {item.label}
                 </Link>

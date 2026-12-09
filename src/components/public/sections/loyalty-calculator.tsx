@@ -49,7 +49,7 @@ export function LoyaltyCalculator({ unitId, unitSlug, hasCard, rewards, start, p
   const q = `?unidade=${unitSlug}`;
 
   return (
-    <div className="rounded-[1.75rem] bg-white p-5 text-ink sm:p-7">
+    <div className="rounded-[1.75rem] bg-white p-4 text-ink min-[380px]:p-5 sm:p-7">
       {reward && (
         <>
           <h3 className="display-3">{l.calcTitle}</h3>
@@ -107,7 +107,7 @@ export function LoyaltyCalculator({ unitId, unitSlug, hasCard, rewards, start, p
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               {cuts && (
                 <div className="rounded-[14px] bg-bg-surface px-4 py-3.5">
-                  <span key={cuts} className="block animate-tick text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums">
+                  <span key={cuts} className="block animate-tick text-[28px] font-bold leading-none tracking-[-0.03em] num">
                     {cuts}
                   </span>
                   <span className="mt-1.5 block text-[13.5px] text-muted-foreground">{l.cuts}</span>
@@ -115,7 +115,7 @@ export function LoyaltyCalculator({ unitId, unitSlug, hasCard, rewards, start, p
               )}
               {combos && (
                 <div className="rounded-[14px] bg-bg-surface px-4 py-3.5">
-                  <span key={combos} className="block animate-tick text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums">
+                  <span key={combos} className="block animate-tick text-[28px] font-bold leading-none tracking-[-0.03em] num">
                     {combos}
                   </span>
                   <span className="mt-1.5 block text-[13.5px] text-muted-foreground">{l.orCombo}</span>
