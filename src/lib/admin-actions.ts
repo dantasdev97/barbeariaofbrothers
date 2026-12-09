@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expirePublic, PUBLIC_TAGS, type PublicTag } from "@/lib/public-cache";
 import { requireRole } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { randomUUID } from "node:crypto";
@@ -36,12 +37,16 @@ const ownerOnly = () => requireRole(["super_admin"]);
 const catalogStaff = () => requireRole(["super_admin", "manager"]);
 
 function bustUnitTags(slug?: string | null) {
+  // Todas as etiquetas: apagar uma unidade leva consigo os barbeiros, os
+  // produtos e o programa dela.
+  expirePublic();
   revalidatePath("/");
   if (slug) revalidatePath(`/${slug}`);
   revalidatePath("/admin", "layout");
 }
 
-function bustCatalog() {
+function bustCatalog(tag: PublicTag) {
+  expirePublic(tag);
   revalidatePath("/");
   revalidatePath("/admin", "layout");
 }
@@ -100,7 +105,7 @@ export async function saveBarber(input: BarberInput) {
     ? await sb.from("barbers").update(fields).eq("id", id)
     : await sb.from("barbers").insert(fields);
   if (error) throw new Error(error.message);
-  bustCatalog();
+  bustCatalog(PUBLIC_TAGS.barbers);
   return { ok: true };
 }
 
@@ -111,7 +116,7 @@ export async function deleteBarber(id: string, _unitId?: string) {
   const sb = createAdminClient();
   const { error } = await sb.from("barbers").delete().eq("id", barberId);
   if (error) throw new Error(error.message);
-  bustCatalog();
+  bustCatalog(PUBLIC_TAGS.barbers);
   return { ok: true };
 }
 
@@ -123,7 +128,7 @@ export async function saveProduct(input: ProductInput) {
     ? await sb.from("products").update(fields).eq("id", id)
     : await sb.from("products").insert(fields);
   if (error) throw new Error(error.message);
-  bustCatalog();
+  bustCatalog(PUBLIC_TAGS.products);
   return { ok: true };
 }
 
@@ -134,7 +139,7 @@ export async function deleteProduct(id: string, _unitId?: string) {
   const sb = createAdminClient();
   const { error } = await sb.from("products").delete().eq("id", productId);
   if (error) throw new Error(error.message);
-  bustCatalog();
+  bustCatalog(PUBLIC_TAGS.products);
   return { ok: true };
 }
 
@@ -146,7 +151,7 @@ export async function saveCategory(input: CategoryInput) {
     ? await sb.from("product_categories").update(fields).eq("id", id)
     : await sb.from("product_categories").insert(fields);
   if (error) throw new Error(error.message);
-  bustCatalog();
+  bustCatalog(PUBLIC_TAGS.products);
   return { ok: true };
 }
 
@@ -157,7 +162,7 @@ export async function deleteCategory(id: string, _unitId?: string) {
   const sb = createAdminClient();
   const { error } = await sb.from("product_categories").delete().eq("id", categoryId);
   if (error) throw new Error(error.message);
-  bustCatalog();
+  bustCatalog(PUBLIC_TAGS.products);
   return { ok: true };
 }
 

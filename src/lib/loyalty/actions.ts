@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expirePublic, PUBLIC_TAGS } from "@/lib/public-cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -132,6 +133,7 @@ export async function saveLoyaltyService(input: ServiceInput) {
     const { error } = await sb.from("loyalty_services").insert(payload);
     if (error) throw new Error(error.message);
   }
+  expirePublic(PUBLIC_TAGS.loyalty);
   bust();
 }
 
@@ -140,6 +142,7 @@ export async function deleteLoyaltyService(id: string) {
   const sb = createAdminClient();
   const { error } = await sb.from("loyalty_services").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  expirePublic(PUBLIC_TAGS.loyalty);
   bust();
 }
 
@@ -184,6 +187,7 @@ export async function saveLoyaltyReward(input: RewardInput) {
     const { error } = await sb.from("loyalty_rewards").insert(payload);
     if (error) throw new Error(error.message);
   }
+  expirePublic(PUBLIC_TAGS.loyalty);
   bust();
 }
 
@@ -192,6 +196,7 @@ export async function deleteLoyaltyReward(id: string) {
   const sb = createAdminClient();
   const { error } = await sb.from("loyalty_rewards").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  expirePublic(PUBLIC_TAGS.loyalty);
   bust();
 }
 
@@ -219,6 +224,7 @@ export async function setUnitLoyaltyActive(unitId: string, active: boolean) {
     .update({ loyalty_active: active })
     .eq("id", unitId);
   if (error) throw new Error(error.message);
+  expirePublic(PUBLIC_TAGS.units);
   bust();
   revalidatePath("/programa");
   revalidatePath("/minha-conta");
@@ -236,6 +242,7 @@ export async function saveLoyaltyBonuses(input: BonusInput) {
     { onConflict: "unit_id,kind" },
   );
   if (error) throw new Error(error.message);
+  expirePublic(PUBLIC_TAGS.loyalty);
   bust();
   revalidatePath("/programa");
   revalidatePath("/minha-conta");
