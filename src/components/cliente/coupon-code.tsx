@@ -80,7 +80,7 @@ export function CouponCode({
           "inline-flex h-12 shrink-0 items-center gap-2 self-center rounded-full px-4 text-sm font-semibold",
           "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95]",
           copied
-            ? "bg-good/12 text-[#0f7a37]"
+            ? "bg-good/12 text-good-ink"
             : "bg-foreground text-background hover-fine:hover:opacity-90",
         )}
       >

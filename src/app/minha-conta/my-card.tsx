@@ -219,7 +219,7 @@ export function MyCard({
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         usable
-                          ? "bg-good/12 text-[#0f7a37]"
+                          ? "bg-good/12 text-good-ink"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -314,7 +314,7 @@ export function MyCard({
                       )}
                     </p>
                     {enough ? (
-                      <p className="mt-1 text-[13px] font-semibold text-[#0f7a37]">
+                      <p className="mt-1 text-[13px] font-semibold text-good-ink">
                         Pronto a resgatar
                       </p>
                     ) : (

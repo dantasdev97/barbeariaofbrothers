@@ -27,6 +27,7 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
   --color-bg: var(--bg);
   --color-bg-surface: var(--bg-surface);
 
@@ -111,6 +112,8 @@
   --ink-soft: #201C19;
   /* "Aberto agora". */
   --good: #16A34A;
+  /* Verde para texto pequeno sobre branco (5.4:1). */
+  --good-ink: #0F7A37;
 
   /* Site palette */
   --bg: #F9F8F4;
