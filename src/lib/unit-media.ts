@@ -28,9 +28,18 @@ export function unitSecondaryMedia(unit: UnitRow): UnitMediaChoice {
   return { video: null, image: null };
 }
 
-/** Fotos da galeria "Trabalhos", vindas do painel. */
+/** Fotos e vídeos da galeria "Trabalhos", vindos do painel. */
 export function unitGallery(unit: UnitRow): string[] {
   return (unit.gallery ?? []).filter(Boolean).slice(0, 8);
+}
+
+/**
+ * A galeria guarda só endereços, fotos e vídeos misturados pela ordem do
+ * painel. O tipo vem da extensão: os envios do painel guardam sempre a do
+ * ficheiro (ver `safeObjectPath` em `@/lib/admin-actions`).
+ */
+export function isVideoUrl(url: string): boolean {
+  return /\.(mp4|webm|mov)(?:[?#]|$)/i.test(url);
 }
 
 /**

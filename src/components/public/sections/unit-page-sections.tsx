@@ -13,7 +13,7 @@ import { allItems, getUnitCatalog } from "@/lib/catalog/servicos";
 import { findLoyaltyService, normalizeName } from "@/lib/catalog/pontos";
 import { startingPoints, type UnitProgram } from "@/lib/loyalty/unit-program";
 import { streetLabel, unitNumber } from "@/lib/unit-info";
-import { unitGallery, unitHeroMedia } from "@/lib/unit-media";
+import { isVideoUrl, unitGallery, unitHeroMedia } from "@/lib/unit-media";
 import { formatPrice, formatPriceOrAsk } from "@/lib/utils";
 import { BookingButton } from "@/components/public/booking-button";
 import { OpenStatusBadge } from "@/components/public/open-status";
@@ -451,8 +451,10 @@ export function ShopSection({
 }
 
 /**
- * "Trabalhos": fotos carregadas no painel, em duas colunas desencontradas.
- * Sem fotos a secção não existe — não se mostram molduras vazias.
+ * "Trabalhos": fotos e vídeos carregados no painel, em duas colunas
+ * desencontradas. Os vídeos correm mudos e em repetição só enquanto estão no
+ * ecrã (`UnitMedia`). Sem nada carregado a secção não existe — não se mostram
+ * molduras vazias.
  */
 export function GallerySection({ unit, t }: { unit: UnitRow; t: Dictionary }) {
   const photos = unitGallery(unit);
@@ -490,13 +492,22 @@ export function GallerySection({ unit, t }: { unit: UnitRow; t: Dictionary }) {
                       (n + c) % 2 === 0 ? "aspect-[4/5]" : "aspect-square"
                     }`}
                   >
-                    <Image
-                      src={src}
-                      alt={interpolate(t.site.gallery.alt, { n: number, unit: label })}
-                      fill
-                      sizes="(min-width: 1024px) 560px, 50vw"
-                      className="object-cover"
-                    />
+                    {isVideoUrl(src) ? (
+                      <UnitMedia
+                        video={src}
+                        alt={interpolate(t.site.gallery.alt, { n: number, unit: label })}
+                        sizes="(min-width: 1024px) 560px, 50vw"
+                        preload="metadata"
+                      />
+                    ) : (
+                      <Image
+                        src={src}
+                        alt={interpolate(t.site.gallery.alt, { n: number, unit: label })}
+                        fill
+                        sizes="(min-width: 1024px) 560px, 50vw"
+                        className="object-cover"
+                      />
+                    )}
                   </Reveal>
                 );
               })}

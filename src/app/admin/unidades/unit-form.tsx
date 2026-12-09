@@ -21,6 +21,21 @@ import { Stepper, type WizardStep } from "@/components/admin/stepper";
 import { Section, Field, Toggle, CharCounter } from "@/components/admin/form-bits";
 import { saveUnit } from "@/lib/admin-actions";
 import { slugify } from "@/lib/utils";
+import { isVideoUrl } from "@/lib/unit-media";
+
+/** Quantos trabalhos cabem na galeria (fotos e vídeos juntos). */
+const GALLERY_MAX = 6;
+
+function gallerySummary(list: string[]): string {
+  if (!list.length) return "Vazia";
+  const videos = list.filter(isVideoUrl).length;
+  const photos = list.length - videos;
+  const parts = [
+    photos && `${photos} ${photos === 1 ? "foto" : "fotos"}`,
+    videos && `${videos} ${videos === 1 ? "vídeo" : "vídeos"}`,
+  ].filter(Boolean);
+  return parts.join(" · ");
+}
 
 type Props = { initial?: UnitRow; onSuccess?: () => void };
 
@@ -321,35 +336,58 @@ export function UnitForm({ initial, onSuccess }: Props) {
             <div>
               <div className="text-sm font-medium">Galeria «Trabalhos»</div>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Até 6 fotos de cortes feitos nesta unidade. Aparecem na página pública; sem fotos, a
+                Até {GALLERY_MAX} fotos ou vídeos curtos de cortes feitos nesta unidade, pela ordem
+                em que aparecem aqui. Os vídeos correm sem som e em repetição. Sem nada carregado, a
                 secção não é mostrada.
               </p>
               <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {gallery.map((url, n) => (
-                  <ImageUpload
-                    key={url}
-                    value={url}
-                    onChange={(next) =>
-                      setGallery((list) =>
-                        next ? list.map((u, k) => (k === n ? next : u)) : list.filter((_, k) => k !== n),
-                      )
-                    }
-                    bucket="units"
-                    pathPrefix="gallery"
-                    aspectRatio="square"
-                    label={`Foto ${n + 1}`}
-                  />
-                ))}
-                {gallery.length < 6 && (
-                  <ImageUpload
-                    key={`new-${gallery.length}`}
-                    value={null}
-                    onChange={(next) => next && setGallery((list) => [...list, next])}
-                    bucket="units"
-                    pathPrefix="gallery"
-                    aspectRatio="square"
-                    label="Adicionar foto"
-                  />
+                {gallery.map((url, n) => {
+                  const replace = (next: string | null) =>
+                    setGallery((list) =>
+                      next ? list.map((u, k) => (k === n ? next : u)) : list.filter((_, k) => k !== n),
+                    );
+                  return isVideoUrl(url) ? (
+                    <VideoUpload
+                      key={url}
+                      value={url}
+                      onChange={replace}
+                      pathPrefix="gallery"
+                      aspectRatio="square"
+                      label={`Vídeo ${n + 1}`}
+                    />
+                  ) : (
+                    <ImageUpload
+                      key={url}
+                      value={url}
+                      onChange={replace}
+                      bucket="units"
+                      pathPrefix="gallery"
+                      aspectRatio="square"
+                      label={`Foto ${n + 1}`}
+                    />
+                  );
+                })}
+                {gallery.length < GALLERY_MAX && (
+                  <>
+                    <ImageUpload
+                      key={`new-photo-${gallery.length}`}
+                      value={null}
+                      onChange={(next) => next && setGallery((list) => [...list, next])}
+                      bucket="units"
+                      pathPrefix="gallery"
+                      aspectRatio="square"
+                      label="Adicionar foto"
+                    />
+                    <VideoUpload
+                      key={`new-video-${gallery.length}`}
+                      value={null}
+                      onChange={(next) => next && setGallery((list) => [...list, next])}
+                      pathPrefix="gallery"
+                      aspectRatio="square"
+                      label="Adicionar vídeo"
+                      hint="MP4 · vídeo curto, na vertical ou quadrado"
+                    />
+                  </>
                 )}
               </div>
             </div>
@@ -417,7 +455,7 @@ export function UnitForm({ initial, onSuccess }: Props) {
               <Summary label="Banner" value={bannerUrl ? "Sim" : "Não"} />
               <Summary label="Vídeo do hero" value={heroVideoUrl ? "Sim" : "Não"} />
               <Summary label="No topo da página" value={heroMedia === "video" ? "Vídeo" : "Foto"} />
-              <Summary label="Galeria" value={gallery.length ? `${gallery.length} fotos` : "Sem fotos"} />
+              <Summary label="Galeria" value={gallerySummary(gallery)} />
               <Summary label="Título SEO" value={seoTitle || "—"} />
             </dl>
           </Section>

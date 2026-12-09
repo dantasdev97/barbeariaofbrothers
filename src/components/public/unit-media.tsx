@@ -12,6 +12,12 @@ type Props = {
   priority?: boolean;
   sizes: string;
   className?: string;
+  /**
+   * Quanto do vídeo carregar antes de tocar. Por omissão nada (ou só os
+   * metadados, com `priority`); a galeria pede os metadados para não ficar
+   * um quadrado vazio quando não há foto de poster.
+   */
+  preload?: "none" | "metadata";
 };
 
 /**
@@ -25,7 +31,7 @@ type Props = {
  * Sem foto nem vídeo fica o fundo escuro da marca com o logótipo — nunca um
  * texto de "foto aqui".
  */
-export function UnitMedia({ video, image, alt, priority, sizes, className }: Props) {
+export function UnitMedia({ video, image, alt, priority, sizes, className, preload }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -90,7 +96,7 @@ export function UnitMedia({ video, image, alt, priority, sizes, className }: Pro
           muted
           loop
           playsInline
-          preload={priority ? "metadata" : "none"}
+          preload={preload ?? (priority ? "metadata" : "none")}
           poster={image ?? undefined}
           src={video}
           aria-label={alt}

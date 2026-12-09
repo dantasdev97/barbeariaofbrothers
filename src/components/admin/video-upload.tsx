@@ -11,11 +11,22 @@ type Props = {
   onChange: (url: string | null) => void;
   pathPrefix: string;
   label?: string;
+  /** "wide" (16:9) para o vídeo do topo; "square" para a grelha da galeria. */
+  aspectRatio?: "square" | "wide";
+  /** Texto pequeno da área vazia. */
+  hint?: string;
 };
 
 const ACCEPT = "video/mp4,video/webm,video/quicktime";
 
-export function VideoUpload({ value, onChange, pathPrefix, label }: Props) {
+export function VideoUpload({
+  value,
+  onChange,
+  pathPrefix,
+  label,
+  aspectRatio = "wide",
+  hint = "MP4 / WebM · usado como fundo do hero",
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
@@ -75,7 +86,8 @@ export function VideoUpload({ value, onChange, pathPrefix, label }: Props) {
   }
 
   const containerClass = cn(
-    "relative overflow-hidden rounded-xl border-2 transition-colors aspect-video",
+    "relative overflow-hidden rounded-xl border-2 transition-colors",
+    aspectRatio === "square" ? "aspect-square" : "aspect-video",
     value
       ? "border-border bg-black"
       : dragOver
@@ -142,7 +154,7 @@ export function VideoUpload({ value, onChange, pathPrefix, label }: Props) {
           <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-muted-foreground">
             <Video className="h-8 w-8 opacity-40" />
             <p className="text-sm font-medium">Clique ou arraste o vídeo</p>
-            <p className="text-xs opacity-60">MP4 / WebM · usado como fundo do hero</p>
+            <p className="text-xs opacity-60">{hint}</p>
           </div>
         )}
       </div>
