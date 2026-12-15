@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import {
   getAllUnits,
@@ -26,6 +27,7 @@ import {
   UnitHero,
 } from "@/components/public/sections/unit-page-sections";
 import { MarqueeBand } from "@/components/public/sections/marquee-band";
+import { UnitReviews } from "@/components/public/sections/home-reviews";
 
 /**
  * Página de uma unidade — tudo o que é preciso para decidir e marcar, numa
@@ -99,6 +101,11 @@ export default async function UnitHome({
       <ShopSection unit={unit} products={products} rewards={program.rewards} t={t} />
       <GallerySection unit={unit} t={t} />
       <UnitWhere unit={unit} t={t} />
+      {/* Avaliações do Google só desta casa. Sem chave não aparece; em
+          `Suspense` para a página não esperar pela Google. */}
+      <Suspense fallback={null}>
+        <UnitReviews unit={unit} t={t} locale={locale} />
+      </Suspense>
       <FaqSection items={faq} t={t} />
     </>
   );

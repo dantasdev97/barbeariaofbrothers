@@ -235,6 +235,11 @@
   to { transform: translateX(-50%); }
 }
 
+@keyframes marquee-reverse {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
 @keyframes loading-sweep {
   0%   { transform: translateX(-100%); }
   100% { transform: translateX(400%); }
@@ -435,6 +440,24 @@
     .btn-outline-dark:hover { border-color: rgba(255,255,255,0.5); }
   }
 
+  /* Fila de avaliações em movimento contínuo. As pontas desvanecem para os
+   * cartões entrarem e saírem sem corte seco. Para quando se quer ler: rato
+   * por cima, foco do teclado ou dedo pousado. */
+  .review-marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  }
+  /* `!important` porque a animação vem em `style` (a duração depende do
+   * número de cartões) e o atalho `animation` inline repõe o play-state. */
+  .review-marquee:focus-within .marquee-track,
+  .review-marquee:active .marquee-track {
+    animation-play-state: paused !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .review-marquee:hover .marquee-track { animation-play-state: paused !important; }
+  }
+
   /* Cartão branco sobre o creme. */
   .surface {
     background: #fff;
@@ -611,6 +634,14 @@
   .marquee-track {
     animation: none !important;
     transform: none !important;
+  }
+  /* Avaliações paradas: a fila passa a deslizar com o dedo e a cópia do loop sai. */
+  .review-marquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .review-marquee .marquee-copy {
+    display: none;
   }
 }
 

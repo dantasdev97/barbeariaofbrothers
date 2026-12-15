@@ -51,15 +51,14 @@ export type GoogleReview = {
   url: string | null;
 };
 
-export type UnitGoogleRating = {
+/** Nota, total e avaliações de uma unidade, das mais recentes para as mais antigas. */
+export type UnitGoogleReviews = {
   unitId: string;
   rating: number;
   count: number;
   mapsUrl: string;
-};
-
-export type GoogleReviews = {
-  units: UnitGoogleRating[];
+  /** Abre diretamente a janela «Escrever uma avaliação» do Google. */
+  writeReviewUrl: string;
   reviews: GoogleReview[];
 };
 
@@ -82,7 +81,7 @@ type ApiPlace = {
   reviews?: ApiReview[];
 };
 
-type PlaceResult = { rating: UnitGoogleRating; reviews: GoogleReview[] } | null;
+type PlaceResult = UnitGoogleReviews | null;
 
 function apiKey(): string | null {
   return process.env.GOOGLE_PLACES_API_KEY?.trim() || null;
@@ -145,8 +144,14 @@ async function fetchPlace(key: string, unitId: string, query: string, postalCode
     });
   }
 
+  reviews.sort((a, b) => b.publishTime.localeCompare(a.publishTime));
+
   return {
-    rating: { unitId, rating: place.rating, count: place.userRatingCount, mapsUrl },
+    unitId,
+    rating: place.rating,
+    count: place.userRatingCount,
+    mapsUrl,
+    writeReviewUrl: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(place.id)}`,
     reviews,
   };
 }
@@ -157,16 +162,16 @@ const cachedPlace = unstable_cache(
     if (!key) return null;
     return fetchPlace(key, unitId, query, postalCode);
   },
-  ["google-reviews", "v1"],
+  ["google-reviews", "v2"],
   { tags: ["public:reviews"], revalidate: REVALIDATE_SECONDS },
 );
 
 /**
- * Notas e avaliações de todas as unidades, das mais recentes para as mais
- * antigas. `null` quando não há chave ou nada para mostrar; uma unidade que
- * falhe não impede a outra de aparecer.
+ * Avaliações de cada unidade, separadas e pela ordem de `units`. Só entram as
+ * unidades com pelo menos uma avaliação para mostrar; `null` quando não há
+ * chave ou nenhuma tem. Uma unidade que falhe não impede a outra de aparecer.
  */
-export async function getGoogleReviews(units: UnitRow[], limit = 6): Promise<GoogleReviews | null> {
+export async function getGoogleReviews(units: UnitRow[]): Promise<UnitGoogleReviews[] | null> {
   if (!apiKey()) return null;
 
   const results = await Promise.all(
@@ -182,12 +187,6 @@ export async function getGoogleReviews(units: UnitRow[], limit = 6): Promise<Goo
     }),
   );
 
-  const found = results.filter((r): r is NonNullable<PlaceResult> => r !== null);
-  const reviews = found
-    .flatMap((r) => r.reviews)
-    .sort((a, b) => b.publishTime.localeCompare(a.publishTime))
-    .slice(0, limit);
-
-  if (reviews.length === 0) return null;
-  return { units: found.map((r) => r.rating), reviews };
+  const found = results.filter((r): r is UnitGoogleReviews => r !== null && r.reviews.length > 0);
+  return found.length ? found : null;
 }

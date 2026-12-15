@@ -228,7 +228,7 @@ export type Dictionary = {
     };
     shop: { eyebrow: string; title: string; text: string; textPoints: string; orPoints: string };
     gallery: { title: string; alt: string };
-    reviews: { eyebrow: string; title: string; count: string; stars: string; source: string; unitLink: string };
+    reviews: { eyebrow: string; title: string; count: string; stars: string; source: string; unitLink: string; write: string; writeLabel: string };
     visit: {
       title: string; today: string; directions: string; call: string; closed: string;
       /** Mapa da unidade: título acessível, botão e aviso de que vem do Google. */
@@ -566,6 +566,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         stars: "{n} de 5 estrelas",
         source: "Avaliações do Google Maps, das mais recentes.",
         unitLink: "Ver as avaliações da {unit} no Google",
+        write: "Deixar avaliação",
+        writeLabel: "Deixar uma avaliação da {unit} no Google",
       },
       visit: {
         title: "Visita-nos",
@@ -918,6 +920,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         stars: "{n} out of 5 stars",
         source: "Reviews from Google Maps, newest first.",
         unitLink: "See {unit} reviews on Google",
+        write: "Write a review",
+        writeLabel: "Write a review of {unit} on Google",
       },
       visit: {
         title: "Visit us",
@@ -1270,6 +1274,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         stars: "{n} sur 5 étoiles",
         source: "Avis Google Maps, du plus récent au plus ancien.",
         unitLink: "Voir les avis de {unit} sur Google",
+        write: "Donner un avis",
+        writeLabel: "Donner un avis sur {unit} sur Google",
       },
       visit: {
         title: "Viens nous voir",
@@ -1622,6 +1628,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         stars: "{n} de 5 estrellas",
         source: "Reseñas de Google Maps, de la más reciente a la más antigua.",
         unitLink: "Ver las reseñas de {unit} en Google",
+        write: "Escribir una reseña",
+        writeLabel: "Escribir una reseña de {unit} en Google",
       },
       visit: {
         title: "Visítanos",
@@ -1974,6 +1982,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         stars: "{n} von 5 Sternen",
         source: "Bewertungen aus Google Maps, die neuesten zuerst.",
         unitLink: "Bewertungen von {unit} auf Google ansehen",
+        write: "Bewertung schreiben",
+        writeLabel: "{unit} auf Google bewerten",
       },
       visit: {
         title: "Besuch uns",

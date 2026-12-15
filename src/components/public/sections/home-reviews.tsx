@@ -1,17 +1,20 @@
-import { ArrowUpRight, Star } from "lucide-react";
+import { ArrowUpRight, PenLine, Star } from "lucide-react";
 import type { UnitRow } from "@/types/database.types";
-import { getGoogleReviews, type GoogleReview } from "@/lib/google-reviews";
+import { getGoogleReviews, type GoogleReview, type UnitGoogleReviews } from "@/lib/google-reviews";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { unitNumber } from "@/lib/unit-info";
 import { Reveal } from "@/components/public/reveal";
 
 /**
- * «O que dizem os clientes»: avaliações reais do Google das duas casas.
+ * «O que dizem os clientes»: avaliações reais do Google, cada casa na sua fila.
  *
- * Sem chave da Google, ou sem avaliações para mostrar, não desenha nada.
- * Vive dentro de um `<Suspense>` na home: se a Google demorar, o resto da
- * página não espera por ela.
+ * Na home há uma fila por unidade: a primeira corre para a direita, a segunda
+ * para a esquerda. Na página de uma unidade aparece só a fila dela. Cada fila
+ * tem a nota real da casa e o botão para deixar uma avaliação no Google.
+ *
+ * Sem chave da Google, ou sem avaliações para mostrar, não desenha nada. Vive
+ * dentro de um `<Suspense>`: se a Google demorar, o resto da página não espera.
  *
  * Nada disto vai para o JSON-LD: a Google não aceita estrelas de avaliações
  * que o próprio negócio mostra sobre si (ver `src/lib/seo.ts`).
@@ -19,77 +22,148 @@ import { Reveal } from "@/components/public/reveal";
 export async function HomeReviews({ units, t, locale }: { units: UnitRow[]; t: Dictionary; locale: Locale }) {
   const data = await getGoogleReviews(units);
   if (!data) return null;
-
-  const r = t.site.reviews;
   const unitById = new Map(units.map((u) => [u.id, u]));
-  const ratingFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const countFormat = new Intl.NumberFormat(locale);
-  const many = data.reviews.length > 1;
-  const unitLabel = (unitId: string) => {
-    const unit = unitById.get(unitId);
-    return unit ? `${t.header.unitLabel} ${unitNumber(unit)}` : "";
-  };
 
   return (
-    <section aria-labelledby="avaliacoes-titulo" className="bg-bg-surface py-20 lg:py-28">
-      <Reveal className="wrap flex flex-col gap-6">
-        <div>
-          <p className="eyebrow">{r.eyebrow}</p>
-          <h2 id="avaliacoes-titulo" className="display-2 mt-3">
-            {r.title}
-          </h2>
-        </div>
+    <ReviewsSection t={t}>
+      {data.map((item, n) => {
+        const unit = unitById.get(item.unitId);
+        if (!unit) return null;
+        return (
+          <ReviewRow
+            key={item.unitId}
+            data={item}
+            unit={unit}
+            t={t}
+            locale={locale}
+            showUnit
+            // Fila de cima para a direita, a de baixo para a esquerda.
+            direction={data.length > 1 && n % 2 === 0 ? "right" : "left"}
+          />
+        );
+      })}
+    </ReviewsSection>
+  );
+}
 
-        {/* Nota e total reais de cada casa, com ligação para a lista completa. */}
-        <ul className="flex flex-wrap gap-2">
-          {data.units.map((u) => {
-            const unit = unitById.get(u.unitId);
-            return (
-              <li key={u.unitId}>
-                <a
-                  href={u.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={interpolate(r.unitLink, { unit: unit?.name ?? "" })}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[14.5px] font-medium transition-transform duration-150 ease-out-strong active:scale-[0.97]"
-                >
-                  <span className="text-muted-foreground">{unitLabel(u.unitId)}</span>
-                  <span className="flex items-center gap-1 font-semibold tabular-nums">
-                    <Star aria-hidden="true" className="h-4 w-4 fill-brand text-brand" />
-                    {ratingFormat.format(u.rating)}
-                  </span>
-                  <span className="tabular-nums text-muted-foreground">
-                    {interpolate(r.count, { n: countFormat.format(u.count) })}
-                  </span>
-                  <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+/** Só as avaliações desta casa, para a página da unidade. */
+export async function UnitReviews({ unit, t, locale }: { unit: UnitRow; t: Dictionary; locale: Locale }) {
+  const data = (await getGoogleReviews([unit]))?.[0];
+  if (!data) return null;
+
+  return (
+    <ReviewsSection t={t}>
+      <ReviewRow data={data} unit={unit} t={t} locale={locale} direction="left" />
+    </ReviewsSection>
+  );
+}
+
+function ReviewsSection({ t, children }: { t: Dictionary; children: React.ReactNode }) {
+  const r = t.site.reviews;
+  return (
+    <section id="avaliacoes" aria-labelledby="avaliacoes-titulo" className="scroll-mt-36 overflow-hidden bg-bg-surface py-16 lg:scroll-mt-24 lg:py-28">
+      <Reveal className="wrap">
+        <p className="eyebrow">{r.eyebrow}</p>
+        <h2 id="avaliacoes-titulo" className="display-2 mt-3">
+          {r.title}
+        </h2>
       </Reveal>
-
-      <ul
-        className={`snap-row mt-8 scroll-px-6 gap-4 px-6 pb-2 sm:scroll-px-8 sm:px-8 lg:mx-auto lg:grid lg:max-w-[1180px] lg:grid-cols-3 lg:gap-6 lg:overflow-visible`}
-      >
-        {data.reviews.map((review, idx) => (
-          <li key={review.id} className={many ? "w-[85%] max-w-[360px] lg:w-auto lg:max-w-none" : "w-full max-w-[420px]"}>
-            <Reveal index={idx} className="h-full">
-              <ReviewCard review={review} unit={unitLabel(review.unitId)} t={t} locale={locale} />
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-
-      <p className="wrap mt-6 text-[13.5px] text-muted-foreground">{r.source}</p>
+      <div className="mt-10 space-y-12 lg:space-y-14">{children}</div>
+      <p className="wrap mt-8 text-[13.5px] text-muted-foreground">{r.source}</p>
     </section>
   );
 }
 
-function ReviewCard({ review, unit, t, locale }: { review: GoogleReview; unit: string; t: Dictionary; locale: Locale }) {
+/** Cartões que entram na metade do loop: o bastante para cobrir um ecrã largo. */
+const MIN_CARDS_PER_LOOP = 8;
+/** Segundos que cada cartão leva a passar: devagar o suficiente para se ler. */
+const SECONDS_PER_CARD = 8;
+
+function ReviewRow({
+  data,
+  unit,
+  t,
+  locale,
+  direction,
+  showUnit = false,
+}: {
+  data: UnitGoogleReviews;
+  unit: UnitRow;
+  t: Dictionary;
+  locale: Locale;
+  direction: "left" | "right";
+  showUnit?: boolean;
+}) {
+  const r = t.site.reviews;
+  const label = `${t.header.unitLabel} ${unitNumber(unit)}`;
+  const rating = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(data.rating);
+  const count = new Intl.NumberFormat(locale).format(data.count);
+
+  // Com poucas avaliações, repetem-se até encher o ecrã. A segunda metade é
+  // uma cópia exata, para o loop não ter costura.
+  const reps = Math.ceil(MIN_CARDS_PER_LOOP / data.reviews.length);
+  const perLoop = reps * data.reviews.length;
+  const animation = `${direction === "right" ? "marquee-reverse" : "marquee"} ${perLoop * SECONDS_PER_CARD}s linear infinite`;
+
+  return (
+    <Reveal>
+      <div className="wrap flex flex-wrap items-center justify-between gap-3">
+        <a
+          href={data.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={interpolate(r.unitLink, { unit: unit.name })}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[14.5px] font-medium transition-transform duration-150 ease-out-strong active:scale-[0.97]"
+        >
+          {showUnit && <span className="font-semibold">{label}</span>}
+          <span className="flex items-center gap-1 font-semibold tabular-nums">
+            <Star aria-hidden="true" className="h-4 w-4 fill-brand text-brand" />
+            {rating}
+          </span>
+          <span className="tabular-nums text-muted-foreground">{interpolate(r.count, { n: count })}</span>
+          <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
+        </a>
+        <a
+          href={data.writeReviewUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={interpolate(r.writeLabel, { unit: unit.name })}
+          className="btn btn-sm btn-ink gap-2 transition-transform duration-150 ease-out-strong active:scale-[0.97]"
+        >
+          <PenLine aria-hidden="true" className="h-4 w-4" />
+          {r.write}
+        </a>
+      </div>
+
+      <div className="review-marquee mt-5">
+        <div className="marquee-track flex w-max py-1" style={{ animation }}>
+          <ul className="flex shrink-0">
+            {data.reviews.map((review) => (
+              <li key={review.id} className="flex pl-4">
+                <ReviewCard review={review} t={t} locale={locale} />
+              </li>
+            ))}
+          </ul>
+          {/* Repetições do loop: fora dos leitores de ecrã e do Tab. */}
+          {Array.from({ length: reps * 2 - 1 }, (_, copy) => (
+            <div key={copy} aria-hidden="true" inert className="marquee-copy flex shrink-0">
+              {data.reviews.map((review) => (
+                <div key={review.id} className="flex pl-4">
+                  <ReviewCard review={review} t={t} locale={locale} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+function ReviewCard({ review, t, locale }: { review: GoogleReview; t: Dictionary; locale: Locale }) {
   const when = relativeTime(review.publishTime, locale);
   return (
-    <article className="surface flex h-full flex-col p-6">
+    <article className="surface flex w-[290px] flex-col p-6 sm:w-[340px]">
       <p role="img" aria-label={interpolate(t.site.reviews.stars, { n: review.rating })} className="flex gap-0.5">
         {Array.from({ length: 5 }, (_, n) => (
           <Star
@@ -101,7 +175,7 @@ function ReviewCard({ review, unit, t, locale }: { review: GoogleReview; unit: s
       </p>
 
       <blockquote className="mt-4 flex-1">
-        <p className="line-clamp-6 whitespace-pre-line text-[16.5px] leading-[1.6]">{review.text}</p>
+        <p className="line-clamp-5 whitespace-pre-line text-[16px] leading-[1.6]">{review.text}</p>
       </blockquote>
 
       <footer className="mt-6 flex items-center gap-3">
@@ -135,21 +209,17 @@ function ReviewCard({ review, unit, t, locale }: { review: GoogleReview; unit: s
               review.author
             )}
           </p>
-          <p className="text-[13.5px] text-muted-foreground">
-            {unit}
-            {when && (
-              <>
-                {" · "}
-                {review.url ? (
-                  <a href={review.url} target="_blank" rel="noopener noreferrer" className="hover-fine:hover:underline">
-                    <time dateTime={review.publishTime}>{when}</time>
-                  </a>
-                ) : (
+          {when && (
+            <p className="text-[13.5px] text-muted-foreground">
+              {review.url ? (
+                <a href={review.url} target="_blank" rel="noopener noreferrer" className="hover-fine:hover:underline">
                   <time dateTime={review.publishTime}>{when}</time>
-                )}
-              </>
-            )}
-          </p>
+                </a>
+              ) : (
+                <time dateTime={review.publishTime}>{when}</time>
+              )}
+            </p>
+          )}
         </div>
       </footer>
     </article>
