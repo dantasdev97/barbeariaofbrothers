@@ -5,6 +5,7 @@ import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { unitNumber } from "@/lib/unit-info";
 import { Reveal } from "@/components/public/reveal";
+import { ReviewMarquee } from "@/components/public/review-marquee";
 
 /**
  * «O que dizem os clientes»: avaliações reais do Google, cada casa na sua fila.
@@ -74,11 +75,6 @@ function ReviewsSection({ t, children }: { t: Dictionary; children: React.ReactN
   );
 }
 
-/** Cartões que entram na metade do loop: o bastante para cobrir um ecrã largo. */
-const MIN_CARDS_PER_LOOP = 8;
-/** Segundos que cada cartão leva a passar: devagar o suficiente para se ler. */
-const SECONDS_PER_CARD = 8;
-
 function ReviewRow({
   data,
   unit,
@@ -98,12 +94,6 @@ function ReviewRow({
   const label = `${t.header.unitLabel} ${unitNumber(unit)}`;
   const rating = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(data.rating);
   const count = new Intl.NumberFormat(locale).format(data.count);
-
-  // Com poucas avaliações, repetem-se até encher o ecrã. A segunda metade é
-  // uma cópia exata, para o loop não ter costura.
-  const reps = Math.ceil(MIN_CARDS_PER_LOOP / data.reviews.length);
-  const perLoop = reps * data.reviews.length;
-  const animation = `${direction === "right" ? "marquee-reverse" : "marquee"} ${perLoop * SECONDS_PER_CARD}s linear infinite`;
 
   return (
     <Reveal>
@@ -135,48 +125,21 @@ function ReviewRow({
         </a>
       </div>
 
-      {/* O espaço vertical extra deixa a sombra do cartão levantado à vista. */}
-      <div className="review-marquee -mb-5 mt-0">
-        <div className="marquee-track flex w-max py-5" style={{ animation }}>
-          <ul className="flex shrink-0">
-            {data.reviews.map((review) => (
-              <li key={review.id} className="flex pl-4">
-                <ReviewCard review={review} t={t} locale={locale} />
-              </li>
-            ))}
-          </ul>
-          {/* Repetições do loop: escondidas dos leitores de ecrã e fora do Tab,
-              mas clicáveis — são a maioria dos cartões que se veem. (`inert`
-              tiraria também o rato.) */}
-          {Array.from({ length: reps * 2 - 1 }, (_, copy) => (
-            <div key={copy} aria-hidden="true" className="marquee-copy flex shrink-0">
-              {data.reviews.map((review) => (
-                <div key={review.id} className="flex pl-4">
-                  <ReviewCard review={review} t={t} locale={locale} copy />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* O espaço vertical extra (no ReviewMarquee) deixa a sombra do cartão
+          levantado à vista. As repetições do loop são feitas no browser. */}
+      <ReviewMarquee count={data.reviews.length} direction={direction}>
+        {data.reviews.map((review) => (
+          <li key={review.id} className="flex pl-4">
+            <ReviewCard review={review} t={t} locale={locale} />
+          </li>
+        ))}
+      </ReviewMarquee>
     </Reveal>
   );
 }
 
-function ReviewCard({
-  review,
-  t,
-  locale,
-  copy = false,
-}: {
-  review: GoogleReview;
-  t: Dictionary;
-  locale: Locale;
-  /** Cópia do loop: as ligações saem do Tab. */
-  copy?: boolean;
-}) {
+function ReviewCard({ review, t, locale }: { review: GoogleReview; t: Dictionary; locale: Locale }) {
   const when = relativeTime(review.publishTime, locale);
-  const tab = copy ? -1 : undefined;
   return (
     <article className="surface review-card flex w-[290px] flex-col p-6 sm:w-[340px]">
       <div className="flex items-start justify-between gap-4">
@@ -220,7 +183,7 @@ function ReviewCard({
         <div className="min-w-0">
           <p className="truncate text-[15.5px] font-semibold">
             {review.authorUrl ? (
-              <a href={review.authorUrl} target="_blank" rel="noopener noreferrer" tabIndex={tab} className="hover-fine:hover:underline">
+              <a href={review.authorUrl} target="_blank" rel="noopener noreferrer" className="hover-fine:hover:underline">
                 {review.author}
               </a>
             ) : (
@@ -230,7 +193,7 @@ function ReviewCard({
           {when && (
             <p className="text-[13.5px] text-muted-foreground">
               {review.url ? (
-                <a href={review.url} target="_blank" rel="noopener noreferrer" tabIndex={tab} className="hover-fine:hover:underline">
+                <a href={review.url} target="_blank" rel="noopener noreferrer" className="hover-fine:hover:underline">
                   <time dateTime={review.publishTime}>{when}</time>
                 </a>
               ) : (
