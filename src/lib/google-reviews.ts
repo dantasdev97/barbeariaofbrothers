@@ -9,7 +9,7 @@ import { parseAddress } from "@/lib/unit-info";
  *
  * Fica adormecido sem `GOOGLE_PLACES_API_KEY`: devolve `null` e a secção não
  * aparece. Com a chave, cada unidade custa um pedido à Google por janela de
- * cache (de 3 em 3 horas), partilhado por todos os visitantes. É assim que uma
+ * cache (de 6 em 6 horas), partilhado por todos os visitantes. É assim que uma
  * avaliação nova chega ao site sem ninguém mexer em nada.
  *
  * Limite da própria Google: a API devolve no máximo 5 avaliações por sítio,
@@ -28,8 +28,13 @@ const FIELDS = [
   "places.reviews",
 ].join(",");
 
-/** De quanto em quanto tempo se volta a perguntar à Google. */
-const REVALIDATE_SECONDS = 3 * 60 * 60;
+/**
+ * De quanto em quanto tempo se volta a perguntar à Google. 6 horas = 4 pedidos
+ * por unidade por dia, cerca de 250 por mês para as duas: bem dentro das
+ * chamadas gratuitas mensais deste tipo de pedido, com margem para revalidações
+ * em paralelo. Uma avaliação nova aparece no próprio dia.
+ */
+const REVALIDATE_SECONDS = 6 * 60 * 60;
 const TIMEOUT_MS = 5000;
 
 /**
@@ -114,7 +119,14 @@ async function fetchPlace(key: string, unitId: string, query: string, postalCode
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`Places API ${res.status}`);
+  if (!res.ok) {
+    // A mensagem da Google diz a causa (faturação, API desligada, quota...).
+    const detail = await res
+      .json()
+      .then((b: { error?: { message?: string } }) => b.error?.message ?? "")
+      .catch(() => "");
+    throw new Error(`Places API ${res.status} ${detail}`.trim().slice(0, 300));
+  }
 
   const body = (await res.json()) as { places?: ApiPlace[] };
   // O código postal confirma que é mesmo esta casa e não outra barbearia
@@ -171,6 +183,15 @@ const cachedPlace = unstable_cache(
  * unidades com pelo menos uma avaliação para mostrar; `null` quando não há
  * chave ou nenhuma tem. Uma unidade que falhe não impede a outra de aparecer.
  */
+/**
+ * Uma falha não fica em cache (de propósito, para recuperar sozinha), mas isso
+ * faria cada visita voltar a perguntar à Google enquanto o erro durasse — por
+ * exemplo, com o limite diário da quota atingido. Depois de uma falha, esta
+ * instância do servidor fica uns minutos sem perguntar.
+ */
+const FAILURE_BACKOFF_MS = 15 * 60 * 1000;
+const failedUntil = new Map<string, number>();
+
 export async function getGoogleReviews(units: UnitRow[]): Promise<UnitGoogleReviews[] | null> {
   if (!apiKey()) return null;
 
@@ -178,9 +199,11 @@ export async function getGoogleReviews(units: UnitRow[]): Promise<UnitGoogleRevi
     units.map(async (unit) => {
       const postalCode = parseAddress(unit.address)?.postalCode;
       if (!postalCode) return null;
+      if ((failedUntil.get(unit.id) ?? 0) > Date.now()) return null;
       try {
         return await cachedPlace(unit.id, `${unit.name}, ${unit.address}`, postalCode);
       } catch (error) {
+        failedUntil.set(unit.id, Date.now() + FAILURE_BACKOFF_MS);
         console.error(`[google-reviews] ${unit.slug}:`, error instanceof Error ? error.message : error);
         return null;
       }
