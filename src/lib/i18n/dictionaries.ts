@@ -228,7 +228,11 @@ export type Dictionary = {
     };
     shop: { eyebrow: string; title: string; text: string; textPoints: string; orPoints: string };
     gallery: { title: string; alt: string };
-    visit: { title: string; today: string; directions: string; call: string; closed: string };
+    visit: {
+      title: string; today: string; directions: string; call: string; closed: string;
+      /** Mapa da unidade: título acessível, botão e aviso de que vem do Google. */
+      map: string; showMap: string; mapNote: string;
+    };
     faq: { title: string; qRedeem: string; aRedeem: string; qWhen: string; aWhen: string; qOther: string; aOther: string };
     footer: { loyalty: string; madeIn: string };
     bar: { book: string; whatsapp: string };
@@ -558,6 +562,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: "Visita-nos",
         today: "hoje",
         directions: "Direções",
+        map: "Mapa da {unit}",
+        showMap: "Mostrar mapa",
+        mapNote: "O mapa é carregado a partir do Google Maps.",
         call: "Ligar",
         closed: "Fechado",
       },
@@ -899,6 +906,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: "Visit us",
         today: "today",
         directions: "Directions",
+        map: "Map of {unit}",
+        showMap: "Show map",
+        mapNote: "The map loads from Google Maps.",
         call: "Call",
         closed: "Closed",
       },
@@ -1240,6 +1250,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: "Viens nous voir",
         today: "aujourd'hui",
         directions: "Itinéraire",
+        map: "Plan de {unit}",
+        showMap: "Afficher la carte",
+        mapNote: "La carte est chargée depuis Google Maps.",
         call: "Appeler",
         closed: "Fermé",
       },
@@ -1581,6 +1594,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: "Visítanos",
         today: "hoy",
         directions: "Cómo llegar",
+        map: "Mapa de {unit}",
+        showMap: "Ver mapa",
+        mapNote: "El mapa se carga desde Google Maps.",
         call: "Llamar",
         closed: "Cerrado",
       },
@@ -1922,6 +1938,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: "Besuch uns",
         today: "heute",
         directions: "Route",
+        map: "Karte von {unit}",
+        showMap: "Karte anzeigen",
+        mapNote: "Die Karte wird von Google Maps geladen.",
         call: "Anrufen",
         closed: "Geschlossen",
       },

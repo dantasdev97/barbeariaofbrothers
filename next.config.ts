@@ -22,7 +22,8 @@ const securityHeaders = [
       "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com",
       "media-src 'self' https://*.supabase.co",
       "font-src 'self'",
-      "frame-src 'none'",
+      // Só o mapa da unidade, e só depois de o visitante tocar em «Mostrar mapa».
+      "frame-src https://www.google.com https://maps.google.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

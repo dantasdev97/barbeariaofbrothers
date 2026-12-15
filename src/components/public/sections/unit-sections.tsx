@@ -12,6 +12,7 @@ import { formatPhonePT } from "@/lib/utils";
 import { ContactLink } from "@/components/public/contact-link";
 import { Reveal } from "@/components/public/reveal";
 import { UnitMedia } from "@/components/public/unit-media";
+import { UnitMap } from "@/components/public/unit-map";
 import { ServiceMenu, type MenuTab } from "@/components/public/sections/service-menu";
 import { FaqAccordion } from "@/components/public/sections/faq-accordion";
 
@@ -247,6 +248,20 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
             )}
           </div>
         </Reveal>
+
+        {unit.address && (
+          <Reveal
+            index={2}
+            className={`surface mt-4 overflow-hidden ${hasMedia ? "" : "lg:max-w-3xl"}`}
+          >
+            <UnitMap
+              query={`${unit.name}, ${unit.address}`}
+              title={interpolate(t.site.visit.map, { unit: unit.name })}
+              showLabel={t.site.visit.showMap}
+              note={t.site.visit.mapNote}
+            />
+          </Reveal>
+        )}
       </div>
     </section>
   );
