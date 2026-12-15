@@ -1,4 +1,4 @@
-import { ArrowUpRight, PenLine, Star } from "lucide-react";
+import { ArrowUpRight, PenLine, Quote, Star } from "lucide-react";
 import type { UnitRow } from "@/types/database.types";
 import { getGoogleReviews, type GoogleReview, type UnitGoogleReviews } from "@/lib/google-reviews";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -135,8 +135,9 @@ function ReviewRow({
         </a>
       </div>
 
-      <div className="review-marquee mt-5">
-        <div className="marquee-track flex w-max py-1" style={{ animation }}>
+      {/* O espaço vertical extra deixa a sombra do cartão levantado à vista. */}
+      <div className="review-marquee -mb-5 mt-0">
+        <div className="marquee-track flex w-max py-5" style={{ animation }}>
           <ul className="flex shrink-0">
             {data.reviews.map((review) => (
               <li key={review.id} className="flex pl-4">
@@ -144,12 +145,14 @@ function ReviewRow({
               </li>
             ))}
           </ul>
-          {/* Repetições do loop: fora dos leitores de ecrã e do Tab. */}
+          {/* Repetições do loop: escondidas dos leitores de ecrã e fora do Tab,
+              mas clicáveis — são a maioria dos cartões que se veem. (`inert`
+              tiraria também o rato.) */}
           {Array.from({ length: reps * 2 - 1 }, (_, copy) => (
-            <div key={copy} aria-hidden="true" inert className="marquee-copy flex shrink-0">
+            <div key={copy} aria-hidden="true" className="marquee-copy flex shrink-0">
               {data.reviews.map((review) => (
                 <div key={review.id} className="flex pl-4">
-                  <ReviewCard review={review} t={t} locale={locale} />
+                  <ReviewCard review={review} t={t} locale={locale} copy />
                 </div>
               ))}
             </div>
@@ -160,19 +163,34 @@ function ReviewRow({
   );
 }
 
-function ReviewCard({ review, t, locale }: { review: GoogleReview; t: Dictionary; locale: Locale }) {
+function ReviewCard({
+  review,
+  t,
+  locale,
+  copy = false,
+}: {
+  review: GoogleReview;
+  t: Dictionary;
+  locale: Locale;
+  /** Cópia do loop: as ligações saem do Tab. */
+  copy?: boolean;
+}) {
   const when = relativeTime(review.publishTime, locale);
+  const tab = copy ? -1 : undefined;
   return (
-    <article className="surface flex w-[290px] flex-col p-6 sm:w-[340px]">
-      <p role="img" aria-label={interpolate(t.site.reviews.stars, { n: review.rating })} className="flex gap-0.5">
-        {Array.from({ length: 5 }, (_, n) => (
-          <Star
-            key={n}
-            aria-hidden="true"
-            className={`h-[18px] w-[18px] ${n < review.rating ? "fill-brand text-brand" : "fill-border text-border"}`}
-          />
-        ))}
-      </p>
+    <article className="surface review-card flex w-[290px] flex-col p-6 sm:w-[340px]">
+      <div className="flex items-start justify-between gap-4">
+        <p role="img" aria-label={interpolate(t.site.reviews.stars, { n: review.rating })} className="flex gap-0.5">
+          {Array.from({ length: 5 }, (_, n) => (
+            <Star
+              key={n}
+              aria-hidden="true"
+              className={`h-[18px] w-[18px] ${n < review.rating ? "fill-brand text-brand" : "fill-border text-border"}`}
+            />
+          ))}
+        </p>
+        <Quote aria-hidden="true" className="-mt-1 h-8 w-8 shrink-0 fill-bg-surface text-transparent" />
+      </div>
 
       <blockquote className="mt-4 flex-1">
         <p className="line-clamp-5 whitespace-pre-line text-[16px] leading-[1.6]">{review.text}</p>
@@ -202,7 +220,7 @@ function ReviewCard({ review, t, locale }: { review: GoogleReview; t: Dictionary
         <div className="min-w-0">
           <p className="truncate text-[15.5px] font-semibold">
             {review.authorUrl ? (
-              <a href={review.authorUrl} target="_blank" rel="noopener noreferrer" className="hover-fine:hover:underline">
+              <a href={review.authorUrl} target="_blank" rel="noopener noreferrer" tabIndex={tab} className="hover-fine:hover:underline">
                 {review.author}
               </a>
             ) : (
@@ -212,7 +230,7 @@ function ReviewCard({ review, t, locale }: { review: GoogleReview; t: Dictionary
           {when && (
             <p className="text-[13.5px] text-muted-foreground">
               {review.url ? (
-                <a href={review.url} target="_blank" rel="noopener noreferrer" className="hover-fine:hover:underline">
+                <a href={review.url} target="_blank" rel="noopener noreferrer" tabIndex={tab} className="hover-fine:hover:underline">
                   <time dateTime={review.publishTime}>{when}</time>
                 </a>
               ) : (
