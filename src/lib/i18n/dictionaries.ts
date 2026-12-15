@@ -228,6 +228,7 @@ export type Dictionary = {
     };
     shop: { eyebrow: string; title: string; text: string; textPoints: string; orPoints: string };
     gallery: { title: string; alt: string };
+    reviews: { eyebrow: string; title: string; count: string; stars: string; source: string; unitLink: string };
     visit: {
       title: string; today: string; directions: string; call: string; closed: string;
       /** Mapa da unidade: título acessível, botão e aviso de que vem do Google. */
@@ -557,6 +558,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       gallery: {
         title: "Trabalhos",
         alt: "Trabalho {n} da {unit}",
+      },
+      reviews: {
+        eyebrow: "Avaliações no Google",
+        title: "O que dizem os clientes",
+        count: "{n} avaliações",
+        stars: "{n} de 5 estrelas",
+        source: "Avaliações do Google Maps, das mais recentes.",
+        unitLink: "Ver as avaliações da {unit} no Google",
       },
       visit: {
         title: "Visita-nos",
@@ -902,6 +911,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: "Our work",
         alt: "Work {n} from {unit}",
       },
+      reviews: {
+        eyebrow: "Reviews on Google",
+        title: "What our clients say",
+        count: "{n} reviews",
+        stars: "{n} out of 5 stars",
+        source: "Reviews from Google Maps, newest first.",
+        unitLink: "See {unit} reviews on Google",
+      },
       visit: {
         title: "Visit us",
         today: "today",
@@ -1245,6 +1262,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       gallery: {
         title: "Réalisations",
         alt: "Réalisation {n} de {unit}",
+      },
+      reviews: {
+        eyebrow: "Avis Google",
+        title: "Ce que disent nos clients",
+        count: "{n} avis",
+        stars: "{n} sur 5 étoiles",
+        source: "Avis Google Maps, du plus récent au plus ancien.",
+        unitLink: "Voir les avis de {unit} sur Google",
       },
       visit: {
         title: "Viens nous voir",
@@ -1590,6 +1615,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: "Trabajos",
         alt: "Trabajo {n} de {unit}",
       },
+      reviews: {
+        eyebrow: "Reseñas en Google",
+        title: "Lo que dicen los clientes",
+        count: "{n} reseñas",
+        stars: "{n} de 5 estrellas",
+        source: "Reseñas de Google Maps, de la más reciente a la más antigua.",
+        unitLink: "Ver las reseñas de {unit} en Google",
+      },
       visit: {
         title: "Visítanos",
         today: "hoy",
@@ -1933,6 +1966,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       gallery: {
         title: "Arbeiten",
         alt: "Arbeit {n} von {unit}",
+      },
+      reviews: {
+        eyebrow: "Google-Bewertungen",
+        title: "Das sagen unsere Kunden",
+        count: "{n} Bewertungen",
+        stars: "{n} von 5 Sternen",
+        source: "Bewertungen aus Google Maps, die neuesten zuerst.",
+        unitLink: "Bewertungen von {unit} auf Google ansehen",
       },
       visit: {
         title: "Besuch uns",

@@ -1,0 +1,193 @@
+import "server-only";
+
+import { unstable_cache } from "next/cache";
+import type { UnitRow } from "@/types/database.types";
+import { parseAddress } from "@/lib/unit-info";
+
+/**
+ * Avaliações do Google de cada unidade, lidas na Places API (New).
+ *
+ * Fica adormecido sem `GOOGLE_PLACES_API_KEY`: devolve `null` e a secção não
+ * aparece. Com a chave, cada unidade custa um pedido à Google por janela de
+ * cache (de 3 em 3 horas), partilhado por todos os visitantes. É assim que uma
+ * avaliação nova chega ao site sem ninguém mexer em nada.
+ *
+ * Limite da própria Google: a API devolve no máximo 5 avaliações por sítio,
+ * as que ela considera mais relevantes. Uma avaliação nova costuma entrar nessa
+ * lista, mas a Google não o garante. A nota e o total, esses, são sempre os
+ * atuais.
+ */
+
+const ENDPOINT = "https://places.googleapis.com/v1/places:searchText";
+const FIELDS = [
+  "places.id",
+  "places.formattedAddress",
+  "places.rating",
+  "places.userRatingCount",
+  "places.googleMapsUri",
+  "places.reviews",
+].join(",");
+
+/** De quanto em quanto tempo se volta a perguntar à Google. */
+const REVALIDATE_SECONDS = 3 * 60 * 60;
+const TIMEOUT_MS = 5000;
+
+/**
+ * Só avaliações com texto e de 4 estrelas para cima. A nota média e o total
+ * mostrados ao lado são os verdadeiros, com ligação para a lista completa no
+ * Google, por isso a escolha não engana ninguém.
+ */
+const MIN_RATING = 4;
+
+export type GoogleReview = {
+  id: string;
+  unitId: string;
+  rating: number;
+  text: string;
+  author: string;
+  authorUrl: string | null;
+  authorPhoto: string | null;
+  publishTime: string;
+  url: string | null;
+};
+
+export type UnitGoogleRating = {
+  unitId: string;
+  rating: number;
+  count: number;
+  mapsUrl: string;
+};
+
+export type GoogleReviews = {
+  units: UnitGoogleRating[];
+  reviews: GoogleReview[];
+};
+
+type ApiReview = {
+  name?: string;
+  rating?: number;
+  text?: { text?: string };
+  originalText?: { text?: string };
+  authorAttribution?: { displayName?: string; uri?: string; photoUri?: string };
+  publishTime?: string;
+  googleMapsUri?: string;
+};
+
+type ApiPlace = {
+  id?: string;
+  formattedAddress?: string;
+  rating?: number;
+  userRatingCount?: number;
+  googleMapsUri?: string;
+  reviews?: ApiReview[];
+};
+
+type PlaceResult = { rating: UnitGoogleRating; reviews: GoogleReview[] } | null;
+
+function apiKey(): string | null {
+  return process.env.GOOGLE_PLACES_API_KEY?.trim() || null;
+}
+
+/** Só aceita endereços https, para não pôr no HTML nada que não seja uma ligação normal. */
+function httpsUrl(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lê uma unidade na Google. Erros são lançados de propósito: `unstable_cache`
+ * não guarda uma falha, e a visita seguinte volta a tentar.
+ */
+async function fetchPlace(key: string, unitId: string, query: string, postalCode: string): Promise<PlaceResult> {
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": key,
+      "X-Goog-FieldMask": FIELDS,
+    },
+    body: JSON.stringify({ textQuery: query, languageCode: "pt-PT", regionCode: "PT", pageSize: 3 }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Places API ${res.status}`);
+
+  const body = (await res.json()) as { places?: ApiPlace[] };
+  // O código postal confirma que é mesmo esta casa e não outra barbearia
+  // parecida: nunca se mostram avaliações da unidade errada.
+  const place = body.places?.find((p) => p.formattedAddress?.includes(postalCode));
+  if (!place?.id) return null;
+
+  const mapsUrl = httpsUrl(place.googleMapsUri);
+  if (!mapsUrl || !place.rating || !place.userRatingCount) return null;
+
+  const reviews: GoogleReview[] = [];
+  for (const r of place.reviews ?? []) {
+    // O texto original, tal como o cliente o escreveu, e não a tradução.
+    const text = (r.originalText?.text ?? r.text?.text ?? "").trim();
+    const author = r.authorAttribution?.displayName?.trim();
+    if (!text || !author || !r.publishTime || (r.rating ?? 0) < MIN_RATING) continue;
+    reviews.push({
+      id: r.name ?? `${place.id}:${r.publishTime}`,
+      unitId,
+      rating: r.rating ?? 0,
+      text,
+      author,
+      authorUrl: httpsUrl(r.authorAttribution?.uri),
+      authorPhoto: httpsUrl(r.authorAttribution?.photoUri),
+      publishTime: r.publishTime,
+      url: httpsUrl(r.googleMapsUri),
+    });
+  }
+
+  return {
+    rating: { unitId, rating: place.rating, count: place.userRatingCount, mapsUrl },
+    reviews,
+  };
+}
+
+const cachedPlace = unstable_cache(
+  async (unitId: string, query: string, postalCode: string) => {
+    const key = apiKey();
+    if (!key) return null;
+    return fetchPlace(key, unitId, query, postalCode);
+  },
+  ["google-reviews", "v1"],
+  { tags: ["public:reviews"], revalidate: REVALIDATE_SECONDS },
+);
+
+/**
+ * Notas e avaliações de todas as unidades, das mais recentes para as mais
+ * antigas. `null` quando não há chave ou nada para mostrar; uma unidade que
+ * falhe não impede a outra de aparecer.
+ */
+export async function getGoogleReviews(units: UnitRow[], limit = 6): Promise<GoogleReviews | null> {
+  if (!apiKey()) return null;
+
+  const results = await Promise.all(
+    units.map(async (unit) => {
+      const postalCode = parseAddress(unit.address)?.postalCode;
+      if (!postalCode) return null;
+      try {
+        return await cachedPlace(unit.id, `${unit.name}, ${unit.address}`, postalCode);
+      } catch (error) {
+        console.error(`[google-reviews] ${unit.slug}:`, error instanceof Error ? error.message : error);
+        return null;
+      }
+    }),
+  );
+
+  const found = results.filter((r): r is NonNullable<PlaceResult> => r !== null);
+  const reviews = found
+    .flatMap((r) => r.reviews)
+    .sort((a, b) => b.publishTime.localeCompare(a.publishTime))
+    .slice(0, limit);
+
+  if (reviews.length === 0) return null;
+  return { units: found.map((r) => r.rating), reviews };
+}

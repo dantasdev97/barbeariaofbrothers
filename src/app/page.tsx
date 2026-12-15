@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -15,6 +16,7 @@ import { ContactLink } from "@/components/public/contact-link";
 import { HomeStatus } from "@/components/public/home-status";
 import { Reveal } from "@/components/public/reveal";
 import { UnitMedia } from "@/components/public/unit-media";
+import { HomeReviews } from "@/components/public/sections/home-reviews";
 import { MarqueeBand } from "@/components/public/sections/marquee-band";
 import { SectionHeader, euroFormatter } from "@/components/public/sections/unit-sections";
 import { SiteFooter } from "@/components/public/site-chrome";
@@ -280,6 +282,13 @@ export default async function HomePage() {
             </Reveal>
           </div>
         </section>
+
+        {/* ───────────────────────── Avaliações Google ─────────────────────── */}
+        {/* Sem chave da Google não aparece. Em `Suspense` para que a home nunca
+            fique à espera da Google. */}
+        <Suspense fallback={null}>
+          <HomeReviews units={units} t={t} locale={locale} />
+        </Suspense>
       </main>
 
       <SiteFooter units={units} />
