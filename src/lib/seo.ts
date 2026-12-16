@@ -10,7 +10,7 @@ import {
   priceRange,
   type UnitCatalog,
 } from "@/lib/catalog/servicos";
-import { DAY_KEYS, parseAddress, streetLabel, summarizeHours, unitNumber } from "@/lib/unit-info";
+import { DAY_KEYS, intlPhone, parseAddress, streetLabel, summarizeHours, unitNumber } from "@/lib/unit-info";
 import {
   SERVICE_PAGES,
   comboItems,
@@ -279,7 +279,7 @@ export function buildLocalBusinessJsonLd(unit: UnitRow) {
     image: unit.banner_url ?? unit.logo_url ?? absoluteUrl("/logo.png"),
     logo: absoluteUrl("/logo.png"),
     url: absoluteUrl(`/${unit.slug}`),
-    telephone: unit.phone ?? unit.whatsapp ?? undefined,
+    telephone: unit.phone || unit.whatsapp ? intlPhone((unit.phone || unit.whatsapp) as string) : undefined,
     // Intervalo real do preçário em vez do genérico "€€".
     priceRange: range ? `${formatEuro(range.min)} – ${formatEuro(range.max)}` : undefined,
     currenciesAccepted: "EUR",

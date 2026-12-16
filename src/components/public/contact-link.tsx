@@ -1,6 +1,7 @@
 "use client";
 
 import { trackEvent } from "@/lib/analytics";
+import { intlDigits } from "@/lib/unit-info";
 
 type Props = Omit<React.ComponentProps<"a">, "href" | "onClick"> & {
   kind: "phone" | "whatsapp";
@@ -18,8 +19,8 @@ type Props = Omit<React.ComponentProps<"a">, "href" | "onClick"> & {
  * barbearia, uma chamada ou uma mensagem é muitas vezes a marcação.
  */
 export function ContactLink({ kind, number, unitId, source, children, ...rest }: Props) {
-  const digits = number.replace(/\D/g, "");
-  const href = kind === "phone" ? `tel:+${digits.startsWith("351") ? digits : `351${digits}`}` : `https://wa.me/${digits}`;
+  const digits = intlDigits(number);
+  const href = kind === "phone" ? `tel:+${digits}` : `https://wa.me/${digits}`;
   const external = kind === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
   return (

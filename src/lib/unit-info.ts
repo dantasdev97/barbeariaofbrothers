@@ -125,3 +125,21 @@ export function openStatus(hours: Hours | null | undefined, date = new Date()): 
   }
   return null;
 }
+
+/**
+ * Dígitos de um número de telefone com o indicativo de Portugal: no painel pode
+ * estar "923 359 374" ou "+351923359374", e o `tel:`, o `wa.me` e o JSON-LD
+ * precisam sempre do indicativo. Um número português tem 9 dígitos; com
+ * outro tamanho, assume-se que já traz o indicativo do país.
+ */
+export function intlDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, "").replace(/^00/, "");
+  return digits.length === 9 ? `351${digits}` : digits;
+}
+
+/** "+351 923 359 374": o formato internacional que a Google recomenda no JSON-LD. */
+export function intlPhone(raw: string): string {
+  const digits = intlDigits(raw);
+  const pt = digits.match(/^351(\d{3})(\d{3})(\d{3})$/);
+  return pt ? `+351 ${pt[1]} ${pt[2]} ${pt[3]}` : `+${digits}`;
+}

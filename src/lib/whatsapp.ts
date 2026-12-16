@@ -1,5 +1,6 @@
 import type { CartItem, UnitRow } from "@/types/database.types";
 import { formatPrice } from "@/lib/utils";
+import { intlDigits } from "@/lib/unit-info";
 
 export function buildCheckoutMessage(items: CartItem[], unit: UnitRow): string {
   const lines: string[] = [];
@@ -47,6 +48,5 @@ export function buildSingleProductMessage(
 }
 
 export function whatsappLink(phoneOrNumber: string, message: string) {
-  const digits = phoneOrNumber.replace(/\D/g, "");
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${intlDigits(phoneOrNumber)}?text=${encodeURIComponent(message)}`;
 }
