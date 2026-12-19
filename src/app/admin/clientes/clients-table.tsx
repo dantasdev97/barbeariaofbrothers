@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronRight, Hand, Mail, Users, X } from "lucide-react";
+import { ChevronRight, Mail, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { ClientAvatar } from "@/components/admin/client-avatar";
 import { DeleteAction } from "@/components/admin/row-actions";
 import { SwipeRow } from "@/components/admin/swipe-row";
+import { SwipeHint, useSwipeHint } from "@/components/admin/swipe-hint";
 import { staggerIndex } from "@/lib/motion";
 import { shortUnitName } from "@/lib/event-labels";
 import { cn } from "@/lib/utils";
@@ -119,8 +120,6 @@ function PointsPill({ points }: { points: number }) {
   );
 }
 
-const SWIPE_HINT_KEY = "ob-admin:swipe-hint";
-
 export function ClientsTable({
   rows,
   canDelete,
@@ -137,28 +136,8 @@ export function ClientsTable({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<ClientRow | null>(null);
-  // Dica do gesto, só na primeira vez. Lida depois de montar: o servidor
-  // não conhece o localStorage.
-  const [showHint, setShowHint] = useState(false);
-  useEffect(() => {
-    if (!canDelete) return;
-    try {
-      if (!localStorage.getItem(SWIPE_HINT_KEY)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- só existe no cliente
-        setShowHint(true);
-      }
-    } catch {
-      // modo privado sem storage: sem dica
-    }
-  }, [canDelete]);
-  function dismissHint() {
-    setShowHint(false);
-    try {
-      localStorage.setItem(SWIPE_HINT_KEY, "1");
-    } catch {
-      // idem
-    }
-  }
+  // Dica do gesto, só na primeira vez em todo o painel.
+  const { show: showHint, dismiss: dismissHint } = useSwipeHint(canDelete);
 
   function confirmDelete() {
     if (!toDelete) return;
@@ -206,20 +185,10 @@ export function ClientsTable({
       {/* Orientação contextual: aparece uma vez, no sítio onde o gesto se
        * usa, e sai quando a pessoa a fecha (ou usa o gesto). */}
       {showHint && rows.length > 0 && (
-        <div className="animate-enter-up mb-2 flex items-center gap-3 rounded-lg bg-foreground px-4 py-3 text-background md:hidden">
-          <Hand aria-hidden className="h-4 w-4 shrink-0 -scale-x-100 opacity-80" />
-          <p className="flex-1 text-[13px] leading-snug">
-            Deslize um cliente para a esquerda para o eliminar.
-          </p>
-          <button
-            type="button"
-            onClick={dismissHint}
-            aria-label="Fechar dica"
-            className="-mr-1 inline-flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-[0.9] active:bg-background/15"
-          >
-            <X aria-hidden className="h-4 w-4" />
-          </button>
-        </div>
+        <SwipeHint
+          text="Deslize um cliente para a esquerda para o eliminar."
+          onDismiss={dismissHint}
+        />
       )}
 
       {/* ── Mobile: lista agrupada à iOS ──

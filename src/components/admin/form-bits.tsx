@@ -50,6 +50,62 @@ export function Field({
   );
 }
 
+/**
+ * Interruptor à iOS: o polegar desliza com a curva de gaveta e alarga um
+ * pouco enquanto o dedo está em cima — a mesma resposta ao toque que o
+ * UISwitch dá. É um `role="switch"`: o leitor de ecrã diz "ligado/desligado".
+ */
+export function Switch({
+  checked,
+  onChange,
+  disabled,
+  label,
+  id,
+  className,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+  /** Nome acessível quando não há um <label> visível a apontar para ele. */
+  label?: string;
+  id?: string;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      id={id}
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "group/switch relative inline-flex h-[26px] w-[44px] shrink-0 items-center rounded-full p-[2px]",
+        "transition-colors duration-200 ease-out-strong",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        // Alvo de toque de 44px sem mudar o tamanho visível.
+        "before:absolute before:-inset-[9px] before:content-['']",
+        checked ? "bg-emerald-500" : "bg-foreground/15",
+        className,
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "h-[22px] w-[22px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.18),0_0_0_0.5px_rgba(0,0,0,0.04)]",
+          "transition-[transform,width] duration-[260ms] ease-drawer",
+          "group-active/switch:w-[26px]",
+          checked
+            ? "translate-x-[18px] group-active/switch:translate-x-[14px]"
+            : "translate-x-0",
+        )}
+      />
+    </button>
+  );
+}
+
 export function Toggle({
   checked,
   onChange,
@@ -62,30 +118,14 @@ export function Toggle({
   description?: React.ReactNode;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 text-sm">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          "relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2",
-          checked ? "bg-brand" : "bg-border",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform",
-            checked ? "translate-x-4" : "translate-x-0",
-          )}
-        />
-      </button>
+    <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
       <span>
         <span className="font-medium text-foreground">{label}</span>
         {description && (
           <span className="block text-xs text-muted-foreground">{description}</span>
         )}
       </span>
+      <Switch checked={checked} onChange={onChange} />
     </label>
   );
 }

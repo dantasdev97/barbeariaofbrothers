@@ -44,10 +44,17 @@ function DialogContent({
   children,
   showCloseButton = true,
   size = "sm",
+  sheet = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
   size?: "sm" | "lg"
+  /**
+   * No telemóvel, abre como folha que sobe do fundo (à iOS) em vez de um
+   * cartão ao centro: fica ao alcance do polegar e o teclado não a tapa.
+   * A partir de `sm` volta a ser o diálogo ao centro.
+   */
+  sheet?: boolean
 }) {
   return (
     <DialogPortal>
@@ -57,6 +64,8 @@ function DialogContent({
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           size === "sm" ? "sm:max-w-sm" : "sm:max-w-2xl max-h-[90dvh] overflow-y-auto",
+          sheet &&
+            "max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:px-5 max-sm:pt-5 max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-sm:duration-[380ms] max-sm:ease-drawer max-sm:data-open:zoom-in-100 max-sm:data-open:slide-in-from-bottom max-sm:data-closed:zoom-out-100 max-sm:data-closed:slide-out-to-bottom max-sm:data-closed:duration-[240ms]",
           className
         )}
         {...props}

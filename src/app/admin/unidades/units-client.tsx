@@ -57,7 +57,7 @@ export function UnitsClient({ units }: { units: UnitRow[] }) {
       <UnitsTable units={units} onEdit={openEdit} onAdd={openNew} />
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent size="lg">
+        <DialogContent size="lg" sheet>
           <DialogHeader>
             <DialogTitle>
               {editing ? `Editar — ${editing.name}` : "Nova unidade"}
