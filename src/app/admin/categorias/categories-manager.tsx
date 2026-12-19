@@ -69,7 +69,7 @@ export function CategoriesManager({
 
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
         {/* Add form */}
         <form
           onSubmit={add}

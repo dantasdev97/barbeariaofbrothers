@@ -298,7 +298,7 @@ export function ClientDetail({
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_300px] lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px] lg:items-start">
         {/* ── Saldo ──
          * Era um cartão gigante por unidade, com o mesmo peso visual para a
          * unidade onde o cliente gasta os pontos e para aquela onde tem zero.
