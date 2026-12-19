@@ -49,7 +49,10 @@ export function isVideoUrl(url: string): boolean {
  * não distingue nada.
  */
 const SHORT_NAMES: Record<string, string> = {
-  "leiria-centro": "Fátima",
+  // Era "Fátima" (a avenida), mas o Search Console mostrava o site em
+  // "barbearia fatima" e "barbeiro fatima" — pesquisas de quem está na cidade
+  // de Fátima, a 20 km. A zona evita a confusão.
+  "leiria-centro": "Leiria Centro",
   "vale-de-lobos": "Vale de Lobos",
 };
 

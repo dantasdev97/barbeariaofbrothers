@@ -52,6 +52,11 @@ const LEGACY_REDIRECTS = [
   { from: "/sobre", to: "/" },
   { from: "/sobre-nos", to: "/" },
   { from: "/produtos", to: "/" },
+  // Loja do WordPress: o Search Console (dez. 2026) ainda mostra cliques em
+  // /produto/... e /loja/. Os produtos vivem agora na página de cada unidade.
+  { from: "/loja", to: "/leiria-centro#produtos" },
+  { from: "/produto", to: "/leiria-centro#produtos" },
+  { from: "/produto/:path*", to: "/leiria-centro#produtos" },
   // `/servicos` deixou de estar aqui: passou a ser uma página real (etapa 3
   // do plano de SEO), com as páginas de cada serviço por baixo.
 ];

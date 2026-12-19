@@ -107,12 +107,31 @@ export function notFoundMetadata(title = "Página não encontrada"): Metadata {
   };
 }
 
+/** "Degradê 15 €, corte 13 €. " — o mais barato entre as unidades, do catálogo. */
+function homePriceLine(): string {
+  const catalogs = ["leiria-centro", "vale-de-lobos"]
+    .map((s) => getUnitCatalog(s))
+    .filter((c): c is UnitCatalog => Boolean(c));
+  const min = (family: Parameters<typeof basePrice>[1]) => {
+    const prices = catalogs.map((c) => basePrice(c, family)).filter((p): p is number => typeof p === "number");
+    return prices.length ? Math.min(...prices) : null;
+  };
+  const parts = [
+    ["Degradê", min("degrade")],
+    ["corte", min("corte-tradicional")],
+  ].filter((x): x is [string, number] => typeof x[1] === "number");
+  return parts.length ? `${parts.map(([n, p]) => `${n} ${formatEuro(p)}`).join(", ")}. ` : "";
+}
+
 export function homeMetadata(): Metadata {
   const title = "Barbearia em Leiria | Of Brothers — Cortes, Barba e Degradê";
   // "cabeleireiro masculino": 1 300 pesquisas/mês para "cabeleireiros leiria"
   // (Semrush, pt, dez. 2026) sem nenhuma barbearia no top 30.
-  const description =
-    "Barbearia e cabeleireiro masculino em Leiria desde 2012. Corte, barba, degradê e navalha em duas casas: Leiria Centro e Vale de Lobos. Marque online.";
+  //
+  // Search Console (16 meses até dez. 2026): "barbearia leiria" em 3,5.º com
+  // CTR de 5,7% — baixo para essa posição. Preços reais e o tempo de marcação
+  // dão a quem compara resultados um motivo para clicar neste.
+  const description = `Barbearia e cabeleireiro masculino em Leiria desde 2012. ${homePriceLine()}Duas casas: Leiria Centro e Vale de Lobos. Marque online em 1 minuto.`;
 
   return {
     title: { absolute: title },

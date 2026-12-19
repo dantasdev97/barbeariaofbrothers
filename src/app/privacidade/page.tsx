@@ -5,7 +5,10 @@ import { buildPageMetadata, LEGAL_UPDATED_LABEL } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   path: "/privacidade",
-  index: true,
+  // 774 impressões e 0 cliques em 2.º lugar (Search Console, dez. 2026): a
+  // página aparecia nas pesquisas pela marca no lugar de páginas úteis.
+  // Continua acessível pelo rodapé; só sai dos resultados.
+  index: false,
   title: "Política de Privacidade",
   description:
     "Informação sobre como a Barbearia Of Brothers trata os teus dados pessoais e utiliza cookies, ao abrigo do RGPD.",

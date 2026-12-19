@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/utils";
-import { LEGAL_UPDATED } from "@/lib/seo";
 import { SERVICE_PAGES } from "@/lib/catalog/paginas-servico";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -12,8 +11,8 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), priority: 1, changeFrequency: "weekly" },
-    { url: absoluteUrl("/privacidade"), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
-    { url: absoluteUrl("/termos"), lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
+    // /privacidade e /termos saíram: são noindex e um sitemap só deve listar
+    // páginas para indexar.
     // Páginas de serviço: estáticas, não dependem da base de dados.
     { url: absoluteUrl("/servicos"), priority: 0.8, changeFrequency: "monthly" },
     ...SERVICE_PAGES.map((p) => ({
