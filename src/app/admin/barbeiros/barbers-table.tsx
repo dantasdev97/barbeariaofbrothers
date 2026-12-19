@@ -9,6 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { staggerIndex } from "@/lib/motion";
+import { ClientAvatar } from "@/components/admin/client-avatar";
+import { ListGroup, ListRow, StatusDot } from "@/components/admin/grouped-list";
+import { SwipeHint, useSwipeHint } from "@/components/admin/swipe-hint";
 import { deleteBarber } from "@/lib/admin-actions";
 
 type UnitLite = { id: string; name: string; slug: string };
@@ -29,6 +32,13 @@ export function BarbersTable({
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<BarberRow | null>(null);
   const unitsById = new Map(units.map((u) => [u.id, u]));
+  const hint = useSwipeHint(barbers.length > 0);
+  // Um grupo por unidade, pela ordem das unidades.
+  const groups = units
+    .map((u) => ({ id: u.id, name: u.name, rows: barbers.filter((b) => b.unit_id === u.id) }))
+    .filter((g) => g.rows.length > 0);
+  const orphans = barbers.filter((b) => !unitsById.has(b.unit_id));
+  if (orphans.length) groups.push({ id: "_", name: "Sem unidade", rows: orphans });
 
   function confirmDelete() {
     if (!toDelete) return;
@@ -63,62 +73,61 @@ export function BarbersTable({
 
   return (
     <>
-      <div className="stagger space-y-3 md:hidden">
-        {barbers.map((b, i) => (
-          <article
-            key={b.id}
-            {...staggerIndex(i)}
-            className="rounded-xl border border-border bg-bg-surface p-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="truncate font-heading text-lg font-semibold">
-                  {b.name}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {unitsById.get(b.unit_id)?.name ?? "-"}
-                </p>
-              </div>
-              <Badge
-                variant={b.active ? "default" : "secondary"}
-                className={b.active ? "shrink-0 bg-brand/15 text-brand" : "shrink-0"}
-              >
-                {b.active ? "Activo" : "Inactivo"}
-              </Badge>
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground">
-              {b.speciality ?? "Sem especialidade definida"}
-            </p>
-            {b.auth_user_id ? (
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-brand/10 px-2 py-1 text-xs font-medium text-brand">
-                <ShieldCheck className="h-3.5 w-3.5" /> Acesso criado
-              </p>
-            ) : (
-              <Button
-                size="sm"
-                variant="secondary"
-                className="mt-3 w-full"
-                onClick={() => onCreateAccess?.(b)}
-              >
-                <KeyRound className="mr-1 h-3.5 w-3.5" /> Criar acesso (login)
-              </Button>
-            )}
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Button size="sm" variant="secondary" onClick={() => onEdit?.(b)}>
-                <Pencil className="mr-1 h-3.5 w-3.5" />
-                Editar
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setToDelete(b)}
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              >
-                <Trash2 className="mr-1 h-3.5 w-3.5" />
-                Eliminar
-              </Button>
-            </div>
-          </article>
+      {hint.show && (
+        <SwipeHint
+          text="Deslize um barbeiro para a esquerda para o eliminar."
+          onDismiss={hint.dismiss}
+        />
+      )}
+
+      {/* Mobile: um grupo por unidade. Tocar edita, deslizar elimina; o
+       * acesso aparece na própria linha — "Com login" no subtítulo, ou um
+       * botão curto "Criar acesso" quando ainda não tem. */}
+      <div className="space-y-5 md:hidden">
+        {groups.map((g, gi) => (
+          <ListGroup key={g.id} label={g.name}>
+            {g.rows.map((b, i) => (
+              <ListRow
+                key={b.id}
+                index={i}
+                onOpen={() => onEdit?.(b)}
+                openLabel={`Editar ${b.name}`}
+                onDelete={() => {
+                  if (hint.show) hint.dismiss();
+                  setToDelete(b);
+                }}
+                deleteLabel={b.name}
+                peek={hint.show && gi === 0 && i === 0}
+                muted={!b.active}
+                leading={<ClientAvatar name={b.name} url={b.photo_url} size="md" />}
+                title={<span className="line-clamp-1">{b.name}</span>}
+                subtitle={
+                  !b.active ? (
+                    <StatusDot tone="off">Inactivo</StatusDot>
+                  ) : b.auth_user_id ? (
+                    <span className="inline-flex items-center gap-1">
+                      <ShieldCheck aria-hidden className="h-3.5 w-3.5 text-emerald-600" />
+                      Com login{b.speciality ? <> · {b.speciality}</> : null}
+                    </span>
+                  ) : (
+                    (b.speciality ?? "Sem especialidade")
+                  )
+                }
+                action={
+                  !b.auth_user_id ? (
+                    <button
+                      type="button"
+                      onClick={() => onCreateAccess?.(b)}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-[12.5px] font-medium text-foreground transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                    >
+                      <KeyRound aria-hidden className="h-3.5 w-3.5" />
+                      Criar acesso
+                    </button>
+                  ) : undefined
+                }
+              />
+            ))}
+          </ListGroup>
         ))}
       </div>
 

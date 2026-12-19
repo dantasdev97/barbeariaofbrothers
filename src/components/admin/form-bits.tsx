@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
@@ -155,4 +156,38 @@ export function CharCounter({
       {len > 0 && (ok ? " · ideal" : len > max ? " · longo" : " · curto")}
     </span>
   );
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Assistentes por passos dentro da folha do telemóvel
+// (produto, barbeiro, unidade)
+// ─────────────────────────────────────────────────────────────────────────
+
+/**
+ * Na folha do telemóvel o cartão da secção era um cartão dentro de outro,
+ * com o título a repetir o nome do passo que o indicador já mostra.
+ */
+export const SHEET_SECTION =
+  "max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:[&>[data-section-head]]:hidden";
+
+/**
+ * Botões do passo presos ao fundo da folha: no telemóvel um passo é mais
+ * alto do que o ecrã e "Seguinte" ficava fora de vista. As margens
+ * negativas comem o padding da folha para a barra ir de borda a borda.
+ */
+export const WIZARD_FOOTER =
+  "sticky bottom-0 z-10 -mx-5 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-2 border-t border-border/70 bg-popover/90 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-1 sm:pb-0 sm:backdrop-blur-none";
+
+/**
+ * Passo novo começa do topo da folha: sem isto, "Seguinte" no fundo de um
+ * passo comprido abria o seguinte a meio. Devolve a ref para o <form>.
+ */
+export function useStepScrollTop(step: number) {
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    ref.current
+      ?.closest("[data-slot=dialog-content]")
+      ?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
+  return ref;
 }

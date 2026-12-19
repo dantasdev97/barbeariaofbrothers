@@ -55,6 +55,8 @@ export function ListRow({
   title,
   subtitle,
   trailing,
+  action,
+  deleteOnDesktop,
   muted,
 }: {
   /** Posição na lista: separador e atraso da entrada. */
@@ -72,6 +74,16 @@ export function ListRow({
   title: ReactNode;
   subtitle?: ReactNode;
   trailing?: ReactNode;
+  /**
+   * Um botão próprio à direita (ex.: "Criar acesso"), por cima do toque da
+   * linha — o resto da linha continua a abrir a edição.
+   */
+  action?: ReactNode;
+  /**
+   * Para listas que também se usam no computador: o rato não desliza, por
+   * isso a partir de `md` o botão de eliminar fica visível na linha.
+   */
+  deleteOnDesktop?: boolean;
   /** Item inactivo: fica esbatido, mas continua tocável. */
   muted?: boolean;
 }) {
@@ -100,9 +112,15 @@ export function ListRow({
             )}
           </div>
           {trailing && <div className="pointer-events-none shrink-0">{trailing}</div>}
+          {action && <div className="relative z-10 shrink-0">{action}</div>}
+          {onDelete && deleteOnDesktop && (
+            <span className="relative z-10 hidden md:inline-flex">
+              <DeleteAction onClick={onDelete} label={deleteLabel} />
+            </span>
+          )}
           <ChevronRight aria-hidden className="pointer-events-none h-4 w-4 shrink-0 text-muted-foreground/60" />
           {onDelete && (
-            <span className="sr-only">
+            <span className={cn("sr-only", deleteOnDesktop && "md:hidden")}>
               <DeleteAction onClick={onDelete} label={deleteLabel} />
             </span>
           )}

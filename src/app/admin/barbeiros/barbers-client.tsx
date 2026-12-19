@@ -81,7 +81,7 @@ export function BarbersClient({
       />
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent size="lg">
+        <DialogContent size="lg" sheet>
           <DialogHeader>
             <DialogTitle>
               {editing ? `Editar — ${editing.name}` : "Novo barbeiro"}

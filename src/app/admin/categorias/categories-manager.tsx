@@ -1,19 +1,37 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Plus, Tag, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Plus, Tag } from "lucide-react";
 import { toast } from "sonner";
 import type { ProductCategoryRow } from "@/types/database.types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { Field } from "@/components/admin/form-bits";
+import { ListGroup, ListRow } from "@/components/admin/grouped-list";
+import { PageHeader } from "@/components/admin/page-header";
+import { SwipeHint, useSwipeHint } from "@/components/admin/swipe-hint";
 import { saveCategory, deleteCategory } from "@/lib/admin-actions";
 import { slugify } from "@/lib/utils";
-import { useRouter } from "next/navigation";
 
 type UnitLite = { id: string; name: string };
 
+/**
+ * Categorias de produto, por unidade.
+ *
+ * Era um formulário "Nova categoria" sempre aberto ao lado (no telemóvel,
+ * por cima) de uma lista que só mostrava uma unidade de cada vez, escolhida
+ * numa caixa — e as categorias não se podiam editar, só apagar e criar de
+ * novo. Agora é como as outras listas do painel: um grupo por unidade,
+ * tocar edita, deslizar elimina, e "Nova categoria" abre uma folha.
+ */
 export function CategoriesManager({
   initialCategories,
   units,
@@ -23,32 +41,58 @@ export function CategoriesManager({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<ProductCategoryRow | null>(null);
   const [unitId, setUnitId] = useState(units[0]?.id ?? "");
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [order, setOrder] = useState(0);
+  const [order, setOrder] = useState("0");
   const [toDelete, setToDelete] = useState<ProductCategoryRow | null>(null);
+  const hint = useSwipeHint(initialCategories.length > 0);
 
-  const filtered = initialCategories.filter((c) => c.unit_id === unitId);
+  const total = initialCategories.length;
+  const groups = units.map((u) => ({
+    id: u.id,
+    name: u.name,
+    rows: initialCategories.filter((c) => c.unit_id === u.id),
+  }));
 
-  function add(e: React.FormEvent) {
+  function openNew(forUnit?: string) {
+    setEditing(null);
+    setUnitId(forUnit ?? units[0]?.id ?? "");
+    setName("");
+    setSlug("");
+    setOrder("0");
+    setOpen(true);
+  }
+
+  function openEdit(c: ProductCategoryRow) {
+    setEditing(c);
+    setUnitId(c.unit_id);
+    setName(c.name);
+    setSlug(c.slug);
+    setOrder(String(c.display_order));
+    setOpen(true);
+  }
+
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!unitId || !name) return;
+    if (!unitId) return toast.error("Escolha a unidade.");
+    if (!name.trim()) return toast.error("Indique o nome.");
     startTransition(async () => {
       try {
         await saveCategory({
+          id: editing?.id,
           unit_id: unitId,
-          name,
+          name: name.trim(),
           slug: slug || slugify(name),
-          display_order: order,
+          display_order: Number(order) || 0,
         });
-        toast.success("Categoria criada.");
-        setName("");
-        setSlug("");
-        setOrder(0);
+        toast.success(editing ? "Categoria guardada." : "Categoria criada.");
+        setOpen(false);
         router.refresh();
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Falhou.");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Falhou.");
       }
     });
   }
@@ -61,134 +105,156 @@ export function CategoriesManager({
         toast.success("Categoria eliminada.");
         setToDelete(null);
         router.refresh();
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Falhou.");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Falhou.");
       }
     });
   }
 
+  // O gesto espreita só na primeira categoria da página.
+  const firstId = groups.find((g) => g.rows.length > 0)?.rows[0]?.id;
+
   return (
-    <>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
-        {/* Add form */}
-        <form
-          onSubmit={add}
-          className="space-y-4 rounded-2xl border border-border bg-bg-surface p-6"
-        >
-          <h3 className="font-heading text-lg font-semibold">Nova categoria</h3>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="cat-unit">Unidade</Label>
-            <select
-              id="cat-unit"
-              value={unitId}
-              onChange={(e) => setUnitId(e.target.value)}
-              className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground transition-[box-shadow,border-color] duration-150 ease-out-strong focus:outline-none focus:ring-2 focus:ring-brand"
-            >
-              {units.map((u) => (
-                <option key={u.id} value={u.id} className="bg-background">
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="cat-name">Nome</Label>
-            <Input
-              id="cat-name"
-              value={name}
-              required
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="cat-slug">Slug</Label>
-            <Input
-              id="cat-slug"
-              value={slug}
-              placeholder={slugify(name) || "ex: cabelo"}
-              onChange={(e) => setSlug(slugify(e.target.value))}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="cat-order">Ordem de exibição</Label>
-            <Input
-              id="cat-order"
-              type="number"
-              value={order}
-              onChange={(e) => setOrder(Number(e.target.value))}
-            />
-          </div>
-
+    <div>
+      <PageHeader
+        title="Categorias"
+        description={`${total} categoria${total !== 1 ? "s" : ""} · organize por unidade`}
+        actions={
           <Button
-            type="submit"
-            disabled={pending}
-            className="w-full bg-brand text-primary-foreground hover:bg-brand-hover"
+            onClick={() => openNew()}
+            className="bg-brand text-primary-foreground hover:bg-brand-hover"
           >
             <Plus className="mr-2 h-4 w-4" />
-            Adicionar
+            Nova categoria
           </Button>
-        </form>
+        }
+      />
 
-        {/* Categories list */}
-        <div className="rounded-2xl border border-border bg-bg-surface p-6">
-          <h3 className="mb-5 font-heading text-lg font-semibold">
-            Categorias da unidade
-          </h3>
+      {hint.show && (
+        <SwipeHint
+          text="Deslize uma categoria para a esquerda para a eliminar."
+          onDismiss={hint.dismiss}
+        />
+      )}
 
-          {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-background">
-                <Tag className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Nenhuma categoria para esta unidade ainda.
-              </p>
-            </div>
-          ) : (
-            <ul className="divide-y divide-border">
-              {filtered.map((c) => (
-                <li
-                  key={c.id}
-                  className="flex items-center justify-between py-3.5 transition-colors duration-150 hover-fine:hover:bg-background/50 -mx-2 px-2 rounded-lg"
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
+        {groups.map((g) => (
+          <ListGroup key={g.id} label={g.name}>
+            {g.rows.length === 0 ? (
+              <li className="flex items-center gap-3 px-4 py-3.5 text-[13px] text-muted-foreground">
+                <Tag aria-hidden className="h-4 w-4 shrink-0" />
+                <span className="flex-1">Sem categorias nesta unidade.</span>
+                <button
+                  type="button"
+                  onClick={() => openNew(g.id)}
+                  className="rounded-md px-1 text-[13px] font-medium text-brand transition-opacity duration-150 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                 >
-                  <div>
-                    <p className="text-sm font-medium">{c.name}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      <code className="rounded bg-background px-1.5 py-0.5 font-mono">
-                        /{c.slug}
-                      </code>
-                      {" · "}ordem {c.display_order}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={pending}
-                    onClick={() => setToDelete(c)}
-                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    aria-label={`Eliminar ${c.name}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                  Criar
+                </button>
+              </li>
+            ) : (
+              g.rows.map((c, i) => (
+                  <ListRow
+                    key={c.id}
+                    index={i}
+                    onOpen={() => openEdit(c)}
+                    openLabel={`Editar ${c.name}`}
+                    onDelete={() => {
+                      if (hint.show) hint.dismiss();
+                      setToDelete(c);
+                    }}
+                    deleteLabel={c.name}
+                    deleteOnDesktop
+                    peek={hint.show && c.id === firstId}
+                    title={c.name}
+                    subtitle={
+                      <>
+                        <span className="font-mono">/{c.slug}</span> · ordem{" "}
+                        {c.display_order}
+                      </>
+                    }
+                  />
+              ))
+            )}
+          </ListGroup>
+        ))}
       </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent sheet>
+          <DialogHeader>
+            <DialogTitle>{editing ? "Editar categoria" : "Nova categoria"}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={submit} className="space-y-4">
+            <Field id="cat-unit" label="Unidade *">
+              <select
+                id="cat-unit"
+                value={unitId}
+                onChange={(e) => setUnitId(e.target.value)}
+                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                {units.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field id="cat-name" label="Nome *">
+              <Input
+                id="cat-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="ex: Cabelo"
+              />
+            </Field>
+            <div className="grid grid-cols-[1fr_96px] gap-4">
+              <Field id="cat-slug" label="Slug" hint="Em branco, gera-se do nome.">
+                <Input
+                  id="cat-slug"
+                  value={slug}
+                  placeholder={slugify(name) || "ex: cabelo"}
+                  onChange={(e) => setSlug(slugify(e.target.value))}
+                />
+              </Field>
+              <Field id="cat-order" label="Ordem">
+                <Input
+                  id="cat-order"
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  step="1"
+                  value={order}
+                  onChange={(e) => setOrder(e.target.value)}
+                />
+              </Field>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={pending}
+                className="bg-brand text-primary-foreground hover:bg-brand-hover"
+              >
+                {pending ? "A guardar…" : editing ? "Guardar" : "Criar categoria"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDialog
         open={!!toDelete}
-        onOpenChange={(open) => { if (!open) setToDelete(null); }}
+        onOpenChange={(o) => {
+          if (!o) setToDelete(null);
+        }}
         title="Eliminar categoria"
         description={`Tem a certeza que pretende eliminar a categoria "${toDelete?.name}"? Os produtos associados perderão esta categoria.`}
         onConfirm={confirmDelete}
         loading={pending}
       />
-    </>
+    </div>
   );
 }

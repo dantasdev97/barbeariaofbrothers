@@ -18,7 +18,15 @@ import { ImageUpload } from "@/components/admin/image-upload";
 import { VideoUpload } from "@/components/admin/video-upload";
 import { GooglePreview } from "@/components/admin/google-preview";
 import { Stepper, type WizardStep } from "@/components/admin/stepper";
-import { Section, Field, Toggle, CharCounter } from "@/components/admin/form-bits";
+import {
+  CharCounter,
+  Field,
+  Section,
+  SHEET_SECTION,
+  Toggle,
+  useStepScrollTop,
+  WIZARD_FOOTER,
+} from "@/components/admin/form-bits";
 import { saveUnit } from "@/lib/admin-actions";
 import { slugify } from "@/lib/utils";
 import { isVideoUrl } from "@/lib/unit-media";
@@ -54,6 +62,7 @@ export function UnitForm({ initial, onSuccess }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [step, setStep] = useState(0);
+  const formRef = useStepScrollTop(step);
 
   const [name, setName] = useState(initial?.name ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
@@ -173,12 +182,12 @@ export function UnitForm({ initial, onSuccess }: Props) {
   const previewUrl = `${SITE_URL}/${effSlug || "unidade"}`;
 
   return (
-    <form onSubmit={onFormSubmit} className="space-y-5">
+    <form ref={formRef} onSubmit={onFormSubmit} className="space-y-5">
       <Stepper steps={STEPS} current={step} onStepClick={jumpTo} />
 
-      <div className="[&_input]:rounded-none [&_textarea]:rounded-none [&_[data-slot=select-trigger]]:rounded-none">
+      <div className="space-y-5">
         {step === 0 && (
-          <Section icon={<Store className="h-4 w-4 text-brand" />} title="Identificação">
+          <Section className={SHEET_SECTION} icon={<Store className="h-4 w-4 text-brand" />} title="Identificação">
             <Field id="name" label="Nome *">
               <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
@@ -218,7 +227,7 @@ export function UnitForm({ initial, onSuccess }: Props) {
         )}
 
         {step === 1 && (
-          <Section
+          <Section className={SHEET_SECTION}
             icon={<MapPin className="h-4 w-4 text-brand" />}
             title="Contacto & agendamento"
           >
@@ -273,7 +282,7 @@ export function UnitForm({ initial, onSuccess }: Props) {
         )}
 
         {step === 2 && (
-          <Section
+          <Section className={SHEET_SECTION}
             icon={<ImageIcon className="h-4 w-4 text-brand" />}
             title="Imagens & vídeo"
             description="A foto e o vídeo da casa. Escolha abaixo qual dos dois abre a página da unidade; o outro aparece na secção «Visita-nos»."
@@ -400,7 +409,7 @@ export function UnitForm({ initial, onSuccess }: Props) {
         )}
 
         {step === 3 && (
-          <Section icon={<Search className="h-4 w-4 text-brand" />} title="SEO">
+          <Section className={SHEET_SECTION} icon={<Search className="h-4 w-4 text-brand" />} title="SEO">
             <Field
               id="seo-title"
               label="Título SEO"
@@ -441,7 +450,7 @@ export function UnitForm({ initial, onSuccess }: Props) {
         )}
 
         {step === 4 && (
-          <Section
+          <Section className={SHEET_SECTION}
             icon={<SlidersHorizontal className="h-4 w-4 text-brand" />}
             title="Estado & revisão"
           >
@@ -467,7 +476,7 @@ export function UnitForm({ initial, onSuccess }: Props) {
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className={WIZARD_FOOTER}>
         <Button
           type="button"
           variant="ghost"
