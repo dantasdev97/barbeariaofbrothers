@@ -3,6 +3,7 @@ import { requireAdminSession } from "@/lib/admin-auth";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { MobileTabBar } from "@/components/admin/mobile-tab-bar";
 import { SwipeBack } from "@/components/admin/swipe-back";
+import { ScrollChrome } from "@/components/admin/scroll-chrome";
 
 /**
  * Metadata do admin: define o admin como PWA instalável
@@ -49,13 +50,16 @@ export default async function AdminLayout({
       {/* `overflow-x-clip`: ao voltar com o dedo a página desliza para a
        * direita e não pode criar scroll horizontal pelo caminho. */}
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-        {/* O padding inferior abre espaço para a bottom tab bar (mobile) e
-         * respeita o home indicator do iOS. No desktop não há barra. */}
-        <SwipeBack className="flex-1 overflow-auto bg-background px-4 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-8 md:pb-8 lg:p-10 lg:pb-10">
+        {/* Em cima, a altura da barra de estado: sem barra de topo, no atalho
+         * do ecrã principal o título ficava por baixo do relógio. Em baixo,
+         * espaço para a tab bar (com o botão do meio levantado) e para o
+         * home indicator do iOS. No desktop não há tab bar. */}
+        <SwipeBack className="flex-1 overflow-auto bg-background px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] sm:px-8 sm:pt-[calc(2rem+env(safe-area-inset-top))] md:pb-8 lg:px-10 lg:pb-10 lg:pt-[calc(2.5rem+env(safe-area-inset-top))]">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </SwipeBack>
       </div>
-      <MobileTabBar role={profile.role} />
+      <ScrollChrome />
+      <MobileTabBar role={profile.role} email={user.email ?? ""} />
     </div>
   );
 }

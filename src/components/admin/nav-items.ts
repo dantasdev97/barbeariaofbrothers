@@ -22,19 +22,30 @@ export type NavItem = {
   roles?: Role[];
   /** Aparece na bottom tab bar nativa (subconjunto curado). */
   tab?: boolean;
+  /** Uma linha a dizer o que lá está — mostrada no menu "Mais". */
+  hint?: string;
+};
+
+/** Nome de cada perfil como as pessoas o dizem, não como está na base de dados. */
+export const ROLE_LABEL: Record<string, string> = {
+  super_admin: "Administrador",
+  manager: "Gerente",
+  barbeiro: "Barbeiro",
 };
 
 /** Navegação completa do admin — partilhada por sidebar/drawer e tab bar nativa. */
+// `roles` tem de bater com o `requireRole` de cada página: Barbeiros e
+// Configurações apareciam ao gerente e abriam uma página recusada.
 export const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, roles: ["super_admin", "manager"], tab: true },
-  { href: "/admin/operacao", label: "Operação", icon: QrCode, tab: true },
+  { href: "/admin/operacao", label: "Operação", icon: QrCode, tab: true, hint: "Procurar cliente e validar cupões" },
   { href: "/admin/clientes", label: "Clientes", icon: Users, roles: ["super_admin", "manager"], tab: true },
   { href: "/admin/fidelidade", label: "Fidelidade", icon: Gift, roles: ["super_admin", "manager"], tab: true },
-  { href: "/admin/barbeiros", label: "Barbeiros", icon: Scissors, roles: ["super_admin", "manager"] },
-  { href: "/admin/produtos", label: "Produtos", icon: Package, roles: ["super_admin", "manager"] },
-  { href: "/admin/categorias", label: "Categorias", icon: Tag, roles: ["super_admin", "manager"] },
-  { href: "/admin/unidades", label: "Unidades", icon: MapPin, roles: ["super_admin"] },
-  { href: "/admin/configuracoes", label: "Configurações", icon: Settings, roles: ["super_admin", "manager"] },
+  { href: "/admin/barbeiros", label: "Barbeiros", icon: Scissors, roles: ["super_admin"], hint: "Equipa, fotos e perfis" },
+  { href: "/admin/produtos", label: "Produtos", icon: Package, roles: ["super_admin", "manager"], hint: "Loja, preços e stock" },
+  { href: "/admin/categorias", label: "Categorias", icon: Tag, roles: ["super_admin", "manager"], hint: "Organizar os produtos" },
+  { href: "/admin/unidades", label: "Unidades", icon: MapPin, roles: ["super_admin"], hint: "Moradas, horários e fotos" },
+  { href: "/admin/configuracoes", label: "Configurações", icon: Settings, roles: ["super_admin"], hint: "SEO no Google e logótipo" },
 ];
 
 /** Filtra o NAV pela role do utilizador. */
