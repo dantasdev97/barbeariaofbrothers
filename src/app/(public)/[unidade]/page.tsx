@@ -111,6 +111,7 @@ export default async function UnitHome({
         locale={locale}
         services={hasLoyalty ? program.services : []}
         servicesHref="/servicos"
+        serviceLinks
       />
       <TeamSection unit={unit} barbers={barbers} t={t} />
       <LoyaltySection unit={unit} t={t} program={program} hasCard={cardState.hasCard} />

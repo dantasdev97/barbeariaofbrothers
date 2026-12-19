@@ -3,6 +3,7 @@ import { absoluteUrl } from "@/lib/utils";
 import { SERVICE_PAGES } from "@/lib/catalog/paginas-servico";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { imageUrls as allImageUrls } from "@/lib/seo";
+import { primaryProducts, productPath } from "@/lib/product-canonical";
 
 // O Next escreve `<image:loc>` sem escapar: um `&` num endereço partia o XML.
 const imageUrls = (...urls: (string | null | undefined)[]) =>
@@ -20,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // páginas para indexar.
     // Páginas de serviço: estáticas, não dependem da base de dados.
     { url: absoluteUrl("/servicos"), priority: 0.8, changeFrequency: "monthly" },
+    // Indexável e ligada do menu, mas faltava aqui.
+    { url: absoluteUrl("/programa"), priority: 0.6, changeFrequency: "monthly" },
     ...SERVICE_PAGES.map((p) => ({
       url: absoluteUrl(`/servicos/${p.slug}`),
       priority: 0.8,
@@ -71,9 +74,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         images: imageUrls(b.photo_url),
       });
     }
-    for (const p of (products ?? []) as unknown as { slug: string; image_url: string | null; units: { slug: string } }[]) {
+    // Um produto à venda nas duas casas entra uma vez só: a versão principal
+    // (as outras têm canonical para ela).
+    const productRows = (products ?? []) as unknown as { slug: string; image_url: string | null; units: { slug: string } }[];
+    for (const p of primaryProducts(productRows.map((r) => ({ ...r, unitSlug: r.units.slug })))) {
       entries.push({
-        url: absoluteUrl(`/${p.units.slug}/produtos/${p.slug}`),
+        url: absoluteUrl(productPath(p)),
         priority: 0.7,
         changeFrequency: "weekly",
         images: imageUrls(p.image_url),

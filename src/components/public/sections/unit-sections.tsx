@@ -6,10 +6,10 @@ import type { Locale } from "@/lib/i18n/config";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
 import { getUnitCatalog, type ServiceGroup } from "@/lib/catalog/servicos";
 import { pointsForItem } from "@/lib/catalog/pontos";
-import { DAY_KEYS, lisbonNow, parseAddress } from "@/lib/unit-info";
+import { DAY_KEYS, intlPhone, lisbonNow, parseAddress } from "@/lib/unit-info";
+import { SERVICE_PAGES } from "@/lib/catalog/paginas-servico";
 import { unitSecondaryMedia } from "@/lib/unit-media";
 import type { FaqItem } from "@/lib/seo";
-import { formatPhonePT } from "@/lib/utils";
 import { ContactLink } from "@/components/public/contact-link";
 import { Reveal } from "@/components/public/reveal";
 import { UnitMedia } from "@/components/public/unit-media";
@@ -69,6 +69,7 @@ export function UnitPriceList({
   id = "servicos",
   heading,
   servicesLabel,
+  serviceLinks = false,
 }: {
   unit: UnitRow;
   t: Dictionary;
@@ -84,6 +85,8 @@ export function UnitPriceList({
   servicesLabel?: string;
   /** Mantido por compatibilidade com as páginas de serviço. */
   bookLabel?: string;
+  /** Liga a cada página de serviço (/servicos/degrade, …). Só na página da unidade. */
+  serviceLinks?: boolean;
 }) {
   const catalog = getUnitCatalog(unit.slug);
   if (!catalog) return null;
@@ -131,6 +134,22 @@ export function UnitPriceList({
             >
               {servicesLabel ?? t.homeLanding.allServices}
             </Link>
+          )}
+          {serviceLinks && (
+            // Ligação interna da unidade para cada serviço em Leiria: dá ao
+            // Google o caminho e o contexto ("Degradê em Leiria") de cada página.
+            <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              {SERVICE_PAGES.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/servicos/${p.slug}`}
+                    className="inline-flex min-h-11 items-center text-[14.5px] text-muted-foreground underline decoration-border underline-offset-[5px] transition-colors duration-150 hover-fine:hover:text-foreground"
+                  >
+                    {p.h1}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </Reveal>
       </div>
@@ -231,7 +250,7 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
                   number={phone}
                   unitId={unit.id}
                   source="unit-where"
-                  aria-label={`${t.site.visit.call} ${formatPhonePT(phone)}`}
+                  aria-label={`${t.site.visit.call} ${intlPhone(phone)}`}
                   className="btn btn-sm btn-ghost"
                 >
                   <Phone className="h-4 w-4" />
@@ -252,7 +271,8 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
               )}
             </div>
             {phone && (
-              <p className="mt-4 text-[14.5px] tabular-nums text-muted-foreground">{formatPhonePT(phone)}</p>
+              // Sempre com +351, igual ao Perfil da Empresa e ao JSON-LD.
+              <p className="mt-4 text-[14.5px] tabular-nums text-muted-foreground">{intlPhone(phone)}</p>
             )}
           </div>
         </Reveal>

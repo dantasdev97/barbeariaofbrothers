@@ -147,7 +147,10 @@ export function buildPageMetadata({
       siteName: "Barbearia Of Brothers",
       locale: "pt_PT",
       type: "website",
-      ...(ogImage ? { images: [ogImageEntry(ogImage)] } : {}),
+      // Sem imagem própria, o cartão da marca: um `openGraph` definido na
+      // página substitui o do layout, e as páginas de serviço ficavam sem
+      // imagem nas partilhas.
+      images: [ogImageEntry(ogImage ?? BRAND_OG_IMAGE())],
     },
   };
 }
@@ -165,15 +168,19 @@ export function notFoundMetadata(title = "Página não encontrada"): Metadata {
   };
 }
 
+/** Preço base mais baixo de uma família de serviço entre as duas unidades. */
+export function minBasePrice(family: Parameters<typeof basePrice>[1]): number | null {
+  const prices = ["leiria-centro", "vale-de-lobos"]
+    .map((s) => getUnitCatalog(s))
+    .filter((c): c is UnitCatalog => Boolean(c))
+    .map((c) => basePrice(c, family))
+    .filter((p): p is number => typeof p === "number");
+  return prices.length ? Math.min(...prices) : null;
+}
+
 /** "Degradê 15 €, corte 13 €. " — o mais barato entre as unidades, do catálogo. */
 function homePriceLine(): string {
-  const catalogs = ["leiria-centro", "vale-de-lobos"]
-    .map((s) => getUnitCatalog(s))
-    .filter((c): c is UnitCatalog => Boolean(c));
-  const min = (family: Parameters<typeof basePrice>[1]) => {
-    const prices = catalogs.map((c) => basePrice(c, family)).filter((p): p is number => typeof p === "number");
-    return prices.length ? Math.min(...prices) : null;
-  };
+  const min = minBasePrice;
   const parts = [
     ["Degradê", min("degrade")],
     ["corte", min("corte-tradicional")],
@@ -304,8 +311,11 @@ export function buildUnitHomeDescription(unit: UnitRow): string {
  * fazia as redes recortarem-nas mal.
  */
 function ogImageEntry(url: string) {
-  return url.includes("/api/og/") ? { url, width: 1200, height: 630 } : { url };
+  return /\/api\/og\/|\/opengraph-image/.test(url) ? { url, width: 1200, height: 630 } : { url };
 }
+
+/** Cartão de partilha da marca (`src/app/opengraph-image.tsx`). */
+const BRAND_OG_IMAGE = () => absoluteUrl("/opengraph-image");
 
 export function buildUnitMetadata(unit: UnitRow, page?: PageSeo): Metadata {
   const title = page?.title ?? unit.seo?.title ?? buildUnitHomeTitle(unit);

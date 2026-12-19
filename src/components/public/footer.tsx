@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { UnitRow } from "@/types/database.types";
-import { formatPhonePT } from "@/lib/utils";
 import { getServerI18n } from "@/lib/i18n/server";
-import { summarizeHours, unitNumber } from "@/lib/unit-info";
+import { summarizeHours, unitNumber, intlPhone } from "@/lib/unit-info";
 import { ContactLink } from "@/components/public/contact-link";
 import { LanguageSwitcher } from "@/components/public/language-switcher";
 
@@ -81,9 +80,9 @@ export async function Footer({ unit = null, units = [], bar = false }: Props) {
             const hours = summarizeHours(u.hours, t.contato.daysShort);
             return (
               <div key={u.id}>
-                <h2 className="eyebrow !text-white/45">
+                <p className="eyebrow !text-white/45">
                   {t.footer.unitLabel} {unitNumber(u)}
-                </h2>
+                </p>
                 <address className="mt-4 space-y-1.5 text-[15px] not-italic leading-relaxed text-white/75">
                   {u.address && <p>{u.address}</p>}
                   {phone && (
@@ -95,7 +94,7 @@ export async function Footer({ unit = null, units = [], bar = false }: Props) {
                         source="footer"
                         className="tabular-nums transition-colors duration-150 hover-fine:hover:text-white"
                       >
-                        {formatPhonePT(phone)}
+                        {intlPhone(phone)}
                       </ContactLink>
                     </p>
                   )}
@@ -107,7 +106,7 @@ export async function Footer({ unit = null, units = [], bar = false }: Props) {
         </div>
 
         <nav aria-label={t.footer.navigate}>
-          <h2 className="eyebrow !text-white/45">{t.footer.navigate}</h2>
+          <p className="eyebrow !text-white/45">{t.footer.navigate}</p>
           <ul className="mt-3">
             {nav.map((l) => (
               <li key={l.href + l.label}>
@@ -120,7 +119,7 @@ export async function Footer({ unit = null, units = [], bar = false }: Props) {
         </nav>
 
         <div>
-          <h2 className="eyebrow !text-white/45">{t.footer.social}</h2>
+          <p className="eyebrow !text-white/45">{t.footer.social}</p>
           <ul className="mt-3">
             {socials.map((s) => (
               <li key={s.href}>

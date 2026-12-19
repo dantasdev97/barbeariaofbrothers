@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { TrackedLink } from "@/components/public/tracked-link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { BarberRow, UnitRow } from "@/types/database.types";
 import { getAllUnits, getBarbersByUnit, getLoyaltyUnits } from "@/lib/data";
@@ -168,8 +169,10 @@ export default async function HomePage() {
                 const label = `${t.header.unitLabel} ${unitNumber(unit)}`;
                 return (
                   <li key={unit.id} className="rise" style={i(3 + n)}>
-                    <Link
+                    <TrackedLink
                       href={`/${unit.slug}`}
+                      event="unit_select"
+                      params={{ unit: unit.slug, source: "home-card" }}
                       aria-label={`${label} — ${short}. ${unit.address ?? ""}`}
                       className="surface group block overflow-hidden p-2.5 transition-transform duration-200 ease-out-strong active:scale-[0.985]"
                     >
@@ -211,7 +214,7 @@ export default async function HomePage() {
                           </li>
                         ))}
                       </ul>
-                    </Link>
+                    </TrackedLink>
                   </li>
                 );
               })}

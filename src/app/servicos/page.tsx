@@ -10,7 +10,9 @@ import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
   buildServicesItemListJsonLd,
+  minBasePrice,
 } from "@/lib/seo";
+import { formatEuro } from "@/lib/catalog/servicos";
 import { SiteFooter, SiteHeader } from "@/components/public/site-chrome";
 import { UnitPriceList, euroFormatter } from "@/components/public/sections/unit-sections";
 import { ServiceTiles } from "@/components/public/sections/service-sections";
@@ -35,6 +37,17 @@ export default async function ServicosPage() {
   );
   const t = dictionaries.pt;
   const fmt = euroFormatter("pt");
+
+  // Resposta direta a "quanto custa um corte masculino em Leiria?", com os
+  // preços reais do catálogo: é a frase que o Google e os motores de IA citam.
+  const cut = minBasePrice("corte-tradicional");
+  const fade = minBasePrice("degrade");
+  const beard = minBasePrice("barba");
+  const priceAnswer = cut
+    ? `Um corte masculino na Of Brothers custa desde ${formatEuro(cut)}${
+        fade ? `, o degradê desde ${formatEuro(fade)}` : ""
+      }${beard ? ` e a barba desde ${formatEuro(beard)}` : ""}.`
+    : null;
 
   const jsonLd = [
     buildBreadcrumbJsonLd([
@@ -72,6 +85,7 @@ export default async function ServicosPage() {
               Serviços e preços
             </h1>
             <p className="rise lead mt-5 max-w-2xl" style={{ "--i": 1 } as React.CSSProperties}>
+              {priceAnswer && <>{priceAnswer} </>}
               Degradê, corte tradicional, barba e barboterapia nas duas barbearias Of Brothers em
               Leiria. Cada unidade tem o seu preçário: abaixo estão os dois, tal como aparecem no Buk.
             </p>

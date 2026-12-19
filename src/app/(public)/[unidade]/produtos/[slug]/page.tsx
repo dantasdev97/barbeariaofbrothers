@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
-import { getProductBySlug, getProductsByUnit, getUnitBySlug } from "@/lib/data";
+import { getAllUnits, getProductBySlug, getProductsByUnit, getUnitBySlug } from "@/lib/data";
+import { primaryProduct, productPath } from "@/lib/product-canonical";
 import {
   buildBreadcrumbJsonLd,
   buildUnitMetadata,
@@ -30,13 +31,26 @@ export async function generateMetadata({
   if (!unit) return notFoundMetadata("Unidade não encontrada");
   const p = await getProductBySlug(unit.id, slug);
   if (!p) return notFoundMetadata("Produto não encontrado");
+
+  // O mesmo produto na outra casa: o canonical aponta para a versão principal.
+  const units = await getAllUnits();
+  const all = (
+    await Promise.all(
+      units.map(async (u) =>
+        (await getProductsByUnit(u.id)).map((x) => ({ unitSlug: u.slug, slug: x.slug, image_url: x.image_url })),
+      ),
+    )
+  ).flat();
+  const self = { unitSlug: unit.slug, slug: p.slug, image_url: p.image_url };
+  const primary = primaryProduct(self, all);
+
   return buildUnitMetadata(unit, {
     title: p.seo_title ?? buildUnitPageTitle(p.name, unit),
     description:
       p.seo_description ??
       p.description ??
       `${p.name} — à venda na Barbearia Of Brothers em Leiria.`,
-    path: `/${unit.slug}/produtos/${p.slug}`,
+    path: productPath(primary),
     ogImage: p.image_url ?? undefined,
   });
 }
