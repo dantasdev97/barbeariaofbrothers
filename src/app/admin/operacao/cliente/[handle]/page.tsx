@@ -10,7 +10,9 @@ import {
   getClientByHandle,
   getRecentTransactions,
 } from "@/lib/loyalty/queries";
-import { OperacaoCliente } from "./operacao-cliente";
+import { getReviewLinks } from "@/lib/review-links";
+import { intlDigits } from "@/lib/unit-info";
+import { OperacaoCliente, type ReviewAskData } from "./operacao-cliente";
 
 export const dynamic = "force-dynamic";
 
@@ -58,12 +60,31 @@ export default async function ClienteOperacaoPage({
     [unidade ?? null, profile.unit_id, client.unit_id].find(inScope) ??
     allowedUnits[0].id;
 
-  const [balance, transactions, services, rewards] = await Promise.all([
+  const operatingUnit = allowedUnits.find((u) => u.id === operatingUnitId)!;
+  const [balance, transactions, services, rewards, reviewLinks] = await Promise.all([
     getClientBalance(client.id, operatingUnitId),
     getRecentTransactions(client.id, operatingUnitId, 5),
     getActiveServices(operatingUnitId),
     getActiveRewards(operatingUnitId),
+    // Nunca deixa a ficha sem abrir: sem link, o pedido de avaliação não aparece.
+    getReviewLinks([operatingUnit]).catch(() => ({}) as Awaited<ReturnType<typeof getReviewLinks>>),
   ]);
+
+  const link = reviewLinks[operatingUnitId];
+  const firstName = client.name.trim().split(/\s+/)[0] ?? "";
+  const review: ReviewAskData | null = link
+    ? {
+        url: link.url,
+        qr: link.qr,
+        unitName: operatingUnit.name,
+        whatsappHref: client.phone
+          ? `https://wa.me/${intlDigits(client.phone)}?text=${encodeURIComponent(
+              `Olá ${firstName}! Obrigado pela visita à ${operatingUnit.name}. ` +
+                `Se gostou, deixe-nos uma avaliação no Google — ajuda-nos muito: ${link.url}`,
+            )}`
+          : null,
+      }
+    : null;
 
   return (
     <OperacaoCliente
@@ -75,6 +96,8 @@ export default async function ClienteOperacaoPage({
       transactions={transactions}
       services={services}
       rewards={rewards}
+      review={review}
+      canSetReviewLink={profile.role === "super_admin"}
     />
   );
 }

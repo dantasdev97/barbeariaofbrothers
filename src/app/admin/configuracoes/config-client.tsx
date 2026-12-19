@@ -11,7 +11,9 @@ import {
   Info,
   RotateCcw,
   Settings2,
+  Star,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 import Image from "next/image";
 import type { UnitRow } from "@/types/database.types";
@@ -146,12 +148,15 @@ export type UnitSeoAuto = {
   description: string;
   /** Endereço canónico da página da unidade. */
   url: string;
+  /** Link de avaliação que a Places API encontrou (sem nada colado). */
+  review: string | null;
 };
 
 type Draft = {
   logoUrl: string | null;
   seoTitle: string;
   seoDescription: string;
+  reviewUrl: string;
 };
 
 /** Limites do que o Google mostra sem cortar (ver `TITLE_MAX` em `lib/seo`). */
@@ -256,6 +261,7 @@ function UnitCard({ unit: u, auto }: { unit: UnitRow; auto: UnitSeoAuto }) {
     logoUrl: u.logo_url ?? null,
     seoTitle: u.seo?.title ?? "",
     seoDescription: u.seo?.description ?? "",
+    reviewUrl: u.socials?.google_review ?? "",
   };
   const [saved, setSaved] = useState<Draft>(initial);
   const [draft, setDraft] = useState<Draft>(initial);
@@ -272,7 +278,12 @@ function UnitCard({ unit: u, auto }: { unit: UnitRow; auto: UnitSeoAuto }) {
   const dirty =
     draft.logoUrl !== saved.logoUrl ||
     draft.seoTitle !== saved.seoTitle ||
-    draft.seoDescription !== saved.seoDescription;
+    draft.seoDescription !== saved.seoDescription ||
+    draft.reviewUrl !== saved.reviewUrl;
+  const review = draft.reviewUrl.trim();
+  // Vai parar a um QR que os clientes leem: só https.
+  const reviewInvalid = review !== "" && !/^https:\/\/\S+$/i.test(review);
+  const hasReview = Boolean(review || auto.review);
   // Só se avisa sobre texto escrito à mão: o automático é da responsabilidade
   // do código, e um aviso aqui empurraria a pessoa a personalizar.
   const titleFit = fit(title.length, TITLE_RANGE);
@@ -306,7 +317,11 @@ function UnitCard({ unit: u, auto }: { unit: UnitRow; auto: UnitSeoAuto }) {
           logo_url: next.logoUrl,
           banner_url: u.banner_url,
           hours: u.hours,
-          socials: u.socials,
+          // Mantém instagram/facebook/tiktok; só o link de avaliação muda aqui.
+          socials: {
+            ...(u.socials ?? {}),
+            google_review: next.reviewUrl.trim() || undefined,
+          },
           // Mantém o resto do `seo` (ex.: `og_image`): antes era substituído
           // por inteiro e a imagem de partilha perdia-se ao gravar aqui.
           seo: {
@@ -385,6 +400,7 @@ function UnitCard({ unit: u, auto }: { unit: UnitRow; auto: UnitSeoAuto }) {
                 {issue}
               </Chip>
             )}
+            {!hasReview && <Chip tone="warn">Sem link de avaliação</Chip>}
             {dirty && <Chip tone="dirty">Por guardar</Chip>}
           </span>
         </span>
@@ -505,6 +521,56 @@ function UnitCard({ unit: u, auto }: { unit: UnitRow; auto: UnitSeoAuto }) {
             </section>
 
             <section>
+              <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <Star className="h-3.5 w-3.5" />
+                Avaliações no Google
+              </h3>
+              <Label htmlFor={`review-${u.id}`} className="text-sm font-medium">
+                Link de avaliação
+              </Label>
+              <Input
+                id={`review-${u.id}`}
+                className="mt-1.5"
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                spellCheck={false}
+                value={draft.reviewUrl}
+                placeholder={auto.review ?? "https://g.page/r/…/review"}
+                aria-invalid={reviewInvalid || undefined}
+                aria-describedby={`review-help-${u.id}`}
+                onChange={(e) => update({ reviewUrl: e.target.value })}
+              />
+              {/* Validação animada: a mensagem abre por baixo do campo. */}
+              <div
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-300 ease-drawer",
+                  reviewInvalid ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                )}
+              >
+                <p className="min-h-0 overflow-hidden pt-1.5 text-[13px] text-red-600" role="alert">
+                  {reviewInvalid && "O link tem de começar por https://"}
+                </p>
+              </div>
+              <p id={`review-help-${u.id}`} className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+                {review
+                  ? "É este link que o QR da Operação abre."
+                  : auto.review
+                  ? "Encontrado automaticamente no Google. Só precisa de colar um se este não abrir a janela certa."
+                  : "No Perfil da Empresa no Google: Pedir avaliações → copiar o link, e colá-lo aqui."}
+              </p>
+              {hasReview && (
+                <Link
+                  href={`/admin/operacao/avaliacao?unidade=${u.id}`}
+                  className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand"
+                >
+                  Ver o QR do balcão
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              )}
+            </section>
+
+            <section>
               <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Logótipo
               </h3>
@@ -532,7 +598,7 @@ function UnitCard({ unit: u, auto }: { unit: UnitRow; auto: UnitSeoAuto }) {
               <Button
                 type="button"
                 onClick={save}
-                disabled={!dirty || pending}
+                disabled={!dirty || pending || reviewInvalid}
                 className="min-w-28 bg-brand text-primary-foreground hover:bg-brand-hover"
               >
                 {pending ? (
@@ -564,7 +630,7 @@ export function ConfigClient({
     <div>
       <PageHeader
         title="Configurações"
-        description="Como cada unidade aparece no Google, e o logótipo."
+        description="Como cada unidade aparece no Google: pesquisa, avaliações e logótipo."
       />
 
       <div className="mb-10 space-y-3">

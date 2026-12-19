@@ -57,7 +57,7 @@ export function ScrollChrome() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 md:hidden">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 md:hidden print:hidden">
         <div className="h-[env(safe-area-inset-top)] bg-background/80 backdrop-blur-xl backdrop-saturate-150" />
         <button
           type="button"
@@ -82,7 +82,7 @@ export function ScrollChrome() {
         aria-hidden={!far}
         aria-label="Voltar ao topo"
         className={cn(
-          "fixed right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-bg-surface/90 text-foreground shadow-lg shadow-black/10 backdrop-blur-xl",
+          "fixed right-4 z-30 flex h-11 w-11 print:hidden items-center justify-center rounded-full border border-border/70 bg-bg-surface/90 text-foreground shadow-lg shadow-black/10 backdrop-blur-xl",
           "bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:right-6 md:bottom-6",
           "transition-[opacity,transform] duration-200 ease-out-strong active:scale-90",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50",

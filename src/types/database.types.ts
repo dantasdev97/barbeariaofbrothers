@@ -23,6 +23,11 @@ export type Socials = {
   instagram?: string;
   facebook?: string;
   tiktok?: string;
+  /**
+   * Link "Pedir avaliações" do Perfil da Empresa no Google (ex.:
+   * `https://g.page/r/…/review`). Vazio = o que a Places API encontrar.
+   */
+  google_review?: string;
 };
 
 export type SeoMeta = {
