@@ -155,6 +155,16 @@
   --sidebar-ring: #F39200;
 }
 
+/* ── Admin: cantos mais contidos ──
+ * O site público usa `--radius: 1rem`, e no painel isso dava botões de 16px
+ * e cartões de quase 29px — mole demais para uma ferramenta de trabalho.
+ * Com 0.5rem a escala fica lg 8px · xl 11px · 2xl 14px. No `:root` (e não só
+ * no `.admin`) para apanhar também diálogos e menus, que abrem num portal
+ * fora do wrapper. */
+:root:has(.admin) {
+  --radius: 0.5rem;
+}
+
 /* ── Admin light theme (admin area, uses .admin class on wrapper) ── */
 .admin {
   --bg: #ffffff;

@@ -120,7 +120,7 @@ export function MetricCard({
         // Compacto no telemóvel, para caberem dois por linha: a pergunta "como
         // está a correr?" responde-se com os quatro números à vista, sem
         // scroll. Antes cada cartão ocupava a largura toda.
-        "relative flex h-full flex-col overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface p-4 sm:p-5",
+        "relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-bg-surface p-4 sm:p-5",
         "transition-[border-color,box-shadow] duration-200 ease-out-strong",
         "hover-fine:hover:border-brand/30 hover-fine:hover:shadow-premium",
         className,

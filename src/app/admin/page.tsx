@@ -128,7 +128,7 @@ export default async function AdminDashboard({
           // criar um barbeiro não é o que se vem fazer à dashboard.
           <Link
             href="/admin/barbeiros"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-[13px] font-medium text-foreground transition-[background-color,transform] duration-150 ease-out-strong hover-fine:hover:bg-border active:scale-[0.96]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-muted px-3.5 text-[13px] font-medium text-foreground transition-[background-color,transform] duration-150 ease-out-strong hover-fine:hover:bg-border active:scale-[0.96]"
           >
             <Plus aria-hidden className="h-3.5 w-3.5" /> Barbeiro
           </Link>

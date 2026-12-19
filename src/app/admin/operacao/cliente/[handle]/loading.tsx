@@ -10,8 +10,8 @@ export default function Loading() {
   return (
     <div aria-busy="true" aria-label="A abrir o cartão do cliente" className="mx-auto max-w-md">
       <div className={`${block} mb-3 h-6 w-28`} />
-      <div className="mb-4 rounded-[24px] border border-border/70 bg-bg-surface p-5">
-        <div className={`${block} mb-4 h-8 w-40 rounded-full`} />
+      <div className="mb-4 rounded-2xl border border-border/70 bg-bg-surface p-5">
+        <div className={`${block} mb-4 h-8 w-40 rounded-lg`} />
         <div className="flex items-center gap-3">
           <div className={`${block} h-14 w-14 rounded-full`} />
           <div className="flex-1 space-y-2">
@@ -22,10 +22,10 @@ export default function Loading() {
         <div className={`${block} mt-5 h-12 w-32`} />
         <div className={`${block} mt-4 h-1.5 w-full rounded-full`} />
       </div>
-      <div className={`${block} mb-4 h-[50px] w-full rounded-[14px]`} />
+      <div className={`${block} mb-4 h-[50px] w-full rounded-lg`} />
       <div className="space-y-2">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className={`${block} h-[60px] w-full rounded-[16px]`} />
+          <div key={i} className={`${block} h-[60px] w-full rounded-lg`} />
         ))}
       </div>
     </div>

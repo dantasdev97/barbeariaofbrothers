@@ -384,7 +384,7 @@ export function Scanner() {
       />
 
       {!native && (
-        <div className="relative overflow-hidden rounded-[24px] bg-[#0b0b0c] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.6)]">
+        <div className="relative overflow-hidden rounded-2xl bg-[#0b0b0c] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.6)]">
           <video
             ref={videoRef}
             className="aspect-square w-full object-cover"
@@ -439,7 +439,7 @@ export function Scanner() {
           <Button
             onClick={start}
             disabled={loading}
-            className="h-14 flex-1 rounded-[16px] bg-brand text-[15px] font-semibold text-[#0e0a07] transition-transform duration-150 ease-out-strong hover:bg-brand-hover active:scale-[0.97]"
+            className="h-14 flex-1 rounded-lg bg-brand text-[15px] font-semibold text-[#0e0a07] transition-transform duration-150 ease-out-strong hover:bg-brand-hover active:scale-[0.97]"
           >
             {loading ? (
               <>
@@ -456,7 +456,7 @@ export function Scanner() {
           <Button
             variant="outline"
             onClick={stop}
-            className="h-14 flex-1 rounded-[16px] text-[15px] transition-transform duration-150 ease-out-strong active:scale-[0.97]"
+            className="h-14 flex-1 rounded-lg text-[15px] transition-transform duration-150 ease-out-strong active:scale-[0.97]"
           >
             Parar
           </Button>
@@ -484,7 +484,7 @@ export function Scanner() {
 
       <form
         onSubmit={submitManual}
-        className="mt-6 space-y-2 rounded-[20px] border border-border/70 bg-bg-surface p-4"
+        className="mt-6 space-y-2 rounded-2xl border border-border/70 bg-bg-surface p-4"
       >
         <label className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           <KeyRound className="h-3.5 w-3.5" /> Entrada manual

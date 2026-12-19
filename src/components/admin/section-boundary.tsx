@@ -37,7 +37,7 @@ function SectionError(
       <button
         type="button"
         onClick={() => unstable_retry()}
-        className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border bg-background px-3.5 text-[13px] font-medium transition-[background-color,transform] duration-150 ease-out-strong hover-fine:hover:bg-bg-surface active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-[13px] font-medium transition-[background-color,transform] duration-150 ease-out-strong hover-fine:hover:bg-bg-surface active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
       >
         <RotateCw aria-hidden className="h-3.5 w-3.5" />
         Tentar de novo

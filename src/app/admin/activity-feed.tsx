@@ -84,7 +84,7 @@ function Thumb({ item }: { item: ActivityItem }) {
           src={item.imageUrl}
           alt=""
           loading="lazy"
-          className="h-10 w-10 rounded-[10px] bg-background object-cover"
+          className="h-10 w-10 rounded-lg bg-background object-cover"
         />
         {item.intent && (
           <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-bg-surface">
@@ -99,7 +99,7 @@ function Thumb({ item }: { item: ActivityItem }) {
     <div
       aria-hidden
       className={cn(
-        "flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]",
+        "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
         item.intent
           ? "bg-emerald-500/12 text-emerald-600"
           : "bg-background text-muted-foreground",
@@ -242,7 +242,7 @@ export function ActivityFeed({
     <section
       aria-labelledby="atividade-recente"
       className={cn(
-        "overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface",
+        "overflow-hidden rounded-2xl border border-border/70 bg-bg-surface",
         className,
       )}
     >
@@ -267,7 +267,7 @@ export function ActivityFeed({
                 scroll={false}
                 aria-current={active ? "true" : undefined}
                 className={cn(
-                  "inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-medium",
+                  "inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-[12.5px] font-medium",
                   "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95]",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                   active
