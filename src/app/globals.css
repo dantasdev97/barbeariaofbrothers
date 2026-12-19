@@ -670,6 +670,37 @@
     animation: glyph-beam 2400ms var(--ease-in-out-strong) infinite;
   }
 
+  /* Botão central da tab bar (scanner). O anel da cor da barra "recorta-o"
+   * da barra, como se estivesse pousado por cima dela. */
+  .tab-scan {
+    isolation: isolate;
+    background:
+      radial-gradient(110% 110% at 28% 18%, #ffc061 0%, transparent 58%),
+      linear-gradient(150deg, #ff9f1c 0%, #f39200 55%, #e07800 100%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.45) inset,
+      0 0 0 5px var(--bg-surface),
+      0 12px 22px -8px rgba(224, 120, 0, 0.75);
+  }
+  .tab-scan-active {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.45) inset,
+      0 0 0 5px var(--bg-surface),
+      0 0 0 7px rgba(243, 146, 0, 0.35),
+      0 12px 22px -8px rgba(224, 120, 0, 0.75);
+  }
+  /* Três ondas ao entrar, e para: chama a atenção sem pulsar para sempre. */
+  .tab-scan-halo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 9999px;
+    border: 2px solid rgba(243, 146, 0, 0.55);
+    opacity: 0;
+    animation: scan-halo 1800ms var(--ease-out-strong) 700ms 3;
+    pointer-events: none;
+  }
+
   /* Botão de serviço na Operação: a barra que se esgota é o tempo para
    * desfazer. `scaleX` no compositor, com a duração vinda do JS. */
   .undo-countdown {
@@ -687,6 +718,10 @@
   50%  { transform: translateY(13px); opacity: 1; }
   65%  { opacity: 0; }
   100% { transform: translateY(13px); opacity: 0; }
+}
+@keyframes scan-halo {
+  0%   { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.75); opacity: 0; }
 }
 @keyframes undo-countdown {
   from { transform: scaleX(1); }
@@ -730,7 +765,8 @@
    * Os cantos da moldura ficam à vista, opacos — continuam a dizer onde pôr o
    * QR, que é a única coisa que aqui é informação e não decoração. */
   .scan-beam,
-  .scan-glyph-beam {
+  .scan-glyph-beam,
+  .tab-scan-halo {
     display: none !important;
   }
   .scan-cta::after {
