@@ -128,7 +128,9 @@ export function UnitForm({ initial, onSuccess }: Props) {
           hero_video_url: heroVideoUrl || null,
           hero_media: heroMedia,
           gallery,
+          // Mantém o resto do `seo` (ex.: `og_image`), que este formulário não edita.
           seo: {
+            ...(initial?.seo ?? {}),
             title: seoTitle.trim() || undefined,
             description: seoDescription.trim() || undefined,
           },
