@@ -17,7 +17,14 @@ import {
 } from "@/components/ui/select";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { Stepper, type WizardStep } from "@/components/admin/stepper";
-import { Section, Field, Toggle } from "@/components/admin/form-bits";
+import {
+  Field,
+  Section,
+  SHEET_SECTION,
+  Toggle,
+  useStepScrollTop,
+  WIZARD_FOOTER,
+} from "@/components/admin/form-bits";
 import { saveBarber } from "@/lib/admin-actions";
 import { slugify } from "@/lib/utils";
 
@@ -37,6 +44,7 @@ export function BarberForm({ initial, units, onSuccess }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [step, setStep] = useState(0);
+  const formRef = useStepScrollTop(step);
 
   const [unitId, setUnitId] = useState(initial?.unit_id ?? units[0]?.id ?? "");
   const [name, setName] = useState(initial?.name ?? "");
@@ -125,15 +133,15 @@ export function BarberForm({ initial, units, onSuccess }: Props) {
   const isLast = step === STEPS.length - 1;
 
   return (
-    <form onSubmit={onFormSubmit} className="space-y-5">
+    <form ref={formRef} onSubmit={onFormSubmit} className="space-y-5">
       <Stepper steps={STEPS} current={step} onStepClick={jumpTo} />
 
       {step === 0 && (
-        <Section icon={<User className="h-4 w-4 text-brand" />} title="Barbeiro">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <Section className={SHEET_SECTION} icon={<User className="h-4 w-4 text-brand" />} title="Barbeiro">
+          <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-4 sm:grid-cols-2">
             <Field id="unit" label="Unidade *">
               <Select value={unitId} onValueChange={(v) => setUnitId(v ?? "")}>
-                <SelectTrigger id="unit">
+                <SelectTrigger id="unit" className="h-10 w-full">
                   <SelectValue placeholder="Selecionar unidade">
                     {(v: string) => units.find((u) => u.id === v)?.name ?? ""}
                   </SelectValue>
@@ -147,7 +155,7 @@ export function BarberForm({ initial, units, onSuccess }: Props) {
                 </SelectContent>
               </Select>
             </Field>
-            <Field id="order" label="Ordem de exibição">
+            <Field id="order" label="Ordem">
               <Input
                 id="order"
                 type="number"
@@ -213,7 +221,7 @@ export function BarberForm({ initial, units, onSuccess }: Props) {
       )}
 
       {step === 1 && (
-        <Section
+        <Section className={SHEET_SECTION}
           icon={<Link2 className="h-4 w-4 text-brand" />}
           title="Redes & agendamento"
         >
@@ -240,7 +248,7 @@ export function BarberForm({ initial, units, onSuccess }: Props) {
       )}
 
       {step === 2 && (
-        <Section
+        <Section className={SHEET_SECTION}
           icon={<SlidersHorizontal className="h-4 w-4 text-brand" />}
           title="Estado & revisão"
         >
@@ -259,7 +267,7 @@ export function BarberForm({ initial, units, onSuccess }: Props) {
         </Section>
       )}
 
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className={WIZARD_FOOTER}>
         <Button
           type="button"
           variant="ghost"

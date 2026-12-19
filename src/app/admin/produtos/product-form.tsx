@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, Search, SlidersHorizontal, Tag } from "lucide-react";
@@ -22,7 +22,15 @@ import {
 import { ImageUpload } from "@/components/admin/image-upload";
 import { GooglePreview } from "@/components/admin/google-preview";
 import { Stepper, type WizardStep } from "@/components/admin/stepper";
-import { Section, Field, Toggle, CharCounter } from "@/components/admin/form-bits";
+import {
+  CharCounter,
+  Field,
+  SHEET_SECTION,
+  Section,
+  Toggle,
+  WIZARD_FOOTER,
+  useStepScrollTop,
+} from "@/components/admin/form-bits";
 import { saveProduct } from "@/lib/admin-actions";
 import { slugify, formatPrice, formatPriceOrAsk, cn } from "@/lib/utils";
 
@@ -61,14 +69,7 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
   const isNew = !initial;
   const [pending, startTransition] = useTransition();
   const [step, setStep] = useState(0);
-  const formRef = useRef<HTMLFormElement>(null);
-  // Passo novo começa do topo: sem isto, "Seguinte" no fundo de um passo
-  // comprido abria o seguinte a meio.
-  useEffect(() => {
-    formRef.current
-      ?.closest("[data-slot=dialog-content]")
-      ?.scrollTo({ top: 0, behavior: "smooth" });
-  }, [step]);
+  const formRef = useStepScrollTop(step);
 
   const [unitIds, setUnitIds] = useState<string[]>(
     initial ? [initial.unit_id] : units[0] ? [units[0].id] : [],
@@ -493,10 +494,7 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
         </Section>
       )}
 
-      {/* Os botões do passo ficam presos ao fundo da folha: no telemóvel o
-       * primeiro passo é mais alto do que o ecrã e "Seguinte" ficava fora
-       * de vista. */}
-      <div className="sticky bottom-0 z-10 -mx-5 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-2 border-t border-border/70 bg-popover/90 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-1 sm:pb-0 sm:backdrop-blur-none">
+      <div className={WIZARD_FOOTER}>
         <Button
           type="button"
           variant="ghost"
@@ -515,13 +513,6 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
     </form>
   );
 }
-
-/**
- * Dentro da folha do telemóvel o cartão da secção era um cartão dentro de
- * outro, com o título a repetir o nome do passo que o indicador já mostra.
- */
-const SHEET_SECTION =
-  "max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:[&>[data-section-head]]:hidden";
 
 function Summary({ label, value }: { label: string; value: string }) {
   return (

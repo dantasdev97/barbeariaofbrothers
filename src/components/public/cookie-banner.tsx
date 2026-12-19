@@ -1,35 +1,60 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { useT } from "@/components/public/locale-provider";
 
 const KEY = "cookie_consent";
+const EVENT = "cookie-consent-change";
+type Consent = "accepted" | "rejected";
+
+/**
+ * A escolha guardada, lida com `useSyncExternalStore`: o servidor não tem
+ * localStorage e responde "ainda não sei" (banner escondido); o cliente lê
+ * a escolha logo na hidratação, sem um render extra dentro de um efeito.
+ */
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(EVENT, onChange);
+  };
+}
+function readConsent(): Consent | null {
+  try {
+    return localStorage.getItem(KEY) as Consent | null;
+  } catch {
+    return null;
+  }
+}
 
 export function CookieBanner() {
   const { t } = useT();
-  const [consent, setConsent] = useState<"accepted" | "rejected" | null>(null);
-  const [visible, setVisible] = useState(false);
+  const stored = useSyncExternalStore<Consent | null | "unknown">(
+    subscribe,
+    readConsent,
+    () => "unknown",
+  );
+  // A escolha desta visita vale mesmo que o storage esteja bloqueado.
+  const [choice, setChoice] = useState<Consent | null>(null);
+  const consent = choice ?? (stored === "unknown" ? null : stored);
+  const visible = !choice && stored === null;
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
-  useEffect(() => {
-    const stored = localStorage.getItem(KEY) as "accepted" | "rejected" | null;
-    if (stored) setConsent(stored);
-    else setVisible(true);
-  }, []);
-
-  function accept() {
-    localStorage.setItem(KEY, "accepted");
-    setConsent("accepted");
-    setVisible(false);
+  function decide(value: Consent) {
+    setChoice(value);
+    try {
+      localStorage.setItem(KEY, value);
+      window.dispatchEvent(new Event(EVENT));
+    } catch {
+      // storage bloqueado: fica só para esta visita
+    }
   }
 
-  function reject() {
-    localStorage.setItem(KEY, "rejected");
-    setConsent("rejected");
-    setVisible(false);
-  }
+  const accept = () => decide("accepted");
+  const reject = () => decide("rejected");
 
   return (
     <>

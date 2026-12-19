@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/select";
 import { Field } from "@/components/admin/form-bits";
 import { createBarberAccess, createStaffUser } from "@/lib/staff-actions";
-import type { ProfileRole } from "@/types/database.types";
 
 type UnitLite = { id: string; name: string; slug: string };
 
@@ -98,7 +97,7 @@ export function AccessDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent sheet>
         <DialogHeader>
           <DialogTitle>
             {target?.mode === "barber"
@@ -121,7 +120,7 @@ export function AccessDialog({
                   value={role}
                   onValueChange={(v) => setRole((v as "manager" | "super_admin") ?? "manager")}
                 >
-                  <SelectTrigger id="role">
+                  <SelectTrigger id="role" className="h-10 w-full">
                     <SelectValue>
                       {(v: string) => ROLE_LABEL[(v as "manager" | "super_admin")] ?? ""}
                     </SelectValue>
@@ -136,7 +135,7 @@ export function AccessDialog({
               {role === "manager" && (
                 <Field id="unit" label="Unidade *">
                   <Select value={unitId} onValueChange={(v) => setUnitId(v ?? "")}>
-                    <SelectTrigger id="unit">
+                    <SelectTrigger id="unit" className="h-10 w-full">
                       <SelectValue placeholder="Selecionar unidade">
                         {(v: string) => units.find((u) => u.id === v)?.name ?? ""}
                       </SelectValue>

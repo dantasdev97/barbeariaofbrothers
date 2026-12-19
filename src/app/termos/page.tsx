@@ -117,7 +117,7 @@ export default function TermosPage() {
               são meramente ilustrativas — a apresentação final pode variar ligeiramente.
             </p>
             <p className="mt-3">
-              O site é disponibilizado "tal como está". Não nos responsabilizamos por danos
+              O site é disponibilizado “tal como está”. Não nos responsabilizamos por danos
               diretos ou indiretos resultantes da utilização ou impossibilidade de utilização
               do site, salvo em caso de dolo ou negligência grave da nossa parte.
             </p>
