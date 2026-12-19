@@ -190,3 +190,15 @@ export function dailySeries<T>(
   }
   return buckets;
 }
+
+/**
+ * Variação face ao período anterior, em %. `null` quando não há base de
+ * comparação (o anterior foi zero) — "+∞%" não diz nada a ninguém.
+ *
+ * Vive aqui, e não no `MetricCard`: esse ficheiro é "use client", e o
+ * servidor não pode chamar funções de um módulo de cliente.
+ */
+export function percentDelta(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}

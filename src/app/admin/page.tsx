@@ -23,12 +23,12 @@ import {
   dailySeries,
   dayKey,
   dayStartISO,
+  percentDelta,
   resolveRange,
   shiftDayKey,
   TZ,
   type DateRange,
 } from "@/lib/date-range";
-import { percentDelta } from "@/components/admin/metric-card";
 import { staggerIndex } from "@/lib/motion";
 import type { EventType } from "@/types/database.types";
 import {
@@ -155,7 +155,7 @@ export default async function AdminDashboard({
       {/* Ordem no telemóvel: marcações (o que interessa ao negócio) →
        * actividade → páginas. No desktop a actividade ocupa a coluna larga e
        * as outras duas empilham à direita. */}
-      <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr] xl:items-start">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.7fr_1fr] xl:items-start">
         <div className="min-w-0 xl:col-start-2 xl:row-start-1">
           <SectionBoundary label="as marcações">
             <Suspense

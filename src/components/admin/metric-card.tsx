@@ -67,15 +67,6 @@ function buildSparkline(series?: number[]) {
   };
 }
 
-/**
- * Variação face ao período anterior, em %. `null` quando não há base de
- * comparação (o anterior foi zero) — "+∞%" não diz nada a ninguém.
- */
-export function percentDelta(current: number, previous: number): number | null {
-  if (previous <= 0) return null;
-  return Math.round(((current - previous) / previous) * 100);
-}
-
 export function MetricCard({
   label,
   value,
@@ -105,7 +96,7 @@ export function MetricCard({
    * rebenta na serialização; um elemento React passa sem problema.
    */
   icon?: ReactNode;
-  /** Variação em % face ao período anterior (ver `percentDelta`). */
+  /** Variação em % face ao período anterior (ver `percentDelta` em lib/date-range). */
   delta?: number | null;
   deltaLabel?: string;
   className?: string;

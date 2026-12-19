@@ -133,7 +133,7 @@ export default async function FidelidadePage({
         </SectionBoundary>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_1.6fr] xl:items-start">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1.6fr] xl:items-start">
         <SectionBoundary label="as recompensas mais resgatadas">
           <Suspense
             fallback={
