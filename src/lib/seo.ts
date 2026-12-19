@@ -28,6 +28,66 @@ type PageSeo = {
 };
 
 /**
+ * Robots das páginas indexáveis. Sem `max-image-preview:large` o Google fica
+ * pela pré-visualização "standard" e raramente põe a miniatura da página ao
+ * lado do resultado no telemóvel.
+ */
+export const INDEX_ROBOTS = {
+  index: true,
+  follow: true,
+  "max-image-preview": "large",
+  "max-snippet": -1,
+  "max-video-preview": -1,
+} as const;
+
+/**
+ * Imagens que o Google pode usar como miniatura: só fotos e ilustrações, nunca
+ * vídeos, e sem repetidos.
+ */
+export function imageUrls(...urls: (string | null | undefined)[]): string[] {
+  const isImage = (u: string | null | undefined): u is string =>
+    Boolean(u) && !/\.(mp4|webm|mov)(?:[?#]|$)/i.test(u as string);
+  return [...new Set(urls.filter(isImage))];
+}
+
+/**
+ * `WebPage` com a imagem principal da página. É a forma que o Google documenta
+ * para dizer qual imagem preferimos como miniatura no resultado — nas páginas
+ * de produto havia várias candidatas (o logótipo, a foto da loja do
+ * `BarberShop`, os produtos relacionados) e nenhuma marcada como principal.
+ */
+export function buildWebPageJsonLd({
+  path,
+  name,
+  image,
+  mainEntityId,
+}: {
+  path: string;
+  name: string;
+  image?: string | null;
+  mainEntityId?: string;
+}) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    inLanguage: "pt-PT",
+    isPartOf: { "@type": "WebSite", "@id": absoluteUrl("/#website"), url: absoluteUrl("/"), name: "Barbearia Of Brothers" },
+    ...(image
+      ? {
+          primaryImageOfPage: { "@type": "ImageObject", url: image },
+          image,
+          thumbnailUrl: image,
+        }
+      : {}),
+    ...(mainEntityId ? { mainEntity: { "@id": mainEntityId } } : {}),
+  };
+}
+
+/**
  * Data da última revisão dos textos legais. Fonte única para o `lastModified`
  * do sitemap e para a data mostrada em `/privacidade` e `/termos`, para que a
  * cópia visível e o sitemap não possam divergir.
@@ -79,9 +139,7 @@ export function buildPageMetadata({
     ...(title ? { title } : {}),
     ...(description ? { description } : {}),
     alternates: { canonical },
-    robots: index
-      ? { index: true, follow: true }
-      : { index: false, follow: false },
+    robots: index ? INDEX_ROBOTS : { index: false, follow: false },
     openGraph: {
       ...(title ? { title } : {}),
       ...(description ? { description } : {}),
@@ -89,7 +147,7 @@ export function buildPageMetadata({
       siteName: "Barbearia Of Brothers",
       locale: "pt_PT",
       type: "website",
-      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630 }] } : {}),
+      ...(ogImage ? { images: [ogImageEntry(ogImage)] } : {}),
     },
   };
 }
@@ -240,6 +298,15 @@ export function buildUnitHomeDescription(unit: UnitRow): string {
     .join(" ");
 }
 
+/**
+ * Os cartões gerados (`/api/og`, `opengraph-image`) são 1200×630. As fotos de
+ * produto e de barbeiro são quadradas: declarar 1200×630 nelas era falso e
+ * fazia as redes recortarem-nas mal.
+ */
+function ogImageEntry(url: string) {
+  return url.includes("/api/og/") ? { url, width: 1200, height: 630 } : { url };
+}
+
 export function buildUnitMetadata(unit: UnitRow, page?: PageSeo): Metadata {
   const title = page?.title ?? unit.seo?.title ?? buildUnitHomeTitle(unit);
   const description =
@@ -264,7 +331,7 @@ export function buildUnitMetadata(unit: UnitRow, page?: PageSeo): Metadata {
       siteName: "Barbearia Of Brothers",
       locale: "pt_PT",
       type: "website",
-      images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : [],
+      images: ogImage ? [ogImageEntry(ogImage)] : [],
     },
     twitter: {
       card: "summary_large_image",
@@ -512,6 +579,9 @@ export function buildOrganizationJsonLd(units: UnitRow[]) {
     name: "Barbearia Of Brothers",
     url: absoluteUrl("/"),
     logo: absoluteUrl("/logo.png"),
+    ...(imageUrls(...units.map((u) => u.banner_url)).length
+      ? { image: imageUrls(...units.map((u) => u.banner_url)) }
+      : {}),
     description:
       "Barbearia em Leiria desde 2012. Corte, barba, degradê e acabamentos de precisão.",
     areaServed: { "@type": "City", name: "Leiria" },

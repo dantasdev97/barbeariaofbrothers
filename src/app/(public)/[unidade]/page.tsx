@@ -12,7 +12,15 @@ import { getUnitCatalog } from "@/lib/catalog/servicos";
 import { TrackPageView } from "@/components/public/track-page-view";
 import { getServerI18n } from "@/lib/i18n/server";
 import { dictionaries } from "@/lib/i18n/dictionaries";
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildUnitFaq } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildUnitFaq,
+  buildUnitHomeTitle,
+  buildWebPageJsonLd,
+  imageUrls,
+} from "@/lib/seo";
+import { absoluteUrl } from "@/lib/utils";
 import {
   FaqSection,
   UnitPriceList,
@@ -70,6 +78,14 @@ export default async function UnitHome({
     buildUnitFaq(unit, dictionaries.pt, euroFormatter("pt"), faqExtra),
   );
 
+  // Miniatura no Google: a foto real da casa (a mesma do topo da página).
+  const webPageJsonLd = buildWebPageJsonLd({
+    path: `/${unit.slug}`,
+    name: unit.seo?.title ?? buildUnitHomeTitle(unit),
+    image: imageUrls(unit.banner_url, ...(unit.gallery ?? []))[0] ?? null,
+    mainEntityId: absoluteUrl(`/${unit.slug}#salon`),
+  });
+
   // A faixa anuncia só o que esta casa faz: os serviços simples do preçário dela.
   const catalog = getUnitCatalog(unit.slug);
   const marquee = catalog
@@ -83,7 +99,7 @@ export default async function UnitHome({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, faqJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([webPageJsonLd, breadcrumbJsonLd, faqJsonLd]) }}
       />
       <TrackPageView unitId={unit.id} />
 

@@ -8,7 +8,7 @@ import { getUnitProgram, startingPoints } from "@/lib/loyalty/unit-program";
 import { allItems, getUnitCatalog } from "@/lib/catalog/servicos";
 import { SERVICE_TILES, fromPrice } from "@/lib/catalog/paginas-servico";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
-import { buildOrganizationJsonLd, homeMetadata } from "@/lib/seo";
+import { ORGANIZATION_ID, buildOrganizationJsonLd, buildWebPageJsonLd, homeMetadata, imageUrls } from "@/lib/seo";
 import { getServerI18n } from "@/lib/i18n/server";
 import { streetLabel, unitNumber } from "@/lib/unit-info";
 import { unitHeroMedia, unitShortName } from "@/lib/unit-media";
@@ -88,7 +88,15 @@ export default async function HomePage() {
   const whatsapp = whatsapps.length === 1 ? whatsapps[0] : null;
   const instagram = units.map((u) => u.socials?.instagram).find(Boolean);
 
-  const jsonLd = buildOrganizationJsonLd(units);
+  const jsonLd = [
+    buildWebPageJsonLd({
+      path: "/",
+      name: "Barbearia em Leiria | Of Brothers",
+      image: imageUrls(...units.map((u) => u.banner_url))[0] ?? null,
+      mainEntityId: ORGANIZATION_ID(),
+    }),
+    buildOrganizationJsonLd(units),
+  ];
 
   return (
     <>

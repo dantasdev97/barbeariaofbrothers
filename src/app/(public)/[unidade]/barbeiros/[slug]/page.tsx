@@ -14,8 +14,10 @@ import {
   buildBreadcrumbJsonLd,
   buildUnitMetadata,
   buildUnitPageTitle,
+  buildWebPageJsonLd,
   notFoundMetadata,
 } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/utils";
 import { BookingButton } from "@/components/public/booking-button";
 import { TrackPageView } from "@/components/public/track-page-view";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -75,7 +77,16 @@ export default async function BarberDetail({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, buildBarberJsonLd(unit, b)]) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([
+            buildWebPageJsonLd({
+              path: `/${unit.slug}/barbeiros/${b.slug}`,
+              name: buildUnitPageTitle(b.name, unit),
+              image: b.photo_url,
+              mainEntityId: absoluteUrl(`/${unit.slug}/barbeiros/${b.slug}#person`),
+            }),
+            breadcrumbJsonLd,
+            buildBarberJsonLd(unit, b),
+          ]) }}
       />
       <TrackPageView unitId={unit.id} type="barber_view" refId={b.id} />
 

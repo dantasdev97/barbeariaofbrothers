@@ -9,6 +9,7 @@ import {
   buildUnitMetadata,
   buildProductJsonLd,
   buildUnitPageTitle,
+  buildWebPageJsonLd,
   notFoundMetadata,
 } from "@/lib/seo";
 import { TrackPageView } from "@/components/public/track-page-view";
@@ -69,7 +70,17 @@ export default async function ProductDetail({
     { name: p.name, path: `/${unit.slug}/produtos/${p.slug}` },
   ]);
   // Um único <script> pode conter um array de nós JSON-LD.
-  const jsonLd = [breadcrumbJsonLd, buildProductJsonLd(unit, p)];
+  const productJsonLd = buildProductJsonLd(unit, p);
+  const jsonLd = [
+    buildWebPageJsonLd({
+      path: `/${unit.slug}/produtos/${p.slug}`,
+      name: p.seo_title ?? p.name,
+      image: p.image_url,
+      mainEntityId: productJsonLd["@id"],
+    }),
+    breadcrumbJsonLd,
+    productJsonLd,
+  ];
 
   return (
     <>

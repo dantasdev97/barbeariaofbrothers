@@ -6,6 +6,7 @@ import { NativeProvider } from "@/components/native/native-provider";
 import { LocaleProvider } from "@/components/public/locale-provider";
 import { getServerI18n } from "@/lib/i18n/server";
 import { absoluteUrl, siteUrl } from "@/lib/utils";
+import { INDEX_ROBOTS } from "@/lib/seo";
 import "./globals.css";
 
 /**
@@ -74,7 +75,7 @@ export const metadata: Metadata = {
     // estava declarado aqui mas devolvia 404.
   },
   twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
+  robots: INDEX_ROBOTS,
   verification: {
     google: "TZ183FG2FT2d-HkatPtDFd5H088zq4ARLVsJJIeSeTU",
   },
