@@ -13,6 +13,7 @@ import {
   Plus,
   QrCode,
   Settings2,
+  SlidersHorizontal,
   Sparkles,
   Store,
 } from "lucide-react";
@@ -89,51 +90,74 @@ function txStyle(type: string) {
 }
 
 /**
- * Contacto copiável.
+ * Contacto copiável, como uma linha da ficha de contacto do iPhone: o que é
+ * em cima, o valor por baixo, e tocar copia — que é o que se faz a seguir a
+ * olhar para um email (colá-lo no WhatsApp ou no email).
  *
- * O cabeçalho mostrava telefone, email e unidade numa linha de texto
- * monoespaçado que dava a volta em duas linhas no telemóvel. Aqui cada dado
- * é uma peça só, com o seu ícone — e clicar copia, que é o que se faz a
- * seguir a olhar para um email (colá-lo no WhatsApp ou no email).
+ * Eram etiquetas soltas, e a que faltava aparecia tracejada a ocupar o
+ * mesmo espaço que as preenchidas. Agora o que falta é uma linha esbatida.
  */
-function ContactChip({
+function ContactRow({
   icon,
+  label,
   value,
   empty,
   onCopy,
 }: {
   icon: React.ReactNode;
+  label: string;
   value: string | null;
   empty: string;
   onCopy: (value: string) => void;
 }) {
+  const tile = (
+    <span
+      aria-hidden
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-muted text-muted-foreground [&_svg]:h-4 [&_svg]:w-4"
+    >
+      {icon}
+    </span>
+  );
   if (!value) {
     return (
-      <span className="inline-flex h-9 items-center gap-2 rounded-lg border border-dashed border-border px-3 text-[12.5px] text-muted-foreground">
-        <span aria-hidden>{icon}</span>
-        {empty}
-      </span>
+      <li className="flex items-center gap-3 px-5 py-2.5 text-muted-foreground">
+        {tile}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11.5px] leading-tight">{label}</span>
+          <span className="block text-[13.5px] leading-snug opacity-70">{empty}</span>
+        </span>
+      </li>
     );
   }
   return (
-    <button
-      type="button"
-      onClick={() => onCopy(value)}
-      title={`Copiar ${value}`}
-      className="group inline-flex h-9 max-w-full items-center gap-2 rounded-lg border border-border bg-background px-3 text-[12.5px] transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-    >
-      <span aria-hidden className="text-muted-foreground">
-        {icon}
-      </span>
-      <span className="truncate font-mono">{value}</span>
-      <Copy
-        aria-hidden
-        className="h-3 w-3 shrink-0 text-muted-foreground opacity-60"
-      />
-      <span className="sr-only">Copiar</span>
-    </button>
+    <li>
+      <button
+        type="button"
+        onClick={() => onCopy(value)}
+        aria-label={`Copiar ${label.toLowerCase()}: ${value}`}
+        className="flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors duration-150 active:bg-background hover-fine:hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60"
+      >
+        {tile}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11.5px] leading-tight text-muted-foreground">
+            {label}
+          </span>
+          <span className="block truncate font-mono text-[13.5px] leading-snug">
+            {value}
+          </span>
+        </span>
+        <Copy aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+      </button>
+    </li>
   );
 }
+
+const HISTORY_FILTERS = [
+  ["all", "Todos"],
+  ["earn", "Ganhos"],
+  ["redeem", "Resgates"],
+  ["other", "Ajustes"],
+] as const;
 
 export function ClientDetail({
   client,
@@ -217,13 +241,26 @@ export function ClientDetail({
   return (
     <div className="space-y-4">
       {/* ── Identidade ── */}
-      <section className="rounded-2xl border border-border bg-bg-surface p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="overflow-hidden rounded-2xl border border-border/70 bg-bg-surface">
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <ClientAvatar name={client.name} url={client.avatarUrl} size="lg" />
-            <h1 className="min-w-0 truncate font-heading text-[24px] font-semibold leading-tight tracking-tight sm:text-[28px]">
-              {client.name}
-            </h1>
+            <div className="min-w-0">
+              {/* Duas linhas antes de cortar: "Barbearia of brothers…"
+               * escondia o resto do nome, que é o que identifica a pessoa. */}
+              <h1 className="line-clamp-2 break-words font-heading text-[22px] font-semibold leading-[1.15] tracking-tight [text-wrap:balance] sm:text-[28px]">
+                {client.name}
+              </h1>
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] leading-snug text-muted-foreground">
+                <Store aria-hidden className="h-3.5 w-3.5" />
+                <span>{client.unitName}</span>
+                <span aria-hidden>·</span>
+                <span>{originLabel}</span>
+              </p>
+              <p className="mt-0.5 text-[12px] text-muted-foreground/80">
+                Cliente desde {client.createdAt}
+              </p>
+            </div>
           </div>
 
           {/* No telemóvel a acção principal ocupa a linha toda e vem primeiro:
@@ -234,6 +271,7 @@ export function ClientDetail({
               onClick={() => setAdjustOpen(true)}
               className="col-span-2 h-11 bg-brand text-primary-foreground hover:bg-brand-hover sm:order-last sm:h-9"
             >
+              <SlidersHorizontal className="mr-2 h-4 w-4" />
               Ajustar pontos
             </Button>
             <a
@@ -254,48 +292,50 @@ export function ClientDetail({
           </div>
         </div>
 
-        {/* Unidade, origem da conta e antiguidade: era tudo uma linha de
-         * monoespaçado no subtítulo, que no telemóvel dava a volta em três
-         * linhas encostadas ao avatar. */}
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <Store aria-hidden className="h-3.5 w-3.5" />
-            {client.unitName}
-          </span>
-          <span aria-hidden>·</span>
-          <span>{originLabel}</span>
-          <span aria-hidden>·</span>
-          <span>desde {client.createdAt}</span>
-        </p>
-
-        <div className="mt-3 flex flex-wrap gap-2">
-          <ContactChip
-            icon={<Phone className="h-3.5 w-3.5" />}
+        <ul className="divide-y divide-border/60 border-t border-border/70 sm:grid sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
+          <ContactRow
+            icon={<Phone />}
+            label="Telefone"
             value={client.phone}
-            empty="sem telefone"
+            empty="Sem telefone"
             onCopy={(v) => copy(v, "Telefone copiado.")}
           />
-          <ContactChip
-            icon={<Mail className="h-3.5 w-3.5" />}
+          <ContactRow
+            icon={<Mail />}
+            label="Email"
             value={client.email}
-            empty="sem email"
+            empty="Sem email"
             onCopy={(v) => copy(v, "Email copiado.")}
           />
           {/* O @ que o cliente indicou ao reclamar o bónus de Instagram: o link
            * abre o perfil para se poder conferir se seguiu de facto. */}
           {client.instagramHandle && (
-            <a
-              href={`https://instagram.com/${client.instagramHandle}`}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-[12.5px] transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-            >
-              <InstagramIcon aria-hidden className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="font-mono">@{client.instagramHandle}</span>
-              <ExternalLink aria-hidden className="h-3 w-3 opacity-60" />
-            </a>
+            <li>
+              <a
+                href={`https://instagram.com/${client.instagramHandle}`}
+                target="_blank"
+                rel="noopener"
+                className="flex items-center gap-3 px-5 py-2.5 transition-colors duration-150 active:bg-background hover-fine:hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60"
+              >
+                <span
+                  aria-hidden
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-muted text-muted-foreground"
+                >
+                  <InstagramIcon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[11.5px] leading-tight text-muted-foreground">
+                    Instagram
+                  </span>
+                  <span className="block truncate font-mono text-[13.5px] leading-snug">
+                    @{client.instagramHandle}
+                  </span>
+                </span>
+                <ExternalLink aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+              </a>
+            </li>
           )}
-        </div>
+        </ul>
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px] lg:items-start">
@@ -375,7 +415,7 @@ export function ClientDetail({
             />
           </div>
 
-          <p className="mt-3 break-all font-mono text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 truncate font-mono text-[11px] leading-relaxed text-muted-foreground" title={cardUrl}>
             {cardUrl}
           </p>
           <p className="mt-1 text-[11px] text-muted-foreground">
@@ -422,39 +462,44 @@ export function ClientDetail({
              * de que o cliente se queixa à vista desarmada é lento. */}
             {transactions.length > 0 && (
               <div
-                role="group"
+                role="radiogroup"
                 aria-label="Filtrar histórico"
-                className="mt-3 flex flex-wrap gap-1.5"
+                className="relative mt-3 grid grid-cols-4 rounded-lg bg-muted p-[3px] sm:max-w-[440px]"
               >
-                {(
-                  [
-                    ["all", "Todos", counts.all],
-                    ["earn", "Ganhos", counts.earn],
-                    ["redeem", "Resgates", counts.redeem],
-                    ["other", "Ajustes", counts.other],
-                  ] as const
-                ).map(([id, label, n]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setFilter(id);
-                      setVisible(20);
-                    }}
-                    aria-pressed={filter === id}
-                    className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-medium",
-                      "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.96]",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-                      filter === id
-                        ? "bg-brand text-[#0e0a07]"
-                        : "border border-border text-muted-foreground hover-fine:hover:text-foreground",
-                    )}
-                  >
-                    {label}
-                    <span className="font-mono tabular-nums opacity-70">{n}</span>
-                  </button>
-                ))}
+                {/* O mesmo controlo segmentado do Dashboard e de Produtos. */}
+                <span
+                  aria-hidden
+                  className="absolute inset-y-[3px] left-[3px] rounded-md bg-background shadow-[0_1px_2px_rgba(15,23,42,0.08),0_3px_10px_rgba(15,23,42,0.06)] transition-transform duration-[380ms] ease-drawer"
+                  style={{
+                    width: "calc((100% - 6px) / 4)",
+                    transform: `translateX(${HISTORY_FILTERS.findIndex(([id]) => id === filter) * 100}%)`,
+                  }}
+                />
+                {HISTORY_FILTERS.map(([id, label]) => {
+                  const n = counts[id];
+                  const selected = filter === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        setFilter(id);
+                        setVisible(20);
+                      }}
+                      className={cn(
+                        "relative z-10 flex h-9 min-w-0 items-center justify-center gap-1 rounded-md px-1 text-[12.5px] font-medium",
+                        "transition-[color,transform] duration-200 ease-out-strong active:scale-[0.95]",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                        selected ? "text-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      <span className="truncate">{label}</span>
+                      <span className="font-mono text-[11px] tabular-nums opacity-70">{n}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -540,7 +585,7 @@ export function ClientDetail({
       </div>
 
       <Dialog open={adjustOpen} onOpenChange={setAdjustOpen}>
-        <DialogContent>
+        <DialogContent sheet>
           <DialogHeader>
             <DialogTitle>Ajuste manual de pontos</DialogTitle>
           </DialogHeader>
