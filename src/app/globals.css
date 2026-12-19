@@ -165,8 +165,12 @@
   --radius: 0.5rem;
 }
 
-/* ── Admin light theme (admin area, uses .admin class on wrapper) ── */
-.admin {
+/* ── Admin light theme (admin area, uses .admin class on wrapper) ──
+ * Também no `:root` enquanto o painel está aberto: diálogos, folhas e
+ * menus abrem num portal no <body>, fora do `.admin`, e herdavam o bege do
+ * site público — o formulário de produto aparecia num cartão creme. */
+.admin,
+:root:has(.admin) {
   --bg: #ffffff;
   --bg-surface: #f8fafc;
   --background: #ffffff;

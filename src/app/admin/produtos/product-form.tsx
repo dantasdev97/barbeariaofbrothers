@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Search, SlidersHorizontal, Tag } from "lucide-react";
+import { Check, Search, SlidersHorizontal, Tag } from "lucide-react";
 import type {
   ProductCategoryRow,
   ProductRow,
@@ -61,6 +61,14 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
   const isNew = !initial;
   const [pending, startTransition] = useTransition();
   const [step, setStep] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Passo novo começa do topo: sem isto, "Seguinte" no fundo de um passo
+  // comprido abria o seguinte a meio.
+  useEffect(() => {
+    formRef.current
+      ?.closest("[data-slot=dialog-content]")
+      ?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
 
   const [unitIds, setUnitIds] = useState<string[]>(
     initial ? [initial.unit_id] : units[0] ? [units[0].id] : [],
@@ -195,49 +203,72 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
   })();
 
   return (
-    <form onSubmit={onFormSubmit} className="space-y-5">
+    <form ref={formRef} onSubmit={onFormSubmit} className="space-y-5">
       <Stepper steps={STEPS} current={step} onStepClick={jumpTo} />
 
       {step === 0 && (
-        <Section icon={<Tag className="h-4 w-4 text-brand" />} title="Produto">
+        <Section className={SHEET_SECTION} icon={<Tag className="h-4 w-4 text-brand" />} title="Produto">
           {isNew ? (
-            <Field label="Unidades *" hint="O produto é criado em cada unidade seleccionada.">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span id="units-label" className="text-sm font-medium">
+                  Unidades *
+                </span>
+                {units.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setUnitIds(unitIds.length === units.length ? [] : units.map((u) => u.id))
+                    }
+                    className="rounded-md px-1 text-[13px] font-medium text-brand transition-opacity duration-150 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                  >
+                    {unitIds.length === units.length ? "Limpar" : "Todas"}
+                  </button>
+                )}
+              </div>
+              {/* Lista com visto, como escolher várias opções nos Ajustes:
+               * eram botões soltos que empilhavam no telemóvel, e "Todas as
+               * unidades" tracejado parecia mais uma unidade. */}
+              <div
+                role="group"
+                aria-labelledby="units-label"
+                className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-background"
+              >
                 {units.map((u) => {
                   const on = unitIds.includes(u.id);
                   return (
                     <button
                       key={u.id}
                       type="button"
+                      role="checkbox"
+                      aria-checked={on}
                       onClick={() => toggleUnit(u.id)}
-                      className={cn(
-                        "rounded-lg border px-3 py-1.5 text-sm font-medium transition",
-                        on
-                          ? "border-brand bg-brand text-primary-foreground"
-                          : "border-border bg-bg-surface text-muted-foreground hover:bg-background hover:text-foreground",
-                      )}
+                      className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[15px] transition-colors duration-150 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60"
                     >
-                      {u.name}
+                      <span className="min-w-0 truncate">{u.name}</span>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color,transform] duration-200 ease-out-strong",
+                          on
+                            ? "scale-100 border-brand bg-brand text-white"
+                            : "border-border bg-background",
+                        )}
+                      >
+                        {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                      </span>
                     </button>
                   );
                 })}
-                {units.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setUnitIds(unitIds.length === units.length ? [units[0].id] : units.map((u) => u.id))
-                    }
-                    className="rounded-lg border border-dashed border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-                  >
-                    {unitIds.length === units.length ? "Limpar" : "Todas as unidades"}
-                  </button>
-                )}
               </div>
-            </Field>
+              <p className="text-xs text-muted-foreground">
+                O produto é criado em cada unidade seleccionada.
+              </p>
+            </div>
           ) : (
             <Field id="unit" label="Unidade *">
               <Select value={primaryUnitId} onValueChange={(v) => { setUnitIds([v ?? ""]); setCategoryId(""); }}>
-                <SelectTrigger id="unit">
+                <SelectTrigger id="unit" className="h-10 w-full">
                   <SelectValue placeholder="Selecionar unidade">
                     {(v) => units.find((u) => u.id === v)?.name ?? ""}
                   </SelectValue>
@@ -256,7 +287,7 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="cat" label="Categoria">
               <Select value={categoryId} onValueChange={(v) => setCategoryId(v ?? "")}>
-                <SelectTrigger id="cat">
+                <SelectTrigger id="cat" className="h-10 w-full">
                   <SelectValue placeholder="— Sem categoria —">
                     {(v) => filteredCategories.find((c) => c.id === v)?.name ?? "— Sem categoria —"}
                   </SelectValue>
@@ -298,7 +329,7 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
       )}
 
       {step === 1 && (
-        <Section icon={<Tag className="h-4 w-4 text-brand" />} title="Preço & stock">
+        <Section className={SHEET_SECTION} icon={<Tag className="h-4 w-4 text-brand" />} title="Preço & stock">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="price" label="Preço (€)" hint="Opcional — em branco mostra 'Sob consulta' na loja.">
               <Input
@@ -362,7 +393,7 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
       )}
 
       {step === 2 && (
-        <Section icon={<Search className="h-4 w-4 text-brand" />} title="SEO">
+        <Section className={SHEET_SECTION} icon={<Search className="h-4 w-4 text-brand" />} title="SEO">
           <Field
             id="slug"
             label={
@@ -425,6 +456,7 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
 
       {step === 3 && (
         <Section
+          className={SHEET_SECTION}
           icon={<SlidersHorizontal className="h-4 w-4 text-brand" />}
           title="Estado & revisão"
         >
@@ -461,7 +493,10 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
         </Section>
       )}
 
-      <div className="flex items-center justify-between gap-2 pt-1">
+      {/* Os botões do passo ficam presos ao fundo da folha: no telemóvel o
+       * primeiro passo é mais alto do que o ecrã e "Seguinte" ficava fora
+       * de vista. */}
+      <div className="sticky bottom-0 z-10 -mx-5 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-2 border-t border-border/70 bg-popover/90 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-1 sm:pb-0 sm:backdrop-blur-none">
         <Button
           type="button"
           variant="ghost"
@@ -480,6 +515,13 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
     </form>
   );
 }
+
+/**
+ * Dentro da folha do telemóvel o cartão da secção era um cartão dentro de
+ * outro, com o título a repetir o nome do passo que o indicador já mostra.
+ */
+const SHEET_SECTION =
+  "max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:[&>[data-section-head]]:hidden";
 
 function Summary({ label, value }: { label: string; value: string }) {
   return (

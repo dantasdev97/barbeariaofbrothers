@@ -8,15 +8,17 @@ export function Section({
   title,
   description,
   children,
+  className,
 }: {
   icon?: React.ReactNode;
   title: string;
   description?: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-bg-surface p-5">
-      <div className="mb-4 flex items-center gap-2">
+    <div className={cn("rounded-xl border border-border bg-bg-surface p-5", className)}>
+      <div data-section-head className="mb-4 flex items-center gap-2">
         {icon}
         <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       </div>
