@@ -15,6 +15,8 @@
  * todos deste ficheiro.
  */
 
+import { canonicalUnitSlug } from "@/lib/unit-slugs";
+
 /** Família de serviço — liga cada linha do preçário à sua página de serviço. */
 export type ServiceFamily =
   | "degrade"
@@ -46,7 +48,7 @@ export type UnitCatalog = {
 };
 
 const UNIDADE_1: UnitCatalog = {
-  slug: "barbearia-of-brothers",
+  slug: "leiria-centro",
   groups: [
     {
       id: "cortes",
@@ -109,7 +111,7 @@ const UNIDADE_1: UnitCatalog = {
 };
 
 const UNIDADE_2: UnitCatalog = {
-  slug: "barbearia-of-brothers-2",
+  slug: "vale-de-lobos",
   groups: [
     {
       id: "cortes",
@@ -158,7 +160,7 @@ const CATALOGS: Record<string, UnitCatalog> = {
 };
 
 export function getUnitCatalog(slug: string): UnitCatalog | null {
-  return CATALOGS[slug] ?? null;
+  return CATALOGS[canonicalUnitSlug(slug)] ?? null;
 }
 
 export function allItems(catalog: UnitCatalog): ServiceItem[] {

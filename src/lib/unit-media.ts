@@ -1,4 +1,5 @@
 import type { UnitRow } from "@/types/database.types";
+import { canonicalUnitSlug } from "@/lib/unit-slugs";
 
 export type UnitMediaChoice = { video: string | null; image: string | null };
 
@@ -48,10 +49,10 @@ export function isVideoUrl(url: string): boolean {
  * não distingue nada.
  */
 const SHORT_NAMES: Record<string, string> = {
-  "barbearia-of-brothers": "Fátima",
-  "barbearia-of-brothers-2": "Vale de Lobos",
+  "leiria-centro": "Fátima",
+  "vale-de-lobos": "Vale de Lobos",
 };
 
 export function unitShortName(unit: UnitRow, fallback: string): string {
-  return SHORT_NAMES[unit.slug] ?? fallback;
+  return SHORT_NAMES[canonicalUnitSlug(unit.slug)] ?? fallback;
 }

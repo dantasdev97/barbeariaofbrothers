@@ -9,6 +9,7 @@ import type {
   ProductRow,
   UnitRow,
 } from "@/types/database.types";
+import { alternateUnitSlug } from "@/lib/unit-slugs";
 
 /**
  * Leituras do catálogo público, com cache.
@@ -142,7 +143,18 @@ const queryUnitBySlug = publicQuery("units:slug", [PUBLIC_TAGS.units], async (sl
 });
 
 export async function getUnitBySlug(slug: string): Promise<UnitRow | null> {
-  return orFallback("getUnitBySlug", () => queryUnitBySlug(slug), null);
+  return orFallback(
+    "getUnitBySlug",
+    async () => {
+      const unit = await queryUnitBySlug(slug);
+      if (unit) return unit;
+      // Endereço antigo com a migração 0018 já aplicada, ou endereço novo
+      // antes dela: a mesma casa com o outro nome. Ver `unit-slugs.ts`.
+      const other = alternateUnitSlug(slug);
+      return other ? queryUnitBySlug(other) : null;
+    },
+    null,
+  );
 }
 
 // ---------------------------------------------------------------------

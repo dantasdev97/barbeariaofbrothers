@@ -72,6 +72,20 @@ const MERGED_PAGES = [
   { source: "/programa/resgatar", destination: "/programa", permanent: true },
 ];
 
+/**
+ * Unidades com o nome da zona no endereço (ver `src/lib/unit-slugs.ts` e a
+ * migração 0018). Os endereços antigos estão no Google, no Perfil da Empresa,
+ * no Buk e em diretórios: o 308 passa-lhes a autoridade e leva as pessoas à
+ * página certa, incluindo as páginas de dentro (barbeiros, produtos).
+ */
+const RENAMED_UNITS = [
+  { from: "barbearia-of-brothers", to: "leiria-centro" },
+  { from: "barbearia-of-brothers-2", to: "vale-de-lobos" },
+].flatMap(({ from, to }) => [
+  { source: `/${from}`, destination: `/${to}`, permanent: true },
+  { source: `/${from}/:path*`, destination: `/${to}/:path*`, permanent: true },
+]);
+
 /** Áreas privadas: nunca indexar, nunca cachear. */
 const privatePaths = ["/admin/:path*", "/login", "/cliente/:path*"];
 
@@ -106,6 +120,7 @@ const nextConfig: NextConfig = {
         destination: to,
         permanent: true,
       })),
+      ...RENAMED_UNITS,
       ...MERGED_PAGES,
     ];
   },

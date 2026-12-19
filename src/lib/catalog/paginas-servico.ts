@@ -153,7 +153,7 @@ export function getServicePage(slug: string): ServicePage | null {
 }
 
 /** Ordem fixa das unidades nas páginas de serviço. */
-export const UNIT_SLUGS = ["barbearia-of-brothers", "barbearia-of-brothers-2"] as const;
+export const UNIT_SLUGS = ["leiria-centro", "vale-de-lobos"] as const;
 
 function catalogs(): UnitCatalog[] {
   return UNIT_SLUGS.map((s) => getUnitCatalog(s)).filter((c): c is UnitCatalog => Boolean(c));

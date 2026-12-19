@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getAllUnits } from "@/lib/data";
 import { dictionaries } from "@/lib/i18n/dictionaries";
+import { canonicalUnitSlug } from "@/lib/unit-slugs";
 import { UNIT_SLUGS } from "@/lib/catalog/paginas-servico";
 import { streetLabel, unitNumber } from "@/lib/unit-info";
 import {
@@ -29,7 +30,7 @@ export const metadata: Metadata = buildPageMetadata({
  */
 export default async function ServicosPage() {
   const allUnits = await getAllUnits();
-  const units = UNIT_SLUGS.map((s) => allUnits.find((u) => u.slug === s)).filter(
+  const units = UNIT_SLUGS.map((s) => allUnits.find((u) => canonicalUnitSlug(u.slug) === s)).filter(
     (u): u is NonNullable<typeof u> => Boolean(u),
   );
   const t = dictionaries.pt;

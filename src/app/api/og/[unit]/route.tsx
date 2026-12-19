@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { alternateUnitSlug } from "@/lib/unit-slugs";
 
 
 export async function GET(
@@ -15,7 +16,8 @@ export async function GET(
     const { data } = await sb
       .from("units")
       .select("name")
-      .eq("slug", slug)
+      .in("slug", [slug, alternateUnitSlug(slug)].filter((s): s is string => Boolean(s)))
+      .limit(1)
       .maybeSingle();
     if (data?.name) {
       name = data.name;

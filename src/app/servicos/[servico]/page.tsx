@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Calendar, ChevronRight } from "lucide-react";
 import { getAllUnits } from "@/lib/data";
 import { dictionaries } from "@/lib/i18n/dictionaries";
+import { canonicalUnitSlug } from "@/lib/unit-slugs";
 import { SERVICE_PAGES, UNIT_SLUGS, getServicePage } from "@/lib/catalog/paginas-servico";
 import {
   buildBreadcrumbJsonLd,
@@ -51,7 +52,7 @@ export default async function ServicePageRoute({ params }: { params: Promise<Par
 
   const allUnits = await getAllUnits();
   // Ordem fixa (Unidade 1, Unidade 2), seja qual for a ordem na base de dados.
-  const units = UNIT_SLUGS.map((s) => allUnits.find((u) => u.slug === s)).filter(
+  const units = UNIT_SLUGS.map((s) => allUnits.find((u) => canonicalUnitSlug(u.slug) === s)).filter(
     (u): u is NonNullable<typeof u> => Boolean(u),
   );
 

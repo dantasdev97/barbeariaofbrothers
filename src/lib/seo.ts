@@ -11,6 +11,7 @@ import {
   type UnitCatalog,
 } from "@/lib/catalog/servicos";
 import { DAY_KEYS, intlPhone, parseAddress, streetLabel, summarizeHours, unitNumber } from "@/lib/unit-info";
+import { unitZone } from "@/lib/unit-slugs";
 import {
   SERVICE_PAGES,
   comboItems,
@@ -42,6 +43,7 @@ export const KEYWORDS = [
   "corte de cabelo leiria",
   "barba leiria",
   "degradê leiria",
+  "cabeleireiro masculino leiria",
   "barbearia of brothers",
 ];
 
@@ -107,8 +109,10 @@ export function notFoundMetadata(title = "Página não encontrada"): Metadata {
 
 export function homeMetadata(): Metadata {
   const title = "Barbearia em Leiria | Of Brothers — Cortes, Barba e Degradê";
+  // "cabeleireiro masculino": 1 300 pesquisas/mês para "cabeleireiros leiria"
+  // (Semrush, pt, dez. 2026) sem nenhuma barbearia no top 30.
   const description =
-    "Barbearia em Leiria desde 2012. Corte, barba, degradê e navalha por uma equipa certificada, em duas unidades. Agende online.";
+    "Barbearia e cabeleireiro masculino em Leiria desde 2012. Corte, barba, degradê e navalha em duas casas: Leiria Centro e Vale de Lobos. Marque online.";
 
   return {
     title: { absolute: title },
@@ -145,7 +149,8 @@ export const TITLE_MAX = 60;
 export function buildUnitPageTitle(label: string, unit: UnitRow): string {
   // O nome da unidade já contém a marca; só interessa o que a distingue.
   const unitNumber = unit.name.match(/(\d+)\s*$/)?.[1];
-  const unitSuffix = unitNumber ? ` · Unidade ${unitNumber}` : "";
+  const zone = unitZone(unit.slug);
+  const unitSuffix = zone ? ` · ${zone}` : unitNumber ? ` · Unidade ${unitNumber}` : "";
 
   const candidates = [
     `${label} — Barbearia em Leiria${unitSuffix}`,
@@ -162,6 +167,20 @@ export function buildUnitPageTitle(label: string, unit: UnitRow): string {
  */
 export function buildUnitHomeTitle(unit: UnitRow): string {
   const street = streetLabel(unit);
+  // Com zona, o título começa por ela e deixa "Barbearia em Leiria" para a
+  // homepage: antes as três páginas abriam com as mesmas palavras e o Google
+  // alternava entre elas para "barbearia leiria".
+  const zone = unitZone(unit.slug);
+  if (zone) {
+    const place = /leiria/i.test(zone) ? zone : `${zone}, Leiria`;
+    const zoned = [
+      ...(street ? [`Barbearia ${place} · ${street} | Of Brothers`] : []),
+      `Barbearia ${place} | Of Brothers`,
+      `Barbearia ${place}`,
+    ];
+    const fit = zoned.find((c) => c.length <= TITLE_MAX);
+    if (fit) return fit;
+  }
   const brand = /\d+\s*$/.test(unit.name) ? `Of Brothers ${unit.name.match(/(\d+)\s*$/)![1]}` : "Of Brothers";
   const candidates = street
     ? [

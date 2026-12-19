@@ -476,7 +476,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         eyebrow: "Barbearia em Leiria · desde 2012",
         title1: "Escolhe a tua",
         title2: "barbearia.",
-        intro: "Duas casas em Leiria, o mesmo ritual. Escolhe a tua para veres preços, barbeiros e marcar em menos de um minuto.",
+        intro: "Barbearia e cabeleireiro masculino em Leiria: duas casas, o mesmo ritual. Escolhe a tua para veres preços, barbeiros e marcar em menos de um minuto.",
         bothOpen: "As duas abertas · até às {time}",
         oneOpen: "Unidade {n} aberta · até às {time}",
         allClosed: "Fechadas · abrem {day} às {time}",
