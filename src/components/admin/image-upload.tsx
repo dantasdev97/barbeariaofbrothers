@@ -21,25 +21,49 @@ type Props = {
  * corpo das Server Actions — o envio falhava com um erro opaco. Reduz-se o
  * lado maior a 2000 px (mais do que o site alguma vez mostra) e converte-se
  * para WebP; se ainda passar do limite, tenta-se mais pequeno.
+ *
+ * O Safari (iPhone) não codifica WebP: o `toBlob("image/webp")` devolve um PNG
+ * de vários MB e o envio rebentava no limite ("Body exceeded 1 MB limit").
+ * Quando o WebP não sai, usa-se JPEG, que todos os browsers codificam.
  */
 const MAX_BYTES = 950_000;
 const ATTEMPTS = [
   { side: 2000, quality: 0.86 },
   { side: 1600, quality: 0.8 },
   { side: 1200, quality: 0.75 },
+  { side: 1000, quality: 0.7 },
 ];
 
-function encode(img: HTMLImageElement, side: number, quality: number): Promise<Blob | null> {
+const EXT: Record<string, string> = {
+  "image/webp": "webp",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+
+function encode(
+  img: HTMLImageElement,
+  side: number,
+  quality: number,
+  type: "image/webp" | "image/jpeg",
+): Promise<Blob | null> {
   const scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(img.naturalWidth * scale);
   canvas.height = Math.round(img.naturalHeight * scale);
-  canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+  const ctx = canvas.getContext("2d");
+  if (ctx && type === "image/jpeg") {
+    // JPEG não tem transparência: fundo branco em vez de preto.
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-async function toWebP(file: File): Promise<File> {
-  if (file.type === "image/webp" && file.size <= MAX_BYTES) return file;
+async function compress(file: File): Promise<File> {
+  if ((file.type === "image/webp" || file.type === "image/jpeg") && file.size <= MAX_BYTES) return file;
   const src = URL.createObjectURL(file);
   try {
     const img = new window.Image();
@@ -48,13 +72,21 @@ async function toWebP(file: File): Promise<File> {
       img.onerror = () => reject(new Error("decode"));
       img.src = src;
     });
-    const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
+    const base = file.name.replace(/\.[^.]+$/, "") || "imagem";
+    let type: "image/webp" | "image/jpeg" = "image/webp";
     let last: Blob | null = null;
     for (const { side, quality } of ATTEMPTS) {
-      last = await encode(img, side, quality);
+      last = await encode(img, side, quality, type);
+      // Pediu-se WebP e veio outra coisa (Safari): passa a JPEG e repete.
+      if (last && type === "image/webp" && last.type !== "image/webp") {
+        type = "image/jpeg";
+        last = await encode(img, side, quality, type);
+      }
       if (last && last.size <= MAX_BYTES) break;
     }
-    return last ? new File([last], name, { type: "image/webp" }) : file;
+    if (!last) return file;
+    const outType = last.type || type;
+    return new File([last], `${base}.${EXT[outType] ?? "jpg"}`, { type: outType });
   } catch {
     return file;
   } finally {
@@ -81,9 +113,16 @@ export function ImageUpload({
     }
     setUploading(true);
     try {
-      const webpFile = await toWebP(file);
-      const path = `${pathPrefix}/${Date.now()}.webp`;
-      const url = await uploadImage(bucket, path, webpFile);
+      const small = await compress(file);
+      if (small.size > MAX_BYTES) {
+        toast.error(
+          "Não foi possível reduzir esta foto abaixo de 1 MB. Tire uma captura de ecrã da foto e carregue essa.",
+        );
+        return;
+      }
+      const ext = EXT[small.type] ?? "jpg";
+      const path = `${pathPrefix}/${Date.now()}.${ext}`;
+      const url = await uploadImage(bucket, path, small);
       onChange(url);
       toast.success("Imagem carregada.");
     } catch (e) {
