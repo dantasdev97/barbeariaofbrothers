@@ -9,6 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { staggerIndex } from "@/lib/motion";
+import {
+  ListGroup,
+  ListRow,
+  RowIcon,
+  StatusDot,
+} from "@/components/admin/grouped-list";
+import { SwipeHint, useSwipeHint } from "@/components/admin/swipe-hint";
 import { deleteUnit } from "@/lib/admin-actions";
 
 export function UnitsTable({
@@ -22,6 +29,7 @@ export function UnitsTable({
 }) {
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<UnitRow | null>(null);
+  const hint = useSwipeHint(units.length > 0);
 
   function confirmDelete() {
     if (!toDelete) return;
@@ -56,47 +64,46 @@ export function UnitsTable({
 
   return (
     <>
-      <div className="stagger space-y-3 md:hidden">
+      {hint.show && (
+        <SwipeHint
+          text="Deslize uma unidade para a esquerda para a eliminar."
+          onDismiss={hint.dismiss}
+        />
+      )}
+
+      {/* Mobile: lista agrupada — tocar edita, deslizar elimina. */}
+      <ListGroup className="md:hidden">
         {units.map((u, i) => (
-          <article
+          <ListRow
             key={u.id}
-            {...staggerIndex(i)}
-            className="rounded-xl border border-border bg-bg-surface p-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="truncate font-heading text-lg font-semibold">
-                  {u.name}
-                </h2>
-                <p className="mt-1 truncate font-mono text-xs text-muted-foreground">
-                  /{u.slug}
-                </p>
-              </div>
-              <Badge
-                variant={u.active ? "default" : "secondary"}
-                className={u.active ? "shrink-0 bg-brand/15 text-brand" : "shrink-0"}
-              >
-                {u.active ? "Activa" : "Inactiva"}
-              </Badge>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button size="sm" variant="secondary" onClick={() => onEdit?.(u)}>
-                <Pencil className="mr-1 h-3.5 w-3.5" />
-                Editar
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setToDelete(u)}
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              >
-                <Trash2 className="mr-1 h-3.5 w-3.5" />
-                Eliminar
-              </Button>
-            </div>
-          </article>
+            index={i}
+            onOpen={() => onEdit?.(u)}
+            openLabel={`Editar ${u.name}`}
+            onDelete={() => {
+              if (hint.show) hint.dismiss();
+              setToDelete(u);
+            }}
+            deleteLabel={u.name}
+            peek={hint.show && i === 0}
+            muted={!u.active}
+            leading={
+              <RowIcon>
+                <MapPin />
+              </RowIcon>
+            }
+            title={<span className="line-clamp-2">{u.name}</span>}
+            subtitle={
+              <>
+                <span className="font-mono">/{u.slug}</span>
+                {" · "}
+                <StatusDot tone={u.active ? "ok" : "off"}>
+                  {u.active ? "Activa" : "Inactiva"}
+                </StatusDot>
+              </>
+            }
+          />
         ))}
-      </div>
+      </ListGroup>
 
       <div className="hidden overflow-hidden rounded-2xl border border-border bg-bg-surface md:block">
         <table className="w-full text-sm">

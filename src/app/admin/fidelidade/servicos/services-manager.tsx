@@ -12,12 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field } from "@/components/admin/form-bits";
+import { Field, Toggle } from "@/components/admin/form-bits";
 import { PageHeader } from "@/components/admin/page-header";
 import { staggerIndex } from "@/lib/motion";
 import { EmptyState } from "@/components/admin/empty-state";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { DeleteAction, EditAction, RowActions } from "@/components/admin/row-actions";
+import { ListGroup, ListRow, PointsTag, StatusDot } from "@/components/admin/grouped-list";
+import { SwipeHint, useSwipeHint } from "@/components/admin/swipe-hint";
 import {
   deleteLoyaltyService,
   saveLoyaltyService,
@@ -106,6 +108,16 @@ export function ServicesManager({
 
   const unitName = (id: string) => units.find((u) => u.id === id)?.name ?? "—";
 
+  const hint = useSwipeHint(services.length > 0);
+  // Um grupo por unidade, pela ordem das unidades.
+  const groups = units
+    .map((u) => ({
+      id: u.id,
+      name: u.name,
+      rows: services.filter((x) => x.unit_id === u.id),
+    }))
+    .filter((g) => g.rows.length > 0);
+
   return (
     <div>
       <PageHeader
@@ -121,7 +133,46 @@ export function ServicesManager({
         }
       />
 
-      <div className="stagger overflow-hidden rounded-2xl border border-border bg-bg-surface">
+      {/* Mobile: um grupo por unidade. A unidade deixa de se repetir em
+       * cada linha e os pontos ficam à direita, onde o olho os procura. */}
+      {services.length > 0 && (
+        <div className="space-y-5 md:hidden">
+          {hint.show && (
+            <SwipeHint
+              text="Deslize um serviço para a esquerda para o eliminar."
+              onDismiss={hint.dismiss}
+            />
+          )}
+          {groups.map((g, gi) => (
+            <ListGroup key={g.id} label={g.name}>
+              {g.rows.map((s, i) => (
+                <ListRow
+                  key={s.id}
+                  index={i}
+                  onOpen={() => openEdit(s)}
+                  openLabel={`Editar ${s.name}`}
+                  onDelete={() => {
+                    if (hint.show) hint.dismiss();
+                    setToDelete(s);
+                  }}
+                  deleteLabel={s.name}
+                  peek={hint.show && gi === 0 && i === 0}
+                  muted={!s.active}
+                  title={s.name}
+                  subtitle={
+                    s.active ? undefined : (
+                      <StatusDot tone="off">Inactivo · o barbeiro não o vê</StatusDot>
+                    )
+                  }
+                  trailing={<PointsTag value={s.points_value} sign />}
+                />
+              ))}
+            </ListGroup>
+          ))}
+        </div>
+      )}
+
+      <div className={`stagger overflow-hidden rounded-2xl border border-border bg-bg-surface ${services.length > 0 ? "hidden md:block" : ""}`}>
         <div className="hidden gap-3 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground md:grid md:grid-cols-[2fr_1.4fr_1fr_0.7fr_auto]">
           <div>Nome</div>
           <div>Unidade</div>
@@ -193,7 +244,7 @@ export function ServicesManager({
       />
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent sheet>
           <DialogHeader>
             <DialogTitle>{editing ? "Editar serviço" : "Novo serviço"}</DialogTitle>
           </DialogHeader>
@@ -220,7 +271,7 @@ export function ServicesManager({
                 placeholder="ex: Corte clássico"
               />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-4">
               <Field id="svc-points" label="Pontos *">
                 <Input
                   id="svc-points"
@@ -243,15 +294,12 @@ export function ServicesManager({
                 />
               </Field>
             </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={active}
-                onChange={(e) => setActive(e.target.checked)}
-                className="h-4 w-4 accent-[color:var(--color-brand,#C9A84C)]"
-              />
-              Activo
-            </label>
+            <Toggle
+              checked={active}
+              onChange={setActive}
+              label="Activo"
+              description="O barbeiro vê-o ao lançar pontos."
+            />
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
                 Cancelar

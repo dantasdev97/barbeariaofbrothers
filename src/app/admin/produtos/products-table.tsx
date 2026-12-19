@@ -10,6 +10,8 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { deleteProduct } from "@/lib/admin-actions";
 import { staggerIndex } from "@/lib/motion";
+import { ListGroup, ListRow, StatusDot } from "@/components/admin/grouped-list";
+import { SwipeHint, useSwipeHint } from "@/components/admin/swipe-hint";
 import { formatPrice, cn } from "@/lib/utils";
 
 type UnitLite = { id: string; name: string; slug: string };
@@ -42,6 +44,39 @@ function PriceCell({ p }: { p: ProductRow }) {
   );
 }
 
+/** Miniatura de 44px; sem foto, o ícone do pacote no mesmo sítio. */
+function ProductThumb({ p }: { p: ProductRow }) {
+  if (p.image_url) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- miniatura de 44px, sem optimizador
+      <img
+        src={p.image_url}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="h-11 w-11 rounded-[10px] bg-muted object-cover"
+      />
+    );
+  }
+  return (
+    <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-muted text-muted-foreground">
+      <Package className="h-5 w-5" />
+    </span>
+  );
+}
+
+/** Stock na linha do telemóvel: o número, ou o estado quando é excepção. */
+function MobileStock({ p }: { p: ProductRow }) {
+  if (!p.active) return <StatusDot tone="off">Inactivo</StatusDot>;
+  if (isOut(p))
+    return (
+      <span className="text-destructive">
+        <StatusDot tone="warn">Esgotado</StatusDot>
+      </span>
+    );
+  return <span>Stock {p.stock}</span>;
+}
+
 function StatusBadge({ p }: { p: ProductRow }) {
   if (!p.active) return <Badge variant="secondary">Inactivo</Badge>;
   if (isOut(p))
@@ -67,6 +102,7 @@ export function ProductsTable({
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<ProductRow | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const hint = useSwipeHint(products.length > 0);
   const unitsById = new Map(units.map((u) => [u.id, u]));
 
   const counts = useMemo(
@@ -84,6 +120,23 @@ export function ProductsTable({
       ),
     [products, filter],
   );
+
+  // Agrupados por unidade, pela ordem das unidades; um produto de uma
+  // unidade que já não existe fica num grupo próprio no fim.
+  const groups = useMemo(() => {
+    const byUnit = new Map<string, ProductRow[]>();
+    for (const p of visible) {
+      const list = byUnit.get(p.unit_id) ?? [];
+      list.push(p);
+      byUnit.set(p.unit_id, list);
+    }
+    const out = units
+      .filter((u) => byUnit.has(u.id))
+      .map((u) => ({ id: u.id, name: u.name, rows: byUnit.get(u.id)! }));
+    const orphan = visible.filter((p) => !units.some((u) => u.id === p.unit_id));
+    if (orphan.length) out.push({ id: "_", name: "Sem unidade", rows: orphan });
+    return out;
+  }, [visible, units]);
 
   function confirmDelete() {
     if (!toDelete) return;
@@ -118,30 +171,55 @@ export function ProductsTable({
 
   const chips: { id: Filter; label: string; n: number }[] = [
     { id: "all", label: "Todos", n: counts.all },
-    { id: "featured", label: "Em destaque", n: counts.featured },
-    { id: "out", label: "Esgotado", n: counts.out },
+    { id: "featured", label: "Destaque", n: counts.featured },
+    { id: "out", label: "Esgotados", n: counts.out },
   ];
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap gap-2">
-        {chips.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => setFilter(c.id)}
-            aria-pressed={filter === c.id}
-            className={cn(
-              "min-h-9 rounded-lg border px-4 text-xs font-medium",
-              "transition-[background-color,border-color,color,transform] duration-150 ease-out-strong active:scale-[0.96]",
-              filter === c.id
-                ? "border-brand bg-brand text-primary-foreground"
-                : "border-border bg-bg-surface text-muted-foreground hover-fine:hover:bg-background hover-fine:hover:text-foreground",
-            )}
-          >
-            {c.label} · {c.n}
-          </button>
-        ))}
+      {/* Controlo segmentado, o mesmo do filtro de datas do Dashboard: o
+       * polegar desliza em CSS e as contagens dizem o que há antes de tocar. */}
+      <div
+        role="radiogroup"
+        aria-label="Filtrar produtos"
+        className="relative mb-4 grid w-full grid-cols-3 rounded-lg bg-muted p-[3px] sm:w-[420px]"
+      >
+        <span
+          aria-hidden
+          className="absolute inset-y-[3px] left-[3px] rounded-md bg-background shadow-[0_1px_2px_rgba(15,23,42,0.08),0_3px_10px_rgba(15,23,42,0.06)] transition-transform duration-[380ms] ease-drawer"
+          style={{
+            width: "calc((100% - 6px) / 3)",
+            transform: `translateX(${chips.findIndex((c) => c.id === filter) * 100}%)`,
+          }}
+        />
+        {chips.map((c) => {
+          const selected = filter === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => setFilter(c.id)}
+              className={cn(
+                "relative z-10 flex h-9 items-center justify-center gap-1.5 rounded-md text-[13px] font-medium",
+                "transition-[color,transform] duration-200 ease-out-strong active:scale-[0.95]",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                selected ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {c.label}
+              <span
+                className={cn(
+                  "font-mono text-[11.5px] tabular-nums",
+                  selected ? "text-muted-foreground" : "text-muted-foreground/70",
+                )}
+              >
+                {c.n}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {visible.length === 0 && (
@@ -157,42 +235,54 @@ export function ProductsTable({
         />
       )}
 
-      {/* Mobile cards */}
-      <div className="stagger space-y-3 md:hidden">
-        {visible.map((p, i) => (
-          <article key={p.id} {...staggerIndex(i)} className="rounded-xl border border-border bg-bg-surface p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="flex items-center gap-1.5 truncate font-heading text-lg font-semibold">
-                  {p.featured && <Star className="h-4 w-4 shrink-0 fill-brand text-brand" />}
-                  {p.name}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {unitsById.get(p.unit_id)?.name ?? "—"}
-                </p>
-              </div>
-              <StatusBadge p={p} />
-            </div>
-            <div className="mt-3 flex items-center justify-between">
-              <PriceCell p={p} />
-              <span className="text-xs text-muted-foreground">Stock: {p.stock}</span>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button size="sm" variant="secondary" onClick={() => onEdit?.(p)}>
-                <Pencil className="mr-1 h-3.5 w-3.5" />
-                Editar
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setToDelete(p)}
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              >
-                <Trash2 className="mr-1 h-3.5 w-3.5" />
-                Eliminar
-              </Button>
-            </div>
-          </article>
+      {hint.show && visible.length > 0 && (
+        <SwipeHint
+          text="Deslize um produto para a esquerda para o eliminar."
+          onDismiss={hint.dismiss}
+        />
+      )}
+
+      {/* Mobile: um grupo por unidade, uma linha por produto. O nome tem
+       * duas linhas (no cartão cortava-se em "Óleo de (") e o estado só
+       * aparece quando é excepção — "Disponível" em todos não dizia nada. */}
+      <div className="space-y-5 md:hidden">
+        {groups.map((g) => (
+          <ListGroup key={g.id} label={g.name}>
+            {g.rows.map((p, i) => (
+              <ListRow
+                key={p.id}
+                index={i}
+                onOpen={() => onEdit?.(p)}
+                openLabel={`Editar ${p.name}`}
+                onDelete={() => {
+                  if (hint.show) hint.dismiss();
+                  setToDelete(p);
+                }}
+                deleteLabel={p.name}
+                peek={hint.show && g === groups[0] && i === 0}
+                muted={!p.active}
+                leading={<ProductThumb p={p} />}
+                title={
+                  <span className="line-clamp-2">
+                    {p.featured && (
+                      <Star
+                        aria-label="Em destaque"
+                        className="mr-1 inline h-3.5 w-3.5 -translate-y-px fill-brand text-brand"
+                      />
+                    )}
+                    {p.name}
+                  </span>
+                }
+                subtitle={
+                  <span className="flex items-center gap-1.5">
+                    <PriceCell p={p} />
+                    <span aria-hidden>·</span>
+                    <MobileStock p={p} />
+                  </span>
+                }
+              />
+            ))}
+          </ListGroup>
         ))}
       </div>
 

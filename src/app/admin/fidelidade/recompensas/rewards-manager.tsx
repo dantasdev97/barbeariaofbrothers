@@ -13,14 +13,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field } from "@/components/admin/form-bits";
+import { Field, Toggle } from "@/components/admin/form-bits";
 import { PageHeader } from "@/components/admin/page-header";
 import { staggerIndex } from "@/lib/motion";
-import { REWARD_KINDS, formatRewardValue, rewardKindLabel } from "@/lib/loyalty/rewards";
+import {
+  REWARD_KINDS,
+  formatRewardValue,
+  rewardKindIcon,
+  rewardKindLabel,
+} from "@/lib/loyalty/rewards";
 import type { LoyaltyRewardKind } from "@/types/database.types";
 import { EmptyState } from "@/components/admin/empty-state";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { DeleteAction, EditAction, RowActions } from "@/components/admin/row-actions";
+import { ListGroup, ListRow, PointsTag, RowIcon, StatusDot } from "@/components/admin/grouped-list";
+import { SwipeHint, useSwipeHint } from "@/components/admin/swipe-hint";
 import {
   deleteLoyaltyReward,
   saveLoyaltyReward,
@@ -132,6 +139,16 @@ export function RewardsManager({
 
   const unitName = (id: string) => units.find((u) => u.id === id)?.name ?? "—";
 
+  const hint = useSwipeHint(rewards.length > 0);
+  // Um grupo por unidade, pela ordem das unidades.
+  const groups = units
+    .map((u) => ({
+      id: u.id,
+      name: u.name,
+      rows: rewards.filter((x) => x.unit_id === u.id),
+    }))
+    .filter((g) => g.rows.length > 0);
+
   return (
     <div>
       <PageHeader
@@ -147,7 +164,61 @@ export function RewardsManager({
         }
       />
 
-      <div className="stagger overflow-hidden rounded-2xl border border-border bg-bg-surface">
+      {/* Mobile: um grupo por unidade, com o tipo da recompensa no ícone e
+       * o custo em pontos à direita. */}
+      {rewards.length > 0 && (
+        <div className="space-y-5 md:hidden">
+          {hint.show && (
+            <SwipeHint
+              text="Deslize uma recompensa para a esquerda para a eliminar."
+              onDismiss={hint.dismiss}
+            />
+          )}
+          {groups.map((g, gi) => (
+            <ListGroup key={g.id} label={g.name}>
+              {g.rows.map((r, i) => {
+                const Icon = rewardKindIcon(r.kind);
+                const value = formatRewardValue(r.kind, r.value_cents, r.percent);
+                return (
+                  <ListRow
+                    key={r.id}
+                    index={i}
+                    onOpen={() => openEdit(r)}
+                    openLabel={`Editar ${r.name}`}
+                    onDelete={() => {
+                      if (hint.show) hint.dismiss();
+                      setToDelete(r);
+                    }}
+                    deleteLabel={r.name}
+                    peek={hint.show && gi === 0 && i === 0}
+                    muted={!r.active}
+                    leading={
+                      <RowIcon>
+                        <Icon />
+                      </RowIcon>
+                    }
+                    title={<span className="line-clamp-2">{r.name}</span>}
+                    subtitle={
+                      r.active ? (
+                        <>
+                          {rewardKindLabel(r.kind)}
+                          {value && <> · {value}</>}
+                          {r.description && <> · {r.description}</>}
+                        </>
+                      ) : (
+                        <StatusDot tone="off">Inactiva · o cliente não a vê</StatusDot>
+                      )
+                    }
+                    trailing={<PointsTag value={r.points_cost} />}
+                  />
+                );
+              })}
+            </ListGroup>
+          ))}
+        </div>
+      )}
+
+      <div className={`stagger overflow-hidden rounded-2xl border border-border bg-bg-surface ${rewards.length > 0 ? "hidden md:block" : ""}`}>
         <div className="hidden gap-3 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground md:grid md:grid-cols-[2fr_1.4fr_1fr_0.7fr_auto]">
           <div>Nome</div>
           <div>Unidade</div>
@@ -232,7 +303,7 @@ export function RewardsManager({
       />
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent sheet>
           <DialogHeader>
             <DialogTitle>{editing ? "Editar recompensa" : "Nova recompensa"}</DialogTitle>
           </DialogHeader>
@@ -338,15 +409,12 @@ export function RewardsManager({
                 onChange={(e) => setCost(e.target.value)}
               />
             </Field>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={active}
-                onChange={(e) => setActive(e.target.checked)}
-                className="h-4 w-4 accent-[color:var(--color-brand,#C9A84C)]"
-              />
-              Activa
-            </label>
+            <Toggle
+              checked={active}
+              onChange={setActive}
+              label="Activa"
+              description="O cliente vê-a e pode resgatá-la."
+            />
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
                 Cancelar
