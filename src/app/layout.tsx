@@ -78,6 +78,8 @@ export const metadata: Metadata = {
   robots: INDEX_ROBOTS,
   verification: {
     google: "TZ183FG2FT2d-HkatPtDFd5H088zq4ARLVsJJIeSeTU",
+    // Bing Webmaster Tools (o mesmo código está em /BingSiteAuth.xml).
+    other: { "msvalidate.01": "2E598B364991BC5C10C0811E00831A3E" },
   },
 };
 
