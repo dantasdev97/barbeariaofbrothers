@@ -93,7 +93,7 @@ no robots.txt).
 | L2 | **CRÍTICO** | O cliente **não tem acesso de gestor** ao Perfil da Empresa no Google | Não pode responder a avaliações, publicar, corrigir dados, nem importar para o Bing |
 | L3 | **CRÍTICO** | **5 domínios** apontam para o site, contra **219** (Barba Negra) e **257** (Fred's) | É a maior diferença para o 1.º lugar em "barbearia leiria" |
 | T1 | **ALTO** | **Não há nenhuma foto real** das casas no site (banner vazio, galeria só com vídeos, barbeiros sem foto) | Sem miniatura no Google e no Bing; a imagem do BarberShop é o logótipo; menos confiança |
-| S1 | **ALTO** | A unidade 2 chama-se "**Barbearia Of Brothers 2**" no schema, na meta description e nas FAQ | Nome que ninguém pesquisa; pode não coincidir com o Perfil da Empresa (NAP) |
+| S1 | ~~ALTO~~ resolvido | A unidade 2 chama-se "Barbearia Of Brothers 2" | **Confirmado:** é o nome no Perfil da Empresa ("Barbearia of brothers 2", link do Maps), por isso o NAP está consistente. Não se altera. |
 | L4 | **ALTO** | Apple Business Connect e Bing Places **não estão feitos**; diretórios por fazer | Ausência no Apple Maps e na Siri, e menos dados para o ChatGPT e o Copilot |
 
 O resto, com evidências, está nos capítulos A a H.
@@ -180,7 +180,7 @@ páginas órfãs entre as indexáveis.
 | L2 | CRÍTICO | Sem acesso ao Perfil da Empresa | O dono atual adiciona o cliente como **Gestor**: Perfil → ⋮ → Definições → Pessoas e acesso. Sem isto não há respostas, publicações, UTM nem importação para o Bing. |
 | L3 | CRÍTICO | 5 domínios de referência contra mais de 200 | Ver o capítulo F (backlinks legítimos). |
 | L4 | ALTO | Apple Business Connect e Bing Places por fazer | Apple: reclamar as 2 casas, verificar, juntar o botão "Marcar". Bing Places: importar do Google (precisa de L2) ou criar à mão. |
-| S1/L5 | ALTO | Nome "Barbearia Of Brothers 2" | **Confirmar o nome exato no Perfil da Empresa** (ex.: "Barbearia Of Brothers – Vale de Lobos") e usar exatamente esse no site, no schema, na Apple, no Bing e nos diretórios. |
+| S1/L5 | Resolvido | Nome "Barbearia Of Brothers 2" | Coincide com o Perfil da Empresa ("Barbearia of brothers 2"). Usar exatamente este nome na Apple, no Bing e nos diretórios. |
 | L6 | MÉDIO | Possíveis duplicados e dados antigos (WordPress antigo, "barbearia fatima" no GSC) | Com acesso ao Perfil: procurar duplicados no Maps e pedir a fusão. Pesquisar "Barbearia Of Brothers" e o telefone em Cylex, Infobel, Páginas Amarelas e Facebook, e corrigir moradas e telefones antigos. |
 | L7 | BAIXO | Telefone visível sem +351 na unidade 2 | Uniformizar o formato no painel. |
 | L8 | BAIXO | Link Buk com `utm_source=ig` no site | Corrigir o `buk_url` (unidade ou barbeiro) no painel. Hoje atribui ao Instagram visitas que vêm do site. |
@@ -500,6 +500,22 @@ Não há garantias de 1.º lugar nem de recomendação por IA.
 | `8468493` | IndexNow (deploy e painel) |
 | `9fd95df` | ALT em todas as imagens públicas |
 | `0423dd0` | Upload de fotos no iPhone corrigido (erro "Body exceeded 1 MB limit") |
+
+## Feito a 19/12 depois da auditoria (commit `611f44b`)
+
+| ID | Alteração |
+|---|---|
+| D2 | `/servicos` abre com "Um corte masculino na Of Brothers custa desde 13 €, o degradê desde 15 € e a barba desde 7 €." (preços do catálogo) |
+| T5 | `og:image` da marca nas páginas de serviço |
+| T11 | Unidades ligam a `/servicos/degrade`, `/corte-tradicional` e `/barba` |
+| L7 | Telefone sempre com +351 (unidade e rodapé) |
+| T8 | `/programa` no sitemap |
+| T3 | Produto igual nas duas casas: canonical para Leiria Centro e só essa no sitemap (12 → 6 URLs de produto) |
+| A9 | Evento GA4 `unit_select` nos cartões da home |
+| T7 | Títulos do rodapé deixam de ser H2 |
+| T1 | **Vale de Lobos já tem Banner** (carregado pelo cliente). Falta o de Leiria Centro. |
+
+Ficam por fazer: S2 (precisa das coordenadas), T2, E1, T4, T10, D1 e A10.
 
 ## Propostas de código à espera de aprovação
 
