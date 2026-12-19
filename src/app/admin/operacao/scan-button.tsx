@@ -18,11 +18,11 @@ export function ScanButton() {
   return (
     <Link
       href="/admin/operacao/scan"
-      className="scan-cta group relative mb-4 flex items-center gap-4 overflow-hidden rounded-[24px] p-4 pr-5 text-[#0e0a07] transition-transform duration-200 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="scan-cta group relative mb-4 flex items-center gap-4 overflow-hidden rounded-2xl p-4 pr-5 text-[#0e0a07] transition-transform duration-200 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <span
         aria-hidden
-        className="relative flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] bg-[#0e0a07] text-brand shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+        className="relative flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#0e0a07] text-brand shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
       >
         <svg
           viewBox="0 0 40 40"

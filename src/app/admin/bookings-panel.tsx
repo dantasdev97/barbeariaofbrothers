@@ -39,7 +39,7 @@ export function BookingsPanel({
     <section
       aria-labelledby="marcacoes"
       className={cn(
-        "overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface",
+        "overflow-hidden rounded-2xl border border-border/70 bg-bg-surface",
         className,
       )}
     >

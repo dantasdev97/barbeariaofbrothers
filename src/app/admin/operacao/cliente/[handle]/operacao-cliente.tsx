@@ -261,7 +261,7 @@ export function OperacaoCliente({
       </Link>
 
       {/* ── Cliente + saldo ── */}
-      <section className="relative mb-4 overflow-hidden rounded-[24px] border border-border/70 bg-bg-surface p-5">
+      <section className="relative mb-4 overflow-hidden rounded-2xl border border-border/70 bg-bg-surface p-5">
         {/* Halo quente atrás do saldo: profundidade sem cor chapada. */}
         <div
           aria-hidden
@@ -288,7 +288,7 @@ export function OperacaoCliente({
                   disabled={pending}
                   onClick={() => switchUnit(u.id)}
                   className={cn(
-                    "inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-semibold",
+                    "inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-[12.5px] font-semibold",
                     "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95] disabled:opacity-60",
                     active
                       ? "bg-foreground text-background"
@@ -339,7 +339,7 @@ export function OperacaoCliente({
             <button
               type="button"
               onClick={() => setMode("redeem")}
-              className="animate-pop-in inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 text-[12.5px] font-semibold text-emerald-700 transition-transform duration-150 ease-out-strong active:scale-[0.95]"
+              className="animate-pop-in inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500/12 px-3 text-[12.5px] font-semibold text-emerald-700 transition-transform duration-150 ease-out-strong active:scale-[0.95]"
             >
               <Gift aria-hidden className="h-3.5 w-3.5" />
               {affordable.length === 1 ? "1 prémio" : `${affordable.length} prémios`}
@@ -376,11 +376,11 @@ export function OperacaoCliente({
       <div
         role="tablist"
         aria-label="Acção"
-        className="relative mb-4 grid grid-cols-2 rounded-[14px] bg-muted p-[3px]"
+        className="relative mb-4 grid grid-cols-2 rounded-lg bg-muted p-[3px]"
       >
         <span
           aria-hidden
-          className="absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-[11px] bg-background shadow-[0_1px_2px_rgba(15,23,42,0.08),0_3px_10px_rgba(15,23,42,0.06)] transition-transform duration-[380ms] ease-drawer"
+          className="absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-md bg-background shadow-[0_1px_2px_rgba(15,23,42,0.08),0_3px_10px_rgba(15,23,42,0.06)] transition-transform duration-[380ms] ease-drawer"
           style={{ transform: `translateX(${mode === "earn" ? 0 : 100}%)` }}
         />
         {(
@@ -395,7 +395,7 @@ export function OperacaoCliente({
             aria-selected={mode === value}
             onClick={() => setMode(value)}
             className={cn(
-              "relative z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-[11px] text-[14px] font-semibold",
+              "relative z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-md text-[14px] font-semibold",
               "transition-[color,transform] duration-200 ease-out-strong active:scale-[0.97]",
               mode === value ? "text-foreground" : "text-muted-foreground",
             )}
@@ -484,7 +484,7 @@ export function OperacaoCliente({
       )}
 
       {/* ── Histórico curto ── */}
-      <section className="mt-8 overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface">
+      <section className="mt-8 overflow-hidden rounded-2xl border border-border/70 bg-bg-surface">
         <h2 className="px-5 pb-2 pt-4 text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
           Últimas visitas nesta unidade
         </h2>
@@ -591,7 +591,7 @@ function ActionButton({
       onClick={onClick}
       aria-live="polite"
       className={cn(
-        "relative flex min-h-[60px] w-full items-center justify-between gap-3 overflow-hidden rounded-[16px] border px-4 py-3 text-left",
+        "relative flex min-h-[60px] w-full items-center justify-between gap-3 overflow-hidden rounded-lg border px-4 py-3 text-left",
         "transition-[border-color,background-color,transform,opacity] duration-200 ease-out-strong active:scale-[0.98]",
         state === "done"
           ? "border-emerald-500/40 bg-emerald-500/10"
@@ -626,7 +626,7 @@ function ActionButton({
 
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[13px] font-bold tabular-nums",
+          "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-[13px] font-bold tabular-nums",
           state === "done"
             ? "bg-emerald-500/15 text-emerald-700"
             : "bg-brand/12 text-brand",
@@ -677,7 +677,7 @@ function ActionEmpty({
   actionLabel?: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[20px] border border-dashed border-border bg-bg-surface px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-bg-surface px-6 py-10 text-center">
       <div className="flex h-11 w-11 items-center justify-center rounded-full bg-background text-muted-foreground">
         {icon}
       </div>
@@ -685,7 +685,7 @@ function ActionEmpty({
       {action ? (
         <Link
           href={action}
-          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-border px-4 text-[13px] font-medium transition-colors duration-150 hover-fine:hover:border-brand/60 hover-fine:hover:text-brand"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-[13px] font-medium transition-colors duration-150 hover-fine:hover:border-brand/60 hover-fine:hover:text-brand"
         >
           <Settings2 className="h-4 w-4" /> {actionLabel}
         </Link>

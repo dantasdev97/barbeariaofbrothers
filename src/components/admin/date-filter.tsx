@@ -102,11 +102,11 @@ export function DateFilter({
         <div
           role="radiogroup"
           aria-label="Período"
-          className="relative grid w-full grid-cols-5 rounded-[12px] bg-muted p-[3px] lg:w-[440px]"
+          className="relative grid w-full grid-cols-5 rounded-lg bg-muted p-[3px] lg:w-[440px]"
         >
           <span
             aria-hidden
-            className="absolute inset-y-[3px] left-[3px] rounded-[9px] bg-background shadow-[0_1px_2px_rgba(15,23,42,0.08),0_3px_10px_rgba(15,23,42,0.06)] transition-transform duration-[380ms] ease-drawer"
+            className="absolute inset-y-[3px] left-[3px] rounded-md bg-background shadow-[0_1px_2px_rgba(15,23,42,0.08),0_3px_10px_rgba(15,23,42,0.06)] transition-transform duration-[380ms] ease-drawer"
             style={{
               width: `calc((100% - 6px) / ${segments.length})`,
               transform: `translateX(${active * 100}%)`,
@@ -126,7 +126,7 @@ export function DateFilter({
                   isCustom ? setCustomOpen((o) => !o) : choosePreset(i)
                 }
                 className={cn(
-                  "relative z-10 flex h-9 items-center justify-center gap-1 rounded-[9px] text-[13px] font-medium",
+                  "relative z-10 flex h-9 items-center justify-center gap-1 rounded-md text-[13px] font-medium",
                   "transition-[color,transform] duration-200 ease-out-strong active:scale-[0.95]",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                   selected ? "text-foreground" : "text-muted-foreground",
@@ -153,7 +153,7 @@ export function DateFilter({
             <button
               type="button"
               onClick={() => choosePreset(PRESETS.findIndex((p) => p.value === "30"))}
-              className="ml-1 inline-flex h-6 items-center gap-1 rounded-full bg-muted px-2 text-[11.5px] font-medium text-foreground transition-transform duration-150 ease-out-strong active:scale-[0.95]"
+              className="ml-1 inline-flex h-6 items-center gap-1 rounded-lg bg-muted px-2 text-[11.5px] font-medium text-foreground transition-transform duration-150 ease-out-strong active:scale-[0.95]"
             >
               <X aria-hidden className="h-3 w-3" /> Limpar
             </button>
@@ -199,7 +199,7 @@ export function DateFilter({
                     type="button"
                     onClick={() => applyCustom(q.de, q.ate)}
                     className={cn(
-                      "inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-medium",
+                      "inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3 text-[12.5px] font-medium",
                       "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95]",
                       isCurrent
                         ? "bg-brand/15 text-brand"
@@ -237,14 +237,14 @@ export function DateFilter({
               <button
                 type="button"
                 onClick={() => setCustomOpen(false)}
-                className="inline-flex h-10 flex-1 items-center justify-center rounded-[10px] text-[13.5px] font-medium text-muted-foreground transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:bg-background"
+                className="inline-flex h-10 flex-1 items-center justify-center rounded-lg text-[13.5px] font-medium text-muted-foreground transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97] hover-fine:hover:bg-background"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={invalid}
-                className="inline-flex h-10 flex-[2] items-center justify-center rounded-[10px] bg-brand text-[13.5px] font-semibold text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong active:scale-[0.97] disabled:opacity-40"
+                className="inline-flex h-10 flex-[2] items-center justify-center rounded-lg bg-brand text-[13.5px] font-semibold text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong active:scale-[0.97] disabled:opacity-40"
               >
                 Ver período
               </button>
@@ -303,7 +303,7 @@ function DateField({
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={invalid || undefined}
         className={cn(
-          "block h-11 w-full min-w-0 appearance-none rounded-[10px] border bg-background px-3 text-[15px] tabular-nums",
+          "block h-11 w-full min-w-0 appearance-none rounded-lg border bg-background px-3 text-[15px] tabular-nums",
           "transition-[border-color,box-shadow] duration-150",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
           "[&::-webkit-date-and-time-value]:text-left",

@@ -581,7 +581,7 @@ async function MovementsHistory({
 
   const chip = (active: boolean) =>
     cn(
-      "inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-medium",
+      "inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-[12.5px] font-medium",
       "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95]",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
       active
@@ -593,7 +593,7 @@ async function MovementsHistory({
     <div>
       <section
         aria-labelledby="historico-movimentos"
-        className="overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface"
+        className="overflow-hidden rounded-2xl border border-border/70 bg-bg-surface"
       >
         <div className="px-5 pb-3 pt-4 sm:px-6">
           <h2

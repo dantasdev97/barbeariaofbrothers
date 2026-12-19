@@ -220,7 +220,7 @@ export function ConfigClient({ units }: { units: UnitRow[] }) {
                     </code>
                     {" · "}
                     <span
-                      className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                      className={`inline-flex items-center rounded-lg px-1.5 py-0.5 text-[10px] font-medium ${
                         u.active
                           ? "bg-emerald-500/15 text-emerald-600"
                           : "bg-muted text-muted-foreground"

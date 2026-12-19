@@ -43,7 +43,7 @@ export default function AdminError({
       <button
         type="button"
         onClick={() => unstable_retry()}
-        className="mt-1 inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand px-4 text-[13px] font-medium text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong hover:opacity-90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+        className="mt-1 inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand px-4 text-[13px] font-medium text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong hover:opacity-90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
       >
         <RotateCw aria-hidden className="h-3.5 w-3.5" />
         Tentar de novo

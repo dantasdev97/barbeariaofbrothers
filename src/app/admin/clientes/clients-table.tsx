@@ -206,7 +206,7 @@ export function ClientsTable({
       {/* Orientação contextual: aparece uma vez, no sítio onde o gesto se
        * usa, e sai quando a pessoa a fecha (ou usa o gesto). */}
       {showHint && rows.length > 0 && (
-        <div className="animate-enter-up mb-2 flex items-center gap-3 rounded-[16px] bg-foreground px-4 py-3 text-background md:hidden">
+        <div className="animate-enter-up mb-2 flex items-center gap-3 rounded-lg bg-foreground px-4 py-3 text-background md:hidden">
           <Hand aria-hidden className="h-4 w-4 shrink-0 -scale-x-100 opacity-80" />
           <p className="flex-1 text-[13px] leading-snug">
             Deslize um cliente para a esquerda para o eliminar.
@@ -227,7 +227,7 @@ export function ClientsTable({
        * cliente: mais clientes por ecrã e menos ruído de bordas. O link cobre
        * a linha inteira; eliminar é um gesto (deslizar) e, para leitores de
        * ecrã e teclado, um botão escondido visualmente. */}
-      <ul className="stagger overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface md:hidden">
+      <ul className="stagger overflow-hidden rounded-2xl border border-border/70 bg-bg-surface md:hidden">
         {rows.map((c, i) => (
           <li
             key={c.id}
@@ -301,7 +301,7 @@ export function ClientsTable({
        * "Contacto" deixou de ser coluna e passou a segunda linha do nome: a
        * tabela tinha seis colunas para cinco dados e a de acções repetia o
        * link que o nome já é. */}
-      <div className="hidden overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border/70 bg-bg-surface md:block">
         <table className="w-full text-sm">
           <caption className="sr-only">
             Clientes do cartão fidelidade, do mais recente para o mais antigo.

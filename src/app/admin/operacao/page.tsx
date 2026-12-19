@@ -100,7 +100,7 @@ export default async function OperacaoLanding({
       <ClientSearch q={q ?? ""} />
 
       {term.length >= 2 && results.length === 0 && (
-        <div className="animate-enter-up flex flex-col items-center gap-2 rounded-[20px] border border-border/70 bg-bg-surface px-6 py-8 text-center">
+        <div className="animate-enter-up flex flex-col items-center gap-2 rounded-2xl border border-border/70 bg-bg-surface px-6 py-8 text-center">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-background text-muted-foreground">
             <SearchX aria-hidden className="h-5 w-5" />
           </span>
@@ -123,7 +123,7 @@ export default async function OperacaoLanding({
             {results.length} cliente{results.length !== 1 ? "s" : ""} encontrado
             {results.length !== 1 ? "s" : ""}
           </p>
-          <ul className="stagger divide-y divide-border/60 overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface">
+          <ul className="stagger divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70 bg-bg-surface">
             {results.map((c, i) => (
               <li key={c.id} {...staggerIndex(i)}>
                 <Link

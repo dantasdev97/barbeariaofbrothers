@@ -27,15 +27,15 @@ export default function Loading() {
           </div>
           <div className={`${block} mt-2 h-4 w-48`} />
         </div>
-        <div className={`${block} h-10 w-32 rounded-[10px]`} />
+        <div className={`${block} h-10 w-32 rounded-lg`} />
       </div>
       <div className={`${block} mb-3 h-11 w-full rounded-md`} />
       <div className="mb-4 flex gap-1.5">
         {[64, 96, 110].map((w) => (
-          <div key={w} className={`${block} h-9 rounded-full`} style={{ width: w }} />
+          <div key={w} className={`${block} h-9 rounded-lg`} style={{ width: w }} />
         ))}
       </div>
-      <ul className="overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface">
+      <ul className="overflow-hidden rounded-2xl border border-border/70 bg-bg-surface">
         {Array.from({ length: 9 }, (_, i) => (
           <li key={i} className="flex items-center gap-3 border-t border-border/60 px-4 py-3 first:border-t-0">
             <div className={`${block} h-10 w-10 shrink-0 rounded-full`} />

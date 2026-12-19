@@ -211,7 +211,7 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
                       type="button"
                       onClick={() => toggleUnit(u.id)}
                       className={cn(
-                        "rounded-full border px-3 py-1.5 text-sm font-medium transition",
+                        "rounded-lg border px-3 py-1.5 text-sm font-medium transition",
                         on
                           ? "border-brand bg-brand text-primary-foreground"
                           : "border-border bg-bg-surface text-muted-foreground hover:bg-background hover:text-foreground",
@@ -227,7 +227,7 @@ export function ProductForm({ initial, units, categories, onSuccess }: Props) {
                     onClick={() =>
                       setUnitIds(unitIds.length === units.length ? [units[0].id] : units.map((u) => u.id))
                     }
-                    className="rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                    className="rounded-lg border border-dashed border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                   >
                     {unitIds.length === units.length ? "Limpar" : "Todas as unidades"}
                   </button>

@@ -132,7 +132,7 @@ export function ProductsTable({
             onClick={() => setFilter(c.id)}
             aria-pressed={filter === c.id}
             className={cn(
-              "min-h-9 rounded-full border px-4 text-xs font-medium",
+              "min-h-9 rounded-lg border px-4 text-xs font-medium",
               "transition-[background-color,border-color,color,transform] duration-150 ease-out-strong active:scale-[0.96]",
               filter === c.id
                 ? "border-brand bg-brand text-primary-foreground"
