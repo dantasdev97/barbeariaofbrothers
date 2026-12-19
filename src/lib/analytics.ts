@@ -40,6 +40,24 @@ function forwardToGa(payload: TrackPayload) {
 }
 
 /**
+ * Eventos só para o GA4, sem registo na base de dados (não precisam de migração
+ * à constraint `events_type_check`). Para cliques que interessam ao SEO local
+ * mas não ao painel: direções no Maps e avaliações no Google.
+ *
+ * Como o `forwardToGa`, não faz nada sem consentimento de cookies.
+ */
+export function trackGaEvent(name: string, params: Record<string, string | undefined> = {}) {
+  if (typeof window === "undefined") return;
+  try {
+    const gtag = (window as unknown as { gtag?: Gtag }).gtag;
+    if (typeof gtag !== "function") return;
+    gtag("event", name, { ...params, transport_type: "beacon" });
+  } catch {
+    // o GA nunca pode partir a página
+  }
+}
+
+/**
  * Browser-side event tracker. Fire-and-forget POST to /api/analytics.
  * Uses sendBeacon when available so it survives page navigations.
  */

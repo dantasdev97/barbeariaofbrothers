@@ -1,4 +1,5 @@
 import { ArrowUpRight, PenLine, Quote, Star } from "lucide-react";
+import { GaLink } from "@/components/public/ga-link";
 import type { UnitRow } from "@/types/database.types";
 import { getGoogleReviews, type GoogleReview, type UnitGoogleReviews } from "@/lib/google-reviews";
 import { interpolate, type Dictionary } from "@/lib/i18n/dictionaries";
@@ -98,10 +99,12 @@ function ReviewRow({
   return (
     <Reveal>
       <div className="wrap flex flex-wrap items-center justify-between gap-3">
-        <a
+        <GaLink
           href={data.mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
+          event="reviews_view_click"
+          params={{ unit: unit.slug }}
           aria-label={interpolate(r.unitLink, { unit: unit.name })}
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[14.5px] font-medium transition-transform duration-150 ease-out-strong active:scale-[0.97]"
         >
@@ -112,17 +115,19 @@ function ReviewRow({
           </span>
           <span className="tabular-nums text-muted-foreground">{interpolate(r.count, { n: count })}</span>
           <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
-        </a>
-        <a
+        </GaLink>
+        <GaLink
           href={data.writeReviewUrl}
           target="_blank"
           rel="noopener noreferrer"
+          event="review_write_click"
+          params={{ unit: unit.slug }}
           aria-label={interpolate(r.writeLabel, { unit: unit.name })}
           className="btn btn-sm btn-ink gap-2 transition-transform duration-150 ease-out-strong active:scale-[0.97]"
         >
           <PenLine aria-hidden="true" className="h-4 w-4" />
           {r.write}
-        </a>
+        </GaLink>
       </div>
 
       {/* O espaço vertical extra (no ReviewMarquee) deixa a sombra do cartão

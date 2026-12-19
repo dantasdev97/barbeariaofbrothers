@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GaLink } from "@/components/public/ga-link";
 import { MessageCircle, Navigation, Phone } from "lucide-react";
 import type { LoyaltyServiceRow, UnitRow } from "@/types/database.types";
 import type { Locale } from "@/lib/i18n/config";
@@ -212,10 +213,17 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
 
             <div className="mt-6 flex flex-wrap gap-2.5">
               {unit.maps_url && (
-                <a href={unit.maps_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-ink">
+                <GaLink
+                  href={unit.maps_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm btn-ink"
+                  event="directions_click"
+                  params={{ unit: unit.slug, source: "unit-where" }}
+                >
                   <Navigation className="h-4 w-4" />
                   {t.site.visit.directions}
-                </a>
+                </GaLink>
               )}
               {phone && (
                 <ContactLink
