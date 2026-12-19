@@ -5,6 +5,8 @@ import {
   SearchField,
   useQueryNavigation,
 } from "@/components/admin/search-field";
+import { shortUnitName } from "@/lib/event-labels";
+import { cn } from "@/lib/utils";
 
 type UnitOption = { id: string; name: string };
 
@@ -61,26 +63,43 @@ export function ClientsFilters({
         className="min-w-[220px] flex-1"
       />
 
-      <label htmlFor="clientes-unit" className="sr-only">
-        Filtrar por unidade
-      </label>
-      <select
-        id="clientes-unit"
-        name="unit"
-        value={unitId}
-        onChange={(e) => {
-          setUnitId(e.target.value);
-          search(term, e.target.value, false);
-        }}
-        className="h-11 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <option value="">Todas as unidades</option>
-        {units.map((u) => (
-          <option key={u.id} value={u.id}>
-            {u.name}
-          </option>
-        ))}
-      </select>
+      {/* Unidades em botões e não num `<select>`: são duas ou três, cabem
+       * numa linha e a escolhida vê-se sem abrir nada. Um toque filtra. */}
+      {units.length > 1 && (
+        <div
+          role="radiogroup"
+          aria-label="Filtrar por unidade"
+          className="-mx-4 flex w-[calc(100%+2rem)] gap-1.5 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:w-auto sm:px-0"
+        >
+          <input type="hidden" name="unit" value={unitId} />
+          {[{ id: "", name: "Todas" }, ...units].map((u) => {
+            const active = u.id === unitId;
+            return (
+              <button
+                key={u.id || "todas"}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => {
+                  if (active) return;
+                  setUnitId(u.id);
+                  search(term, u.id, false);
+                }}
+                className={cn(
+                  "inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-[13px] font-medium",
+                  "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                  active
+                    ? "bg-foreground text-background"
+                    : "bg-bg-surface text-muted-foreground ring-1 ring-border hover-fine:hover:text-foreground",
+                )}
+              >
+                {shortUnitName(u.name)}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </form>
   );
 }

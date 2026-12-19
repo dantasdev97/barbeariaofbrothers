@@ -116,6 +116,9 @@ export default async function RootLayout({
           position="bottom-right"
           richColors
           closeButton
+          // No telemóvel os toasts sobem acima da tab bar do admin e da barra
+          // de marcação do site, em vez de as taparem.
+          mobileOffset={{ bottom: "calc(4.75rem + env(safe-area-inset-bottom))" }}
         />
       </body>
     </html>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ScanLine, UserSearch } from "lucide-react";
+import { ChevronRight, SearchX } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/admin-auth";
 import { PageHeader } from "@/components/admin/page-header";
@@ -7,6 +7,7 @@ import { ClientAvatar } from "@/components/admin/client-avatar";
 import { slugify } from "@/lib/utils";
 import { CouponCheck } from "./coupon-check";
 import { ClientSearch } from "./client-search";
+import { ScanButton } from "./scan-button";
 import { staggerIndex } from "@/lib/motion";
 
 export const dynamic = "force-dynamic";
@@ -89,22 +90,25 @@ export default async function OperacaoLanding({
 
       {/* Acção primária do dia-a-dia do barbeiro: alvo grande, feedback de
        * toque imediato. É o botão mais premido de todo o painel. */}
-      <Link
-        href="/admin/operacao/scan"
-        className="mb-4 flex items-center justify-center gap-3 rounded-2xl bg-brand px-6 py-8 text-[#0e0a07] shadow-lg shadow-brand/20 transition-[opacity,transform,box-shadow] duration-150 ease-out-strong hover:opacity-95 active:scale-[0.97]"
-      >
-        <ScanLine className="h-7 w-7" />
-        <span className="font-heading text-lg font-semibold">Escanear QR do cliente</span>
-      </Link>
+      <ScanButton />
 
-      <CouponCheck />
-
+      {/* A busca sobe para logo a seguir ao scanner: é o plano B quando o
+       * cliente não traz o QR, e vem antes do cupom, que é mais raro. */}
+      <p className="mb-2 mt-6 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+        Sem QR? Procure o cliente
+      </p>
       <ClientSearch q={q ?? ""} />
 
       {term.length >= 2 && results.length === 0 && (
-        <p className="rounded-2xl border border-border bg-bg-surface p-6 text-center text-sm text-muted-foreground">
-          Nenhum cliente encontrado para “{term}”.
-        </p>
+        <div className="animate-enter-up flex flex-col items-center gap-2 rounded-[20px] border border-border/70 bg-bg-surface px-6 py-8 text-center">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-background text-muted-foreground">
+            <SearchX aria-hidden className="h-5 w-5" />
+          </span>
+          <p className="text-sm font-medium">Nenhum cliente para “{term}”</p>
+          <p className="text-[12.5px] text-muted-foreground">
+            Experimente o telefone ou só o primeiro nome.
+          </p>
+        </div>
       )}
 
       {term.length === 1 && (
@@ -119,12 +123,12 @@ export default async function OperacaoLanding({
             {results.length} cliente{results.length !== 1 ? "s" : ""} encontrado
             {results.length !== 1 ? "s" : ""}
           </p>
-          <ul className="stagger overflow-hidden rounded-2xl border border-border bg-bg-surface">
+          <ul className="stagger divide-y divide-border/60 overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface">
             {results.map((c, i) => (
               <li key={c.id} {...staggerIndex(i)}>
                 <Link
                   href={`/admin/operacao/cliente/${c.qr_token}`}
-                  className="flex items-center gap-3 border-b border-border px-4 py-3 transition-[background-color,transform] duration-150 ease-out-strong hover-fine:hover:bg-background active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60"
+                  className="flex items-center gap-3 px-4 py-3 transition-[background-color] duration-150 ease-out-strong hover-fine:hover:bg-background active:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60"
                 >
                   {/* A foto é o que confirma, num relance, que se está a
                    * abrir o cartão da pessoa que está à frente — há nomes
@@ -140,9 +144,9 @@ export default async function OperacaoLanding({
                       {c.phone ?? c.email ?? "sem contacto"}
                     </span>
                   </span>
-                  <UserSearch
+                  <ChevronRight
                     aria-hidden
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    className="h-4 w-4 shrink-0 text-muted-foreground/70"
                   />
                 </Link>
               </li>
@@ -150,6 +154,10 @@ export default async function OperacaoLanding({
           </ul>
         </>
       )}
+
+      <div className="mt-6">
+        <CouponCheck />
+      </div>
     </div>
   );
 }

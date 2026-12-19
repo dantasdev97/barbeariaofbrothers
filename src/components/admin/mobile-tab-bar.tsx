@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { isNavActive, tabNav } from "@/components/admin/nav-items";
+import { Ellipsis } from "lucide-react";
+import {
+  isNavActive,
+  tabNav,
+  visibleNav,
+} from "@/components/admin/nav-items";
 
 /**
  * Bottom tab bar do admin.
@@ -20,10 +25,18 @@ import { isNavActive, tabNav } from "@/components/admin/nav-items";
 export function MobileTabBar({ role }: { role: string }) {
   const pathname = usePathname();
   const items = tabNav(role);
+  // "Mais": o resto do menu (barbeiros, produtos, configurações…) ao alcance
+  // do polegar. Antes só se chegava lá pelo ícone no topo do ecrã — o ponto
+  // mais longe da mão num iPhone, e no atalho do ecrã principal ficava
+  // mesmo escondido por baixo da barra de estado.
+  const more = visibleNav(role).filter((item) => !item.tab);
+  const slots = items.length + (more.length > 0 ? 1 : 0);
 
   if (items.length === 0) return null;
 
-  const activeIndex = items.findIndex((item) => isNavActive(item, pathname));
+  const tabIndex = items.findIndex((item) => isNavActive(item, pathname));
+  const moreActive = more.some((item) => isNavActive(item, pathname));
+  const activeIndex = tabIndex >= 0 ? tabIndex : moreActive ? items.length : -1;
 
   return (
     <nav
@@ -38,7 +51,7 @@ export function MobileTabBar({ role }: { role: string }) {
             aria-hidden
             className="pointer-events-none absolute inset-y-0 left-0 transition-transform duration-[260ms] ease-out-strong"
             style={{
-              width: `${100 / items.length}%`,
+              width: `${100 / slots}%`,
               transform: `translateX(${activeIndex * 100}%)`,
             }}
           >
@@ -76,6 +89,29 @@ export function MobileTabBar({ role }: { role: string }) {
             </Link>
           );
         })}
+
+        {more.length > 0 && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("admin:menu"))}
+            aria-haspopup="dialog"
+            className={cn(
+              "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-1 py-2",
+              "transition-[transform,color] duration-150 ease-out-strong active:scale-[0.92]",
+              moreActive ? "text-brand" : "text-muted-foreground",
+            )}
+          >
+            <Ellipsis
+              className={cn(
+                "h-[22px] w-[22px] transition-transform duration-[260ms] ease-out-strong",
+                moreActive && "scale-110",
+              )}
+            />
+            <span className="truncate text-[10px] font-medium leading-none">
+              Mais
+            </span>
+          </button>
+        )}
       </div>
     </nav>
   );

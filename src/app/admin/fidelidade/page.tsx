@@ -1,5 +1,6 @@
 import { cache, Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   Award,
   ChevronRight,
@@ -19,7 +20,9 @@ import {
   PanelSkeleton,
 } from "@/components/admin/section-skeletons";
 import { ClientAvatar } from "@/components/admin/client-avatar";
+import { Pagination } from "@/components/admin/pagination";
 import { shortUnitName } from "@/lib/event-labels";
+import { shiftDayKey } from "@/lib/date-range";
 import { staggerIndex } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -28,10 +31,14 @@ export const dynamic = "force-dynamic";
 /** A barbearia é em Portugal; o servidor corre em UTC. Ver `admin/page.tsx`. */
 const TZ = "Europe/Lisbon";
 const dayKeyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
-const dayTimeFmt = new Intl.DateTimeFormat("pt-PT", {
+const dayFmt = new Intl.DateTimeFormat("pt-PT", {
   timeZone: TZ,
-  day: "2-digit",
+  weekday: "short",
+  day: "numeric",
   month: "short",
+});
+const timeFmt = new Intl.DateTimeFormat("pt-PT", {
+  timeZone: TZ,
   hour: "2-digit",
   minute: "2-digit",
 });
@@ -69,8 +76,30 @@ type TxLite = {
   note: string | null;
 };
 
-export default async function FidelidadePage() {
+/** Movimentos por página no histórico. */
+const HISTORY_PAGE_SIZE = 15;
+
+const TX_FILTERS = [
+  { value: "", label: "Todos" },
+  { value: "earn", label: "Ganhos" },
+  { value: "redeem", label: "Resgates" },
+  { value: "bonus", label: "Bónus" },
+  { value: "adjust", label: "Ajustes" },
+] as const;
+
+type TxFilter = (typeof TX_FILTERS)[number]["value"];
+
+export default async function FidelidadePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tipo?: string; unidade?: string; page?: string }>;
+}) {
   await requireRole(["super_admin", "manager"]);
+  const sp = await searchParams;
+  const txFilter: TxFilter =
+    TX_FILTERS.find((f) => f.value === sp.tipo)?.value ?? "";
+  const unitFilter = sp.unidade && /^[0-9a-f-]{36}$/i.test(sp.unidade) ? sp.unidade : "";
+  const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
   const monthStart = startOfMonthISO();
   // As séries precisam de 30 dias; o mês pode começar depois disso. Puxa-se
   // o intervalo mais largo dos dois e agrega-se as duas leituras da mesma
@@ -104,7 +133,7 @@ export default async function FidelidadePage() {
         </SectionBoundary>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-[1fr_1.6fr] xl:items-start">
         <SectionBoundary label="as recompensas mais resgatadas">
           <Suspense
             fallback={
@@ -124,17 +153,18 @@ export default async function FidelidadePage() {
           </Suspense>
         </SectionBoundary>
 
-        <SectionBoundary label="os últimos movimentos">
+        <SectionBoundary label="o histórico de movimentos">
           <Suspense
+            key={`${txFilter}|${unitFilter}|${page}`}
             fallback={
               <PanelSkeleton
-                title="Últimos movimentos"
+                title="Histórico de movimentos"
                 subtitle="Ganhos, bónus e resgates"
-                rows={8}
+                rows={10}
               />
             }
           >
-            <RecentMovements windowStart={windowStart} />
+            <MovementsHistory filter={txFilter} unitId={unitFilter} page={page} />
           </Suspense>
         </SectionBoundary>
       </div>
@@ -421,26 +451,56 @@ async function TopRewards({
 }
 
 /**
- * Últimos movimentos.
+ * Histórico de movimentos.
  *
- * O painel dizia quantos pontos tinham sido emitidos, mas não a quem nem por
- * quê. Isto é o extracto: dá para confirmar um lançamento feito ao balcão sem
- * abrir a ficha do cliente.
+ * Eram só os últimos 8 dos últimos 30 dias: para confirmar um lançamento da
+ * semana passada não havia por onde. Agora é o extracto inteiro, paginado no
+ * servidor (`range` + `count: exact`), filtrável por tipo e por unidade e
+ * agrupado por dia, como o extracto de um banco no telemóvel.
  */
-async function RecentMovements({ windowStart }: { windowStart: string }) {
+async function MovementsHistory({
+  filter,
+  unitId,
+  page,
+}: {
+  filter: TxFilter;
+  unitId: string;
+  page: number;
+}) {
   const sb = db();
-  // As unidades vão na primeira onda, ao lado das transacções: antes eram
-  // pedidas depois, junto com os clientes, sem precisarem de esperar.
-  const [list, { services, rewards }, unitsRes] = await Promise.all([
-    loadTxs(windowStart),
-    loadCatalog(),
-    sb.from("units").select("id, name"),
-  ]);
 
-  // Um extracto de pontos sem o nome de quem os ganhou não serve para nada,
-  // por isso vai-se buscar o cliente de cada linha visível (no máximo 8).
-  const recent = list.slice(0, 8);
-  const clientIds = [...new Set(recent.map((t) => t.client_id))];
+  let query = sb
+    .from("loyalty_transactions")
+    .select(
+      "id, type, points, created_at, reward_id, service_id, client_id, unit_id, note",
+      { count: "exact" },
+    )
+    .order("created_at", { ascending: false })
+    .range((page - 1) * HISTORY_PAGE_SIZE, page * HISTORY_PAGE_SIZE - 1);
+  if (filter) query = query.eq("type", filter);
+  if (unitId) query = query.eq("unit_id", unitId);
+
+  const [txRes, { services, rewards }, unitsRes] = await Promise.all([
+    query,
+    loadCatalog(),
+    sb.from("units").select("id, name").eq("loyalty_active", true).order("name"),
+  ]);
+  // Página pedida além do fim (URL antigo, filtro mudado): o PostgREST
+  // recusa o intervalo. Volta-se à primeira em vez de mostrar um erro.
+  if (txRes.error?.code === "PGRST103" && page > 1) {
+    const qs = new URLSearchParams();
+    if (filter) qs.set("tipo", filter);
+    if (unitId) qs.set("unidade", unitId);
+    redirect(`/admin/fidelidade${qs.size ? `?${qs}` : ""}`);
+  }
+  if (txRes.error) throw new Error(`histórico: ${txRes.error.message}`);
+
+  const list = (txRes.data ?? []) as unknown as TxLite[];
+  const total = txRes.count ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / HISTORY_PAGE_SIZE));
+
+  // Um extracto de pontos sem o nome de quem os ganhou não serve para nada.
+  const clientIds = [...new Set(list.map((t) => t.client_id))];
   const { data: clients, error: clientsError } = clientIds.length
     ? await sb.from("clients").select("id, name, avatar_url").in("id", clientIds)
     : { data: [] as ClientLite[], error: null };
@@ -451,11 +511,9 @@ async function RecentMovements({ windowStart }: { windowStart: string }) {
   const clientById = new Map(
     (clients ?? []).map((c) => [c.id as string, c as ClientLite]),
   );
+  const units = unitsRes.data ?? [];
   const unitNameById = new Map(
-    (unitsRes.data ?? []).map((u) => [
-      u.id as string,
-      shortUnitName(u.name as string),
-    ]),
+    units.map((u) => [u.id as string, shortUnitName(u.name as string)]),
   );
   const serviceNameById = new Map(
     services.map((s) => [s.id as string, s.name as string]),
@@ -464,87 +522,196 @@ async function RecentMovements({ windowStart }: { windowStart: string }) {
     rewards.map((r) => [r.id as string, r.name as string]),
   );
 
-  const movements = recent.map((t) => ({
-    id: t.id,
-    clientId: t.client_id,
-    clientName: clientById.get(t.client_id)?.name ?? "Cliente removido",
-    avatarUrl: clientById.get(t.client_id)?.avatar_url ?? null,
-    type: t.type,
-    points: t.points,
-    unitName: unitNameById.get(t.unit_id) ?? "—",
-    detail:
-      t.type === "earn"
-        ? (t.service_id ? serviceNameById.get(t.service_id) : null) ?? "Serviço"
-        : t.type === "redeem"
-          ? (t.reward_id ? rewardNameMap.get(t.reward_id) : null) ?? "Recompensa"
-          : t.note ?? (t.type === "bonus" ? "Bónus" : "Ajuste"),
-    when: dayTimeFmt.format(new Date(t.created_at)),
-  }));
+  const todayKey = dayKeyFmt.format(new Date());
+  const yesterdayKey = shiftDayKey(todayKey, -1);
+
+  type Movement = {
+    id: string;
+    clientId: string;
+    clientName: string;
+    avatarUrl: string | null;
+    type: string;
+    points: number;
+    unitName: string;
+    detail: string;
+    time: string;
+    day: string;
+  };
+  const groups: { day: string; rows: Movement[] }[] = [];
+  for (const t of list) {
+    const created = new Date(t.created_at);
+    const key = dayKeyFmt.format(created);
+    const day =
+      key === todayKey
+        ? "Hoje"
+        : key === yesterdayKey
+          ? "Ontem"
+          : dayFmt.format(created);
+    const m: Movement = {
+      id: t.id,
+      clientId: t.client_id,
+      clientName: clientById.get(t.client_id)?.name ?? "Cliente removido",
+      avatarUrl: clientById.get(t.client_id)?.avatar_url ?? null,
+      type: t.type,
+      points: t.points,
+      unitName: unitNameById.get(t.unit_id) ?? "—",
+      detail:
+        t.type === "earn"
+          ? (t.service_id ? serviceNameById.get(t.service_id) : null) ?? "Serviço"
+          : t.type === "redeem"
+            ? (t.reward_id ? rewardNameMap.get(t.reward_id) : null) ?? "Recompensa"
+            : t.note ?? (t.type === "bonus" ? "Bónus" : "Ajuste"),
+      time: timeFmt.format(created),
+      day,
+    };
+    const last = groups[groups.length - 1];
+    if (last && last.day === day) last.rows.push(m);
+    else groups.push({ day, rows: [m] });
+  }
+
+  const qsFor = (next: { tipo?: string; unidade?: string }) => {
+    const qs = new URLSearchParams();
+    const tipo = next.tipo ?? filter;
+    const unidade = next.unidade ?? unitId;
+    if (tipo) qs.set("tipo", tipo);
+    if (unidade) qs.set("unidade", unidade);
+    const str = qs.toString();
+    return str ? `/admin/fidelidade?${str}` : "/admin/fidelidade";
+  };
+
+  const chip = (active: boolean) =>
+    cn(
+      "inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-medium",
+      "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95]",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+      active
+        ? "bg-foreground text-background"
+        : "bg-background text-muted-foreground ring-1 ring-border hover-fine:hover:text-foreground",
+    );
 
   return (
-    <section
-      aria-labelledby="ultimos-movimentos"
-      className="overflow-hidden rounded-2xl border border-border bg-bg-surface"
-    >
-      <div className="px-5 py-4 sm:px-6">
-        <h2
-          id="ultimos-movimentos"
-          className="font-heading text-base font-semibold tracking-tight"
-        >
-          Últimos movimentos
-        </h2>
-        <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-          Ganhos, bónus e resgates
-        </p>
-      </div>
+    <div>
+      <section
+        aria-labelledby="historico-movimentos"
+        className="overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface"
+      >
+        <div className="px-5 pb-3 pt-4 sm:px-6">
+          <h2
+            id="historico-movimentos"
+            className="font-heading text-base font-semibold tracking-tight"
+          >
+            Histórico de movimentos
+          </h2>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+            {total} movimento{total === 1 ? "" : "s"}
+            {unitId && unitNameById.get(unitId) ? ` em ${unitNameById.get(unitId)}` : ""} · todo o histórico
+          </p>
 
-      {movements.length === 0 ? (
-        <EmptyPanel
-          icon={<Sparkles className="h-5 w-5" />}
-          text="Sem lançamentos nos últimos 30 dias."
-        />
-      ) : (
-        <ul className="stagger">
-          {movements.map((m, i) => (
-            <li key={m.id} {...staggerIndex(i)}>
+          <nav aria-label="Tipo de movimento" className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 no-scrollbar">
+            {TX_FILTERS.map((f) => (
               <Link
-                href={`/admin/clientes/${m.clientId}`}
-                className="flex items-center gap-3 border-t border-border px-4 py-2.5 transition-colors duration-150 hover-fine:hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 active:bg-background sm:px-6"
+                key={f.value || "todos"}
+                href={qsFor({ tipo: f.value })}
+                scroll={false}
+                aria-current={f.value === filter ? "true" : undefined}
+                className={chip(f.value === filter)}
               >
-                <ClientAvatar name={m.clientName} url={m.avatarUrl} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-[13.5px] font-medium leading-tight">
-                      {m.clientName}
-                    </span>
-                    <TxChip type={m.type} />
-                  </div>
-                  <p className="mt-0.5 truncate text-[11.5px] leading-tight text-muted-foreground">
-                    {m.detail} · {m.unitName}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <div
-                    className={cn(
-                      "font-mono text-[13px] font-semibold tabular-nums leading-tight",
-                      m.points >= 0 ? "text-emerald-600" : "text-destructive",
-                    )}
-                  >
-                    {m.points > 0 ? "+" : ""}
-                    {m.points}
-                    <span aria-hidden> pts</span>
-                    <span className="sr-only"> pontos</span>
-                  </div>
-                  <div className="text-[11px] leading-tight text-muted-foreground">
-                    {m.when}
-                  </div>
-                </div>
+                {f.label}
               </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+            ))}
+          </nav>
+          {units.length > 1 && (
+            <nav aria-label="Unidade" className="-mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 no-scrollbar">
+              <Link href={qsFor({ unidade: "" })} scroll={false} className={chip(!unitId)}>
+                Todas as unidades
+              </Link>
+              {units.map((u) => (
+                <Link
+                  key={u.id}
+                  href={qsFor({ unidade: u.id as string })}
+                  scroll={false}
+                  aria-current={u.id === unitId ? "true" : undefined}
+                  className={chip(u.id === unitId)}
+                >
+                  {shortUnitName(u.name as string)}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </div>
+
+        {groups.length === 0 ? (
+          <EmptyPanel
+            icon={<Sparkles className="h-5 w-5" />}
+            text={
+              filter || unitId
+                ? "Sem movimentos com este filtro."
+                : "Ainda não há movimentos. O primeiro aparece quando um barbeiro lançar um serviço."
+            }
+          />
+        ) : (
+          <div className="stagger">
+            {groups.map((g) => (
+              <div key={g.day} className="border-t border-border/70">
+                <h3 className="bg-background/60 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground sm:px-6">
+                  {g.day}
+                </h3>
+                <ul className="divide-y divide-border/60">
+                  {g.rows.map((m) => (
+                    <li key={m.id}>
+                      <Link
+                        href={`/admin/clientes/${m.clientId}`}
+                        className="flex items-center gap-3 px-4 py-2.5 transition-colors duration-150 hover-fine:hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 active:bg-background sm:px-6"
+                      >
+                        <ClientAvatar name={m.clientName} url={m.avatarUrl} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate text-[14px] font-medium leading-tight">
+                              {m.clientName}
+                            </span>
+                            <TxChip type={m.type} />
+                          </div>
+                          <p className="mt-0.5 truncate text-[12px] leading-tight text-muted-foreground">
+                            {m.detail} · {m.unitName}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <div
+                            className={cn(
+                              "font-mono text-[13.5px] font-semibold tabular-nums leading-tight",
+                              m.points >= 0 ? "text-emerald-600" : "text-destructive",
+                            )}
+                          >
+                            {m.points > 0 ? "+" : ""}
+                            {m.points}
+                            <span aria-hidden> pts</span>
+                            <span className="sr-only"> pontos</span>
+                          </div>
+                          <div className="font-mono text-[11px] leading-tight text-muted-foreground">
+                            {m.time}
+                          </div>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <Pagination
+        page={Math.min(page, pageCount)}
+        pageCount={pageCount}
+        total={total}
+        pageSize={HISTORY_PAGE_SIZE}
+        basePath="/admin/fidelidade"
+        params={{ tipo: filter || undefined, unidade: unitId || undefined }}
+        noun={["movimento", "movimentos"]}
+        scroll={false}
+      />
+    </div>
   );
 }
 

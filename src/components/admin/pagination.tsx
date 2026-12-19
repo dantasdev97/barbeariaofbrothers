@@ -49,6 +49,7 @@ export function Pagination({
   basePath,
   params = {},
   noun = ["resultado", "resultados"],
+  scroll = true,
   className,
 }: {
   /** Página actual, 1-based. */
@@ -62,6 +63,11 @@ export function Pagination({
   params?: Record<string, string | undefined>;
   /** Singular e plural do que está a ser listado. */
   noun?: [string, string];
+  /**
+   * `false` quando a lista não está no topo da página (histórico por baixo
+   * de indicadores): mudar de página não deve atirar o ecrã para cima.
+   */
+  scroll?: boolean;
   className?: string;
 }) {
   const href = (p: number) => {
@@ -113,6 +119,7 @@ export function Pagination({
             {page > 1 ? (
               <Link
                 href={href(page - 1)}
+                scroll={scroll}
                 rel="prev"
                 aria-label="Página anterior"
                 className={cn(
@@ -152,6 +159,7 @@ export function Pagination({
               <li key={p} className="hidden sm:block">
                 <Link
                   href={href(p)}
+                  scroll={scroll}
                   aria-label={`Página ${p}`}
                   aria-current={p === page ? "page" : undefined}
                   className={cn(
@@ -177,6 +185,7 @@ export function Pagination({
             {page < pageCount ? (
               <Link
                 href={href(page + 1)}
+                scroll={scroll}
                 rel="next"
                 aria-label="Página seguinte"
                 className={cn(

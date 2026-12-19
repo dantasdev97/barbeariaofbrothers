@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { requireAdminSession } from "@/lib/admin-auth";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { MobileTabBar } from "@/components/admin/mobile-tab-bar";
+import { SwipeBack } from "@/components/admin/swipe-back";
 
 /**
  * Metadata do admin: define o admin como PWA instalável
@@ -45,12 +46,14 @@ export default async function AdminLayout({
         email={user.email ?? ""}
         role={profile.role}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* `overflow-x-clip`: ao voltar com o dedo a página desliza para a
+       * direita e não pode criar scroll horizontal pelo caminho. */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         {/* O padding inferior abre espaço para a bottom tab bar (mobile) e
          * respeita o home indicator do iOS. No desktop não há barra. */}
-        <main className="flex-1 overflow-auto px-4 py-5 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:p-8 md:pb-8 lg:p-10 lg:pb-10">
+        <SwipeBack className="flex-1 overflow-auto bg-background px-4 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-8 md:pb-8 lg:p-10 lg:pb-10">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
-        </main>
+        </SwipeBack>
       </div>
       <MobileTabBar role={profile.role} />
     </div>

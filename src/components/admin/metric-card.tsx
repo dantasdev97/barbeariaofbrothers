@@ -12,24 +12,28 @@ export type MetricTone = "brand" | "green" | "blue" | "mute";
  * cartão "verde" saía com ícone verde e gráfico laranja. Cada tom tem de ler
  * como uma cor só.
  */
-const TONE: Record<MetricTone, { badge: string; line: string; icon: string }> = {
+const TONE: Record<MetricTone, { badge: string; text: string; line: string; icon: string }> = {
   brand: {
     badge: "bg-brand/15 text-brand",
+    text: "text-brand",
     line: "#F39200",
     icon: "bg-brand/10 text-brand",
   },
   green: {
     badge: "bg-emerald-500/15 text-emerald-600",
+    text: "text-emerald-600",
     line: "#10b981",
     icon: "bg-emerald-500/10 text-emerald-600",
   },
   blue: {
     badge: "bg-blue-500/15 text-blue-600",
+    text: "text-blue-600",
     line: "#3b82f6",
     icon: "bg-blue-500/10 text-blue-600",
   },
   mute: {
     badge: "bg-muted text-muted-foreground",
+    text: "text-muted-foreground",
     line: "#94a3b8",
     icon: "bg-muted text-muted-foreground",
   },
@@ -63,6 +67,15 @@ function buildSparkline(series?: number[]) {
   };
 }
 
+/**
+ * Variação face ao período anterior, em %. `null` quando não há base de
+ * comparação (o anterior foi zero) — "+∞%" não diz nada a ninguém.
+ */
+export function percentDelta(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
 export function MetricCard({
   label,
   value,
@@ -70,11 +83,13 @@ export function MetricCard({
   tone = "brand",
   series,
   icon,
+  delta,
+  deltaLabel = "vs. período anterior",
   className,
 }: {
   label: string;
   value: number;
-  /** Texto curto ao lado do valor (ex. "este mês"). */
+  /** Texto curto por baixo do valor (ex. "cliques em marcar"). */
   hint?: string;
   tone?: MetricTone;
   /**
@@ -90,6 +105,9 @@ export function MetricCard({
    * rebenta na serialização; um elemento React passa sem problema.
    */
   icon?: ReactNode;
+  /** Variação em % face ao período anterior (ver `percentDelta`). */
+  delta?: number | null;
+  deltaLabel?: string;
   className?: string;
 }) {
   const t = TONE[tone];
@@ -99,55 +117,50 @@ export function MetricCard({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-border bg-bg-surface p-5",
+        // Compacto no telemóvel, para caberem dois por linha: a pergunta "como
+        // está a correr?" responde-se com os quatro números à vista, sem
+        // scroll. Antes cada cartão ocupava a largura toda.
+        "relative flex h-full flex-col overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface p-4 sm:p-5",
         "transition-[border-color,box-shadow] duration-200 ease-out-strong",
         "hover-fine:hover:border-brand/30 hover-fine:hover:shadow-premium",
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+      <div className="flex items-center gap-2">
+        {icon && (
+          <div className={cn("shrink-0 rounded-lg p-1.5", t.icon)}>{icon}</div>
+        )}
+        <span className="min-w-0 truncate text-[12px] font-semibold leading-tight text-muted-foreground sm:text-[12.5px]">
           {label}
         </span>
-        {icon && <div className={cn("rounded-lg p-1.5", t.icon)}>{icon}</div>}
       </div>
 
-      <div
-        className={cn(
-          "mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1",
-          spark && "mb-3",
-        )}
-      >
-        <div className="font-heading text-[32px] font-semibold leading-none tracking-tight tabular-nums">
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <div className="font-heading text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums sm:text-[32px]">
           <AnimatedNumber value={value} />
         </div>
-        {hint && (
-          <div
-            className={cn(
-              "rounded-full px-2 py-0.5 text-[12px] font-semibold",
-              t.badge,
-            )}
-          >
-            {hint}
-          </div>
-        )}
+        {delta !== undefined && <DeltaPill delta={delta} label={deltaLabel} />}
       </div>
 
+      {hint && (
+        <p className={cn("mt-1.5 truncate text-[12px] font-medium", t.text)}>
+          {hint}
+        </p>
+      )}
+
       {/* A faixa do gráfico só existe quando há gráfico. Reservar sempre 32px
-       * deixava os cartões sem série — "Clientes cadastrados", "Produtos" —
-       * com um vazio por baixo do número, que no telemóvel (uma coluna) era
-       * um terço da altura do cartão. */}
+       * deixava os cartões sem série com um vazio por baixo do número. */}
       {spark && (
-        <div className="h-8">
+        <div className="-mx-1 mt-auto h-8 pt-3 sm:h-10">
           <svg
             viewBox="0 0 100 32"
             preserveAspectRatio="none"
-            className="h-full w-full"
+            className="h-full w-full overflow-visible"
             aria-hidden
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={t.line} stopOpacity={0.35} />
+                <stop offset="0%" stopColor={t.line} stopOpacity={0.3} />
                 <stop offset="100%" stopColor={t.line} stopOpacity={0} />
               </linearGradient>
             </defs>
@@ -160,10 +173,40 @@ export function MetricCard({
               strokeLinejoin="round"
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
+              className="draw-line"
+              pathLength={1}
             />
           </svg>
         </div>
       )}
     </div>
+  );
+}
+
+function DeltaPill({ delta, label }: { delta: number | null; label: string }) {
+  if (delta === null) {
+    return (
+      <span className="text-[11.5px] font-medium text-muted-foreground" title={label}>
+        novo
+      </span>
+    );
+  }
+  const up = delta > 0;
+  const flat = delta === 0;
+  return (
+    <span
+      title={label}
+      className={cn(
+        "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums",
+        flat
+          ? "bg-muted text-muted-foreground"
+          : up
+            ? "bg-emerald-500/12 text-emerald-600"
+            : "bg-red-500/10 text-red-600",
+      )}
+    >
+      <span aria-hidden>{flat ? "=" : up ? "↑" : "↓"}</span>
+      {Math.abs(delta)}%<span className="sr-only"> {label}</span>
+    </span>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -8,7 +8,7 @@ import { LogOut, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { useIsNative } from "@/lib/native/platform";
+import { project, rubberband, VelocityTracker } from "@/lib/gestures";
 import {
   isNavActive,
   type NavItem,
@@ -21,7 +21,18 @@ export function AdminSidebar({ email, role }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const native = useIsNative();
+  const drawerRef = useRef<HTMLElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
+
+  // O separador "Mais" da tab bar abre esta gaveta. Um evento em vez de
+  // estado partilhado: são dois componentes irmãos no layout do servidor.
+  useEffect(() => {
+    const openMenu = () => setOpen(true);
+    window.addEventListener("admin:menu", openMenu);
+    return () => window.removeEventListener("admin:menu", openMenu);
+  }, []);
+
+  useDrawerSwipe(drawerRef, scrimRef, open, () => setOpen(false));
 
   // Escape fecha; enquanto aberta, o body não faz scroll por baixo.
   useEffect(() => {
@@ -91,12 +102,11 @@ export function AdminSidebar({ email, role }: Props) {
   return (
     <>
       {/* Top bar (mobile) */}
-      <div
-        className={cn(
-          "sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-xl md:hidden",
-          native && "pt-[env(safe-area-inset-top)] box-content",
-        )}
-      >
+      {/* `pt-[env(safe-area-inset-top)]` sempre, e não só na app nativa: no
+       * atalho do ecrã principal (PWA, status bar translúcida) a página
+       * começa por baixo da barra de estado, e o botão do menu ficava
+       * escondido atrás do relógio — inalcançável mesmo a fazer scroll. */}
+      <div className="sticky top-0 z-30 box-content flex h-14 items-center justify-between border-b border-border/60 bg-background/75 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
         <Link
           href="/admin"
           className="-ml-1 flex min-h-11 items-center gap-2 rounded-lg px-1"
@@ -127,6 +137,7 @@ export function AdminSidebar({ email, role }: Props) {
         aria-hidden={!open}
       >
         <div
+          ref={scrimRef}
           onClick={() => setOpen(false)}
           className={cn(
             "absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity ease-out-strong",
@@ -134,8 +145,9 @@ export function AdminSidebar({ email, role }: Props) {
           )}
         />
         <aside
+          ref={drawerRef}
           className={cn(
-            "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-border bg-bg-surface",
+            "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] touch-pan-y flex-col border-r border-border bg-bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
             "transition-transform ease-drawer will-change-transform",
             // Sair é mais rápido do que entrar: o utilizador já decidiu.
             open ? "translate-x-0 duration-300" : "-translate-x-full duration-200",
@@ -252,4 +264,89 @@ function UserBlock({
       </Button>
     </div>
   );
+}
+
+/**
+ * Fechar a gaveta arrastando-a para a esquerda.
+ *
+ * A gaveta segue o dedo 1:1 e o fundo escurecido clareia na mesma
+ * proporção; para a direita resiste (rubber-band), porque não há mais
+ * gaveta. Ao largar decide pela velocidade projectada: um flick curto fecha.
+ */
+function useDrawerSwipe(
+  drawerRef: React.RefObject<HTMLElement | null>,
+  scrimRef: React.RefObject<HTMLDivElement | null>,
+  open: boolean,
+  close: () => void,
+) {
+  useEffect(() => {
+    const drawer = drawerRef.current;
+    const scrim = scrimRef.current;
+    if (!open || !drawer || !scrim) return;
+
+    let startX = 0;
+    let startY = 0;
+    let x = 0;
+    let tracking = false;
+    let locked = false;
+    const velocity = new VelocityTracker();
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      tracking = true;
+      locked = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      x = 0;
+      velocity.reset();
+      velocity.add(0);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (!tracking) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!locked) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          tracking = false;
+          return;
+        }
+        if (Math.abs(dx) < 10) return;
+        locked = true;
+        drawer.setPointerCapture(e.pointerId);
+        drawer.style.transition = "none";
+        scrim.style.transition = "none";
+      }
+      const width = drawer.offsetWidth;
+      x = dx > 0 ? rubberband(dx, width) : dx;
+      velocity.add(x);
+      drawer.style.transform = `translate3d(${x}px,0,0)`;
+      scrim.style.opacity = String(Math.max(0, 1 + Math.min(0, x) / width));
+    };
+
+    const onUp = () => {
+      if (!tracking) return;
+      tracking = false;
+      if (!locked) return;
+      const width = drawer.offsetWidth;
+      const projected = x + project(velocity.velocity());
+      // Devolve a gaveta às classes: elas animam a partir do valor actual.
+      drawer.style.transition = "";
+      scrim.style.transition = "";
+      drawer.style.transform = "";
+      scrim.style.opacity = "";
+      if (projected < -width / 2) close();
+    };
+
+    drawer.addEventListener("pointerdown", onDown);
+    drawer.addEventListener("pointermove", onMove);
+    drawer.addEventListener("pointerup", onUp);
+    drawer.addEventListener("pointercancel", onUp);
+    return () => {
+      drawer.removeEventListener("pointerdown", onDown);
+      drawer.removeEventListener("pointermove", onMove);
+      drawer.removeEventListener("pointerup", onUp);
+      drawer.removeEventListener("pointercancel", onUp);
+    };
+  }, [drawerRef, scrimRef, open, close]);
 }
