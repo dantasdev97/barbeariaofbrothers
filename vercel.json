@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "next build --webpack",
+  "buildCommand": "next build --webpack && node scripts/indexnow-deploy.mjs",
   "outputDirectory": ".next",
   "installCommand": "npm install",
   "regions": [

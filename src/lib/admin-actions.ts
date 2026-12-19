@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { submitToIndexNow, unitItemPaths } from "@/lib/indexnow";
 import { expirePublic, PUBLIC_TAGS, type PublicTag } from "@/lib/public-cache";
 import { requireRole } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -45,6 +47,15 @@ function bustUnitTags(slug?: string | null) {
   revalidatePath("/admin", "layout");
 }
 
+/**
+ * Avisa o IndexNow (Bing) depois de a resposta seguir: o painel não espera.
+ * `paths` pode ser uma promessa porque os caminhos de produto e barbeiro
+ * precisam do slug da unidade.
+ */
+function announce(paths: string[] | Promise<string[]>) {
+  after(async () => submitToIndexNow(await paths));
+}
+
 function bustCatalog(tag: PublicTag) {
   expirePublic(tag);
   revalidatePath("/");
@@ -84,6 +95,7 @@ export async function saveUnit(input: UnitInput) {
   if (error) throw new Error(error.message);
 
   bustUnitTags(row.slug);
+  announce(["/", `/${row.slug}`]);
   return { ok: true, migrationMissing };
 }
 
@@ -106,6 +118,7 @@ export async function saveBarber(input: BarberInput) {
     : await sb.from("barbers").insert(fields);
   if (error) throw new Error(error.message);
   bustCatalog(PUBLIC_TAGS.barbers);
+  announce(unitItemPaths(fields.unit_id, "barbeiros", fields.slug));
   return { ok: true };
 }
 
@@ -129,6 +142,7 @@ export async function saveProduct(input: ProductInput) {
     : await sb.from("products").insert(fields);
   if (error) throw new Error(error.message);
   bustCatalog(PUBLIC_TAGS.products);
+  announce(unitItemPaths(fields.unit_id, "produtos", fields.slug));
   return { ok: true };
 }
 
