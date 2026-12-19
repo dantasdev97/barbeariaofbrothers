@@ -70,7 +70,7 @@ export function MobileTabBar({ role, email }: { role: string; email: string }) {
   return (
     <>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden print:hidden"
         aria-label="Navegação principal"
       >
         <div className="relative flex items-stretch">

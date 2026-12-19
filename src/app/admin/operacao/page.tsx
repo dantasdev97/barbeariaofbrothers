@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, SearchX } from "lucide-react";
+import { ChevronRight, SearchX, Star } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/admin-auth";
 import { PageHeader } from "@/components/admin/page-header";
@@ -158,6 +158,20 @@ export default async function OperacaoLanding({
       <div className="mt-6">
         <CouponCheck />
       </div>
+
+      <Link
+        href="/admin/operacao/avaliacao"
+        className="mt-3 flex items-center gap-3 rounded-2xl border border-border/70 bg-bg-surface px-4 py-3.5 transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.99] active:bg-muted/60 hover-fine:hover:bg-muted/40"
+      >
+        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-400/15 text-amber-500">
+          <Star className="h-5 w-5 fill-current" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">QR de avaliação</span>
+          <span className="mt-0.5 block text-[13px] text-muted-foreground">Para o balcão: mostrar ou imprimir</span>
+        </span>
+        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground/60" />
+      </Link>
     </div>
   );
 }

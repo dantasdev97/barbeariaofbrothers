@@ -94,7 +94,7 @@ export function MoreMenu({
     <div
       // Abaixo da tab bar (z-40): o botão "Mais", agora um X, continua à
       // vista e é ele que fecha — o menu fica ligado ao sítio de onde saiu.
-      className={cn("fixed inset-0 z-[35] md:hidden", open ? "visible" : "invisible delay-200")}
+      className={cn("fixed inset-0 z-[35] md:hidden print:hidden", open ? "visible" : "invisible delay-200")}
       inert={!open}
     >
       {/* Fundo: escurece pouco — o menu é uma escolha rápida, não uma tarefa. */}

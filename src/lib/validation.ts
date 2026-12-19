@@ -71,6 +71,8 @@ const socials = smallJson(
     instagram: url.optional(),
     facebook: url.optional(),
     tiktok: url.optional(),
+    // Vai parar a um QR que os clientes leem: só https.
+    google_review: url.refine((v) => /^https:\/\//i.test(v), "O link tem de começar por https://").optional(),
   }),
 );
 const seo = smallJson(

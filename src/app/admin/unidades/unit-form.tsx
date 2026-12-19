@@ -134,7 +134,10 @@ export function UnitForm({ initial, onSuccess }: Props) {
             title: seoTitle.trim() || undefined,
             description: seoDescription.trim() || undefined,
           },
+          // Mantém o resto de `socials` (ex.: `google_review`, editado em
+          // Configurações) — antes era substituído por inteiro.
           socials: {
+            ...(initial?.socials ?? {}),
             instagram: instagram.trim() || undefined,
             facebook: facebook.trim() || undefined,
             tiktok: tiktok.trim() || undefined,

@@ -20,6 +20,9 @@ import { staggerIndex } from "@/lib/motion";
 import { tick } from "@/lib/gestures";
 import { cn } from "@/lib/utils";
 import { loyaltyEarn, loyaltyRedeem } from "@/lib/loyalty/actions";
+import { ReviewAsk, ReviewAskSetup, type ReviewAskData } from "./review-ask";
+
+export type { ReviewAskData };
 import type {
   ClientRow,
   LoyaltyRewardRow,
@@ -65,6 +68,8 @@ export function OperacaoCliente({
   transactions,
   services,
   rewards,
+  review,
+  canSetReviewLink,
 }: {
   client: ClientRow;
   unitId: string;
@@ -74,8 +79,14 @@ export function OperacaoCliente({
   transactions: LoyaltyTransactionRow[];
   services: LoyaltyServiceRow[];
   rewards: LoyaltyRewardRow[];
+  review: ReviewAskData | null;
+  canSetReviewLink: boolean;
 }) {
   const router = useRouter();
+  const [reviewOpen, setReviewOpen] = useState(false);
+  /** O pedido de avaliação abriu sozinho depois de um lançamento. */
+  const [reviewAfterEarn, setReviewAfterEarn] = useState(false);
+  const reviewAutoOpened = useRef(false);
   const pathname = usePathname();
   const [mode, setMode] = useState<Mode>("earn");
   const [pending, startTransition] = useTransition();
@@ -130,6 +141,12 @@ export function OperacaoCliente({
           }
           awaitingRef.current += p.pts;
           flashDone(p.serviceId);
+          // Uma vez por visita: depois do serviço é a altura de pedir a avaliação.
+          if (!reviewAutoOpened.current) {
+            reviewAutoOpened.current = true;
+            setReviewAfterEarn(true);
+            setReviewOpen(true);
+          }
           toast.success(`+${p.pts} pts · ${p.name}`, {
             id: p.toastId,
             description: "Lançado no cartão.",
@@ -481,6 +498,17 @@ export function OperacaoCliente({
             })
           )}
         </div>
+      )}
+
+      {review ? (
+        <ReviewAsk
+          data={review}
+          open={reviewOpen}
+          onOpenChange={setReviewOpen}
+          justEarned={reviewAfterEarn}
+        />
+      ) : (
+        canSetReviewLink && <ReviewAskSetup />
       )}
 
       {/* ── Histórico curto ── */}

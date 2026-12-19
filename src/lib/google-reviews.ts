@@ -213,3 +213,27 @@ export async function getGoogleReviews(units: UnitRow[]): Promise<UnitGoogleRevi
   const found = results.filter((r): r is UnitGoogleReviews => r !== null && r.reviews.length > 0);
   return found.length ? found : null;
 }
+
+/**
+ * Link «Escrever uma avaliação» de cada unidade que a Google encontrar, mesmo
+ * sem avaliações para mostrar no site (o `getGoogleReviews` deixa essas de
+ * fora). Usa a mesma cache: não custa pedidos extra.
+ */
+export async function getWriteReviewUrls(units: UnitRow[]): Promise<Record<string, string>> {
+  if (!apiKey()) return {};
+  const entries = await Promise.all(
+    units.map(async (unit) => {
+      const postalCode = parseAddress(unit.address)?.postalCode;
+      if (!postalCode || (failedUntil.get(unit.id) ?? 0) > Date.now()) return null;
+      try {
+        const place = await cachedPlace(unit.id, `${unit.name}, ${unit.address}`, postalCode);
+        return place ? ([unit.id, place.writeReviewUrl] as const) : null;
+      } catch (error) {
+        failedUntil.set(unit.id, Date.now() + FAILURE_BACKOFF_MS);
+        console.error(`[google-reviews] ${unit.slug}:`, error instanceof Error ? error.message : error);
+        return null;
+      }
+    }),
+  );
+  return Object.fromEntries(entries.filter((e) => e !== null));
+}

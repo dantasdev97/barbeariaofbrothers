@@ -63,7 +63,7 @@ export function AdminSidebar({ email, role }: Props) {
   return (
     <>
       {/* Sidebar (desktop) */}
-      <aside className="sticky top-0 hidden h-[100dvh] w-72 shrink-0 flex-col border-r border-border bg-bg-surface pt-[env(safe-area-inset-top)] md:flex">
+      <aside className="sticky top-0 hidden h-[100dvh] w-72 shrink-0 flex-col border-r border-border bg-bg-surface pt-[env(safe-area-inset-top)] md:flex print:hidden">
         <div className="flex h-20 shrink-0 items-center gap-3 border-b border-border px-6">
           <div className="relative">
             <div className="absolute inset-0 -z-10 rounded-full bg-brand/20 blur-lg" />
