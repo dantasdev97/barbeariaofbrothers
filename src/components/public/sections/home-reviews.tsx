@@ -170,7 +170,7 @@ function ReviewCard({ review, t, locale }: { review: GoogleReview; t: Dictionary
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={review.authorPhoto}
-            alt=""
+            alt={`Foto de ${review.author}`}
             width={40}
             height={40}
             loading="lazy"

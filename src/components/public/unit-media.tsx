@@ -73,7 +73,7 @@ export function UnitMedia({ video, image, alt, priority, sizes, className, prelo
         >
           <Image
             src="/logo.png"
-            alt=""
+            alt="Barbearia Of Brothers"
             width={120}
             height={120}
             className="h-24 w-auto opacity-25 brightness-0 invert"
@@ -83,7 +83,11 @@ export function UnitMedia({ video, image, alt, priority, sizes, className, prelo
       {image && (
         <Image
           src={image}
-          alt={video ? "" : alt}
+          // Com vídeo, a foto é só a capa por baixo dele: o leitor de ecrã lê
+          // o vídeo (aria-label) e salta a foto. O alt fica na mesma, para o
+          // Google/Bing perceberem o que mostra — é a miniatura da página.
+          alt={alt}
+          aria-hidden={video ? true : undefined}
           fill
           priority={priority}
           sizes={sizes}
