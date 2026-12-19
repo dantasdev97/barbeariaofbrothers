@@ -125,6 +125,15 @@ const nextConfig: NextConfig = {
         destination: to,
         permanent: true,
       })),
+      // O endereço automático da Vercel servia o site inteiro: uma cópia que
+      // o Google pode indexar. Só este host exato — as pré-visualizações têm
+      // endereços próprios e continuam a funcionar.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "barbeariaofbrothers.vercel.app" }],
+        destination: "https://www.barbeariaofbrothers.pt/:path*",
+        permanent: true,
+      },
       ...RENAMED_UNITS,
       ...MERGED_PAGES,
     ];
