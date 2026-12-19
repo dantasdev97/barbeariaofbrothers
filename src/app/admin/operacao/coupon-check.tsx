@@ -60,7 +60,7 @@ export function CouponCheck() {
     : null;
 
   return (
-    <section className="mb-4 rounded-2xl border border-border bg-bg-surface p-5">
+    <section className="mb-4 rounded-[20px] border border-border/70 bg-bg-surface p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <Ticket className="h-4 w-4 text-brand" />

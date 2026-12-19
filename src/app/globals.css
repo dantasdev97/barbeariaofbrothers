@@ -622,6 +622,70 @@
   }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* ---- Admin: gráficos ----
+   * O traço do sparkline desenha-se uma vez ao chegar, da esquerda para a
+   * direita — o sentido do tempo. `pathLength="1"` no SVG. */
+  .draw-line {
+    stroke-dasharray: 1;
+    animation: draw 900ms var(--ease-out-strong) 120ms both;
+  }
+
+  /* ---- Admin: Operação ----
+   * Botão de escanear. Fundo laranja com profundidade (gradiente + sombra
+   * colorida), brilho que passa uma vez, mira com feixe. */
+  .scan-cta {
+    isolation: isolate;
+    background:
+      radial-gradient(120% 140% at 0% 0%, #ffb547 0%, transparent 55%),
+      linear-gradient(135deg, #ff9f1c 0%, #f39200 50%, #e07800 100%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.35) inset,
+      0 14px 30px -14px rgba(224, 120, 0, 0.75);
+  }
+  .scan-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+    transform: translateX(-110%);
+    animation: cta-shine 1100ms var(--ease-out-strong) 450ms both;
+    pointer-events: none;
+  }
+  .scan-cta:active .scan-glyph {
+    transform: scale(0.84);
+  }
+  .scan-glyph-beam {
+    animation: glyph-beam 2400ms var(--ease-in-out-strong) infinite;
+  }
+
+  /* Botão de serviço na Operação: a barra que se esgota é o tempo para
+   * desfazer. `scaleX` no compositor, com a duração vinda do JS. */
+  .undo-countdown {
+    transform-origin: left;
+    animation: undo-countdown var(--undo-ms, 4000ms) linear both;
+  }
+}
+
+@keyframes cta-shine {
+  to { transform: translateX(110%); }
+}
+@keyframes glyph-beam {
+  0%   { transform: translateY(-13px); opacity: 0; }
+  15%  { opacity: 1; }
+  50%  { transform: translateY(13px); opacity: 1; }
+  65%  { opacity: 0; }
+  100% { transform: translateY(13px); opacity: 0; }
+}
+@keyframes undo-countdown {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+/* Confirmação: o check desenha-se, como um visto feito à mão. */
+@keyframes check-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
 }
 
 /* ---- Movimento reduzido ----
@@ -655,8 +719,12 @@
   /* O feixe do scanner é puro movimento: desaparece em vez de congelar a meio.
    * Os cantos da moldura ficam à vista, opacos — continuam a dizer onde pôr o
    * QR, que é a única coisa que aqui é informação e não decoração. */
-  .scan-beam {
+  .scan-beam,
+  .scan-glyph-beam {
     display: none !important;
+  }
+  .scan-cta::after {
+    display: none;
   }
   .scan-corner {
     opacity: 1 !important;

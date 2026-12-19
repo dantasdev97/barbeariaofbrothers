@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronRight, Mail, Users } from "lucide-react";
+import { ChevronRight, Hand, Mail, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { ClientAvatar } from "@/components/admin/client-avatar";
 import { DeleteAction } from "@/components/admin/row-actions";
+import { SwipeRow } from "@/components/admin/swipe-row";
 import { staggerIndex } from "@/lib/motion";
 import { shortUnitName } from "@/lib/event-labels";
 import { cn } from "@/lib/utils";
@@ -118,6 +119,8 @@ function PointsPill({ points }: { points: number }) {
   );
 }
 
+const SWIPE_HINT_KEY = "ob-admin:swipe-hint";
+
 export function ClientsTable({
   rows,
   canDelete,
@@ -134,6 +137,28 @@ export function ClientsTable({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<ClientRow | null>(null);
+  // Dica do gesto, só na primeira vez. Lida depois de montar: o servidor
+  // não conhece o localStorage.
+  const [showHint, setShowHint] = useState(false);
+  useEffect(() => {
+    if (!canDelete) return;
+    try {
+      if (!localStorage.getItem(SWIPE_HINT_KEY)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- só existe no cliente
+        setShowHint(true);
+      }
+    } catch {
+      // modo privado sem storage: sem dica
+    }
+  }, [canDelete]);
+  function dismissHint() {
+    setShowHint(false);
+    try {
+      localStorage.setItem(SWIPE_HINT_KEY, "1");
+    } catch {
+      // idem
+    }
+  }
 
   function confirmDelete() {
     if (!toDelete) return;
@@ -178,63 +203,96 @@ export function ClientsTable({
        * O link cobre a linha inteira (`absolute inset-0`) em vez de embrulhar
        * o conteúdo: assim o alvo de toque é a linha toda e o botão de
        * eliminar continua a ser um botão a sério, não um clique aninhado. */}
-      <ul className="stagger space-y-2 md:hidden">
+      {/* Orientação contextual: aparece uma vez, no sítio onde o gesto se
+       * usa, e sai quando a pessoa a fecha (ou usa o gesto). */}
+      {showHint && rows.length > 0 && (
+        <div className="animate-enter-up mb-2 flex items-center gap-3 rounded-[16px] bg-foreground px-4 py-3 text-background md:hidden">
+          <Hand aria-hidden className="h-4 w-4 shrink-0 -scale-x-100 opacity-80" />
+          <p className="flex-1 text-[13px] leading-snug">
+            Deslize um cliente para a esquerda para o eliminar.
+          </p>
+          <button
+            type="button"
+            onClick={dismissHint}
+            aria-label="Fechar dica"
+            className="-mr-1 inline-flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-[0.9] active:bg-background/15"
+          >
+            <X aria-hidden className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* ── Mobile: lista agrupada à iOS ──
+       * Uma só superfície com separadores finos, em vez de um cartão por
+       * cliente: mais clientes por ecrã e menos ruído de bordas. O link cobre
+       * a linha inteira; eliminar é um gesto (deslizar) e, para leitores de
+       * ecrã e teclado, um botão escondido visualmente. */}
+      <ul className="stagger overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface md:hidden">
         {rows.map((c, i) => (
           <li
             key={c.id}
             {...staggerIndex(i)}
-            className="relative flex items-center gap-3 rounded-xl border border-border bg-bg-surface px-3 py-2.5 transition-colors duration-150 has-[a:active]:bg-background"
+            className={cn(i > 0 && "border-t border-border/60")}
           >
-            <Link
-              href={`/admin/clientes/${c.id}`}
-              aria-label={`Abrir ficha de ${c.name}`}
-              className="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-            />
-            <ClientAvatar name={c.name} url={c.avatarUrl} size="md" />
+            <SwipeRow
+              enabled={canDelete}
+              peek={showHint && i === 0}
+              onAction={() => {
+                if (showHint) dismissHint();
+                setToDelete(c);
+              }}
+            >
+              <div className="relative flex items-center gap-3 px-4 py-3 transition-colors duration-150 has-[a:active]:bg-background">
+                <Link
+                  href={`/admin/clientes/${c.id}`}
+                  aria-label={`Abrir ficha de ${c.name}`}
+                  className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60"
+                />
+                <ClientAvatar name={c.name} url={c.avatarUrl} size="md" />
 
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <h2 className="truncate text-[14.5px] font-semibold leading-tight">
-                  {c.name}
-                </h2>
-                {c.selfRegistered && c.showOrigin && (
-                  <OriginGlyph provider={c.authProvider} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="truncate text-[15px] font-semibold leading-tight">
+                      {c.name}
+                    </h2>
+                    {c.selfRegistered && c.showOrigin && (
+                      <OriginGlyph provider={c.authProvider} />
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-[12.5px] leading-tight text-muted-foreground">
+                    <span className="font-mono">{contactOf(c)}</span>
+                    {showUnit && <> · {shortUnitName(c.unitName)}</>}
+                  </p>
+                </div>
+
+                {/* Pontos e última visita à direita, em coluna: a data é o
+                 * que diz se um cliente anda desaparecido. */}
+                <div className="shrink-0 text-right">
+                  <PointsPill points={c.points} />
+                  <div
+                    className="mt-1 text-[11px] leading-none text-muted-foreground"
+                    title={
+                      c.lastVisitFull
+                        ? `Última visita: ${c.lastVisitFull}`
+                        : "Sem visitas registadas"
+                    }
+                  >
+                    {c.lastVisit ?? "—"}
+                  </div>
+                </div>
+
+                <ChevronRight
+                  aria-hidden
+                  className="h-4 w-4 shrink-0 text-muted-foreground/60"
+                />
+
+                {canDelete && (
+                  <span className="sr-only">
+                    <DeleteAction onClick={() => setToDelete(c)} label={c.name} />
+                  </span>
                 )}
               </div>
-              <p className="mt-0.5 truncate text-[12px] leading-tight text-muted-foreground">
-                <span className="font-mono">{contactOf(c)}</span>
-                {showUnit && <> · {shortUnitName(c.unitName)}</>}
-              </p>
-            </div>
-
-            {/* Pontos e última visita à direita, em coluna. Estavam na linha
-             * do contacto, onde o `truncate` os comia primeiro — a data,
-             * que é o que diz se um cliente anda desaparecido, nunca chegava
-             * a aparecer num email comprido. */}
-            <div className="shrink-0 text-right">
-              <PointsPill points={c.points} />
-              <div
-                className="mt-1 text-[11px] leading-none text-muted-foreground"
-                title={
-                  c.lastVisitFull
-                    ? `Última visita: ${c.lastVisitFull}`
-                    : "Sem visitas registadas"
-                }
-              >
-                {c.lastVisit ?? "—"}
-              </div>
-            </div>
-
-            {canDelete ? (
-              <span className="relative z-10">
-                <DeleteAction onClick={() => setToDelete(c)} label={c.name} />
-              </span>
-            ) : (
-              <ChevronRight
-                aria-hidden
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-              />
-            )}
+            </SwipeRow>
           </li>
         ))}
       </ul>
@@ -243,7 +301,7 @@ export function ClientsTable({
        * "Contacto" deixou de ser coluna e passou a segunda linha do nome: a
        * tabela tinha seis colunas para cinco dados e a de acções repetia o
        * link que o nome já é. */}
-      <div className="hidden overflow-hidden rounded-2xl border border-border bg-bg-surface md:block">
+      <div className="hidden overflow-hidden rounded-[20px] border border-border/70 bg-bg-surface md:block">
         <table className="w-full text-sm">
           <caption className="sr-only">
             Clientes do cartão fidelidade, do mais recente para o mais antigo.

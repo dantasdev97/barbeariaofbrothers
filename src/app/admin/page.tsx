@@ -1,7 +1,7 @@
 import { cache, Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarCheck, Eye, Package, ShoppingCart } from "lucide-react";
+import { CalendarCheck, Eye, Package, Plus, ShoppingCart } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/admin-auth";
 import { PageHeader } from "@/components/admin/page-header";
@@ -13,18 +13,31 @@ import {
   MetricCardsSkeleton,
   PanelSkeleton,
 } from "@/components/admin/section-skeletons";
-import { pageLabelFromPath, shortUnitName } from "@/lib/event-labels";
+import {
+  bookingService,
+  bookingSource,
+  pageLabelFromPath,
+  shortUnitName,
+} from "@/lib/event-labels";
 import {
   dailySeries,
   dayKey,
+  dayStartISO,
   resolveRange,
   shiftDayKey,
   TZ,
   type DateRange,
 } from "@/lib/date-range";
+import { percentDelta } from "@/components/admin/metric-card";
 import { staggerIndex } from "@/lib/motion";
 import type { EventType } from "@/types/database.types";
-import { ActivityFeed, type ActivityItem } from "./activity-feed";
+import {
+  ACTIVITY_FILTERS,
+  ActivityFeed,
+  type ActivityFilter,
+  type ActivityItem,
+} from "./activity-feed";
+import { BookingsPanel, type BookingSplit } from "./bookings-panel";
 import { TopPages, type TopPage } from "./top-pages";
 
 type SearchParams = {
@@ -32,7 +45,19 @@ type SearchParams = {
   de?: string;
   ate?: string;
   page?: string;
+  tipo?: string;
 };
+
+/** Tipos de evento de cada filtro do registo. `null` = todos. */
+const FILTER_TYPES: Record<ActivityFilter, EventType[] | null> = {
+  tudo: null,
+  marcacoes: ["booking_click", "phone_click", "whatsapp_click", "whatsapp_checkout"],
+  visitas: ["page_view", "barber_view", "loyalty_click"],
+  produtos: ["product_view", "add_to_cart", "whatsapp_checkout"],
+};
+
+/** Intenção de contacto: o que leva cor e unidade sempre à vista. */
+const INTENT_TYPES = new Set(["booking_click", "phone_click", "whatsapp_click"]);
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +98,9 @@ export default async function AdminDashboard({
   const sp = await searchParams;
   const range = resolveRange(sp);
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
+  const filter: ActivityFilter =
+    ACTIVITY_FILTERS.find((f) => f.value === sp.tipo)?.value ?? "tudo";
+  const tipo = filter === "tudo" ? undefined : filter;
 
   const todayStr = new Date().toLocaleDateString("pt-PT", {
     timeZone: TZ,
@@ -92,21 +120,31 @@ export default async function AdminDashboard({
   return (
     <div>
       <PageHeader
+        eyebrow={todayStr}
         title="Dashboard"
-        description={`Visão geral das duas unidades · ${todayStr}`}
+        description="Visão geral das duas unidades"
         actions={
+          // Secundário de propósito: era o maior botão laranja do ecrã, e
+          // criar um barbeiro não é o que se vem fazer à dashboard.
           <Link
             href="/admin/barbeiros"
-            className="inline-flex items-center gap-2 rounded-[10px] bg-brand px-4 py-2.5 text-[13px] font-medium text-[#0e0a07] transition-[opacity,transform] duration-150 ease-out-strong hover:opacity-90 active:scale-[0.97]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-[13px] font-medium text-foreground transition-[background-color,transform] duration-150 ease-out-strong hover-fine:hover:bg-border active:scale-[0.96]"
           >
-            + Novo barbeiro
+            <Plus aria-hidden className="h-3.5 w-3.5" /> Barbeiro
           </Link>
         }
       />
 
-      <DateFilter range={range} basePath="/admin" />
+      {/* `key`: ao chegar um período novo, o filtro recomeça com as datas
+       * dele em vez de guardar as que estavam escritas. */}
+      <DateFilter
+        key={rangeKey}
+        range={range}
+        basePath="/admin"
+        keep={{ tipo }}
+      />
 
-      <div className="mb-5">
+      <div className="mb-4">
         <SectionBoundary label="os indicadores">
           <Suspense key={rangeKey} fallback={<MetricCardsSkeleton count={4} />}>
             <DashboardMetrics range={range} />
@@ -114,27 +152,49 @@ export default async function AdminDashboard({
         </SectionBoundary>
       </div>
 
+      {/* Ordem no telemóvel: marcações (o que interessa ao negócio) →
+       * actividade → páginas. No desktop a actividade ocupa a coluna larga e
+       * as outras duas empilham à direita. */}
       <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr] xl:items-start">
-        {/* `min-w-0`: sem isto o item da grelha assume como largura mínima a
-         * do conteúdo, e o caminho da página (que não quebra) empurrava a
-         * hora para fora do cartão no telemóvel. */}
-        <div className="min-w-0">
-          <SectionBoundary label="a atividade recente">
+        <div className="min-w-0 xl:col-start-2 xl:row-start-1">
+          <SectionBoundary label="as marcações">
             <Suspense
-              key={`${rangeKey}|${page}`}
+              key={rangeKey}
               fallback={
                 <PanelSkeleton
-                  title="Atividade recente"
-                  subtitle={`Páginas vistas, produtos e barbeiros · ${periodLabel}`}
-                  rows={ACTIVITY_PAGE_SIZE}
+                  title="Cliques em Marcar"
+                  subtitle={periodLabel}
+                  rows={2}
+                  variant="bars"
                 />
               }
             >
-              <DashboardActivity range={range} page={page} />
+              <DashboardBookings range={range} />
             </Suspense>
           </SectionBoundary>
         </div>
 
+        {/* `min-w-0`: sem isto o item da grelha assume como largura mínima a
+         * do conteúdo, e o caminho da página (que não quebra) empurrava a
+         * hora para fora do cartão no telemóvel. */}
+        <div className="min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+          <SectionBoundary label="a atividade recente">
+            <Suspense
+              key={`${rangeKey}|${page}|${filter}`}
+              fallback={
+                <PanelSkeleton
+                  title="Atividade recente"
+                  subtitle={periodLabel}
+                  rows={ACTIVITY_PAGE_SIZE}
+                />
+              }
+            >
+              <DashboardActivity range={range} page={page} filter={filter} />
+            </Suspense>
+          </SectionBoundary>
+        </div>
+
+        <div className="min-w-0 xl:col-start-2 xl:row-start-2">
         <SectionBoundary label="as páginas mais vistas">
           <Suspense
             key={rangeKey}
@@ -150,6 +210,7 @@ export default async function AdminDashboard({
             <DashboardTopPages range={range} />
           </Suspense>
         </SectionBoundary>
+        </div>
       </div>
     </div>
   );
@@ -172,15 +233,28 @@ const loadUnits = cache(async () => {
   return data ?? [];
 });
 
-type TrendRow = { type: string; meta: unknown; created_at: string };
+type TrendRow = {
+  type: string;
+  meta: unknown;
+  created_at: string;
+  unit_id: string | null;
+  ref_id: string | null;
+};
 
 /** Uma leitura para os quatro gráficos e para o ranking de páginas. */
 const loadTrend = cache(async (fromISO: string, toISO: string) => {
   const sb = await db();
   const { data, error } = await sb
     .from("events")
-    .select("type, meta, created_at")
-    .in("type", ["booking_click", "page_view", "product_view", "add_to_cart"])
+    .select("type, meta, created_at, unit_id, ref_id")
+    .in("type", [
+      "booking_click",
+      "page_view",
+      "product_view",
+      "add_to_cart",
+      "phone_click",
+      "whatsapp_click",
+    ])
     .gte("created_at", fromISO)
     .lt("created_at", toISO)
     .limit(SERIES_LIMIT);
@@ -195,23 +269,45 @@ const loadTrend = cache(async (fromISO: string, toISO: string) => {
 async function DashboardMetrics({ range }: { range: DateRange }) {
   const sb = await db();
 
-  /** Contagem exacta de um tipo de evento dentro do intervalo. */
-  const countOf = async (type: EventType) => {
+  // Período anterior com a mesma duração, imediatamente antes: "30 dias"
+  // compara com os 30 dias anteriores a esses.
+  const prevFromISO = dayStartISO(shiftDayKey(range.fromKey, -range.days));
+
+  /** Contagem exacta de um tipo de evento dentro de um intervalo. */
+  const countOf = async (type: EventType, from: string, to: string) => {
     const { count, error } = await sb
       .from("events")
       .select("id", { count: "exact", head: true })
       .eq("type", type)
-      .gte("created_at", range.fromISO)
-      .lt("created_at", range.toISO);
+      .gte("created_at", from)
+      .lt("created_at", to);
     if (error) throw new Error(`contagem ${type}: ${error.message}`);
     return count ?? 0;
   };
+  const now = (type: EventType) => countOf(type, range.fromISO, range.toISO);
+  const before = (type: EventType) => countOf(type, prevFromISO, range.fromISO);
 
-  const [bookings, pageViews, productViews, addToCart, trend] = await Promise.all([
-    countOf("booking_click"),
-    countOf("page_view"),
-    countOf("product_view"),
-    countOf("add_to_cart"),
+  // Contagens com `head: true` não trazem linhas, só o número: as oito
+  // correm em paralelo e custam o mesmo que uma.
+  const [
+    bookings,
+    pageViews,
+    productViews,
+    addToCart,
+    prevBookings,
+    prevPageViews,
+    prevProductViews,
+    prevAddToCart,
+    trend,
+  ] = await Promise.all([
+    now("booking_click"),
+    now("page_view"),
+    now("product_view"),
+    now("add_to_cart"),
+    before("booking_click"),
+    before("page_view"),
+    before("product_view"),
+    before("add_to_cart"),
     loadTrend(range.fromISO, range.toISO),
   ]);
 
@@ -221,52 +317,56 @@ async function DashboardMetrics({ range }: { range: DateRange }) {
       range,
       (e) => e.created_at,
     );
-  const periodLabel = range.label;
-
   // ── Stat cards ──
   // Os quatro seguem o filtro e contam o mesmo percurso, por ordem: quem
   // chegou ao site, quem abriu a ficha de um produto, quem o pôs no
   // carrinho e quem foi marcar.
   return (
-    <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    // Duas colunas já no telemóvel: os quatro números cabem num ecrã. O
+    // período deixou de se repetir em cada rótulo — está no filtro, por cima.
+    <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       <div {...staggerIndex(0)}>
         <MetricCard
-          label={`Agendamentos · ${periodLabel}`}
+          label="Marcações"
           value={bookings}
           hint="cliques em marcar"
-          tone="brand"
+          tone="green"
           icon={<CalendarCheck className="h-4 w-4" />}
           series={seriesOf("booking_click")}
+          delta={percentDelta(bookings, prevBookings)}
         />
       </div>
       <div {...staggerIndex(1)}>
         <MetricCard
-          label={`Visualizações · ${periodLabel}`}
+          label="Visitas"
           value={pageViews}
           hint="páginas vistas"
-          tone="green"
+          tone="brand"
           icon={<Eye className="h-4 w-4" />}
           series={seriesOf("page_view")}
+          delta={percentDelta(pageViews, prevPageViews)}
         />
       </div>
       <div {...staggerIndex(2)}>
         <MetricCard
-          label={`Produtos vistos · ${periodLabel}`}
+          label="Produtos"
           value={productViews}
           hint="fichas abertas"
           tone="blue"
           icon={<Package className="h-4 w-4" />}
           series={seriesOf("product_view")}
+          delta={percentDelta(productViews, prevProductViews)}
         />
       </div>
       <div {...staggerIndex(3)}>
         <MetricCard
-          label={`Carrinho · ${periodLabel}`}
+          label="Carrinho"
           value={addToCart}
-          hint="produtos adicionados"
+          hint="adicionados"
           tone="mute"
           icon={<ShoppingCart className="h-4 w-4" />}
           series={seriesOf("add_to_cart")}
+          delta={percentDelta(addToCart, prevAddToCart)}
         />
       </div>
     </div>
@@ -306,23 +406,99 @@ async function DashboardTopPages({ range }: { range: DateRange }) {
   );
 }
 
+async function DashboardBookings({ range }: { range: DateRange }) {
+  const sb = await db();
+  // Leitura própria, só de intenções de contacto: são poucas linhas, e não
+  // ficam sujeitas ao tecto da leitura das séries (que as page views enchem).
+  const [res, units] = await Promise.all([
+    sb
+      .from("events")
+      .select("type, unit_id, ref_id, meta")
+      .in("type", ["booking_click", "phone_click", "whatsapp_click"])
+      .gte("created_at", range.fromISO)
+      .lt("created_at", range.toISO)
+      .limit(SERIES_LIMIT),
+    loadUnits(),
+  ]);
+  if (res.error) throw new Error(`marcações: ${res.error.message}`);
+  const rows = res.data ?? [];
+  const bookings = rows.filter((r) => r.type === "booking_click");
+
+  const tally = (keyOf: (r: (typeof rows)[number]) => string | null) => {
+    const m = new Map<string, number>();
+    for (const r of bookings) {
+      const k = keyOf(r);
+      if (k) m.set(k, (m.get(k) ?? 0) + 1);
+    }
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+
+  const unitName = new Map(units.map((u) => [u.id, shortUnitName(u.name as string)]));
+  // Todas as unidades aparecem, mesmo a zero: "0" numa casa é informação.
+  const byUnit = tally((r) => r.unit_id ?? "none");
+  const unitRows: BookingSplit[] = [
+    ...units.map((u) => ({
+      id: u.id as string,
+      name: unitName.get(u.id) ?? "Unidade",
+      count: byUnit.find(([id]) => id === u.id)?.[1] ?? 0,
+    })),
+    ...byUnit
+      .filter(([id]) => !unitName.has(id))
+      .map(([id, count]) => ({ id, name: "Sem unidade", count })),
+  ].sort((a, b) => b.count - a.count);
+
+  const sources: BookingSplit[] = tally((r) => bookingSource(r.meta))
+    .slice(0, 5)
+    .map(([name, count]) => ({ id: name, name, count }));
+
+  // O `ref_id` de uma marcação é o barbeiro escolhido (ou o produto, no
+  // "comprar"): só os barbeiros contam aqui.
+  const refIds = [...new Set(bookings.map((b) => b.ref_id).filter((id): id is string => !!id))];
+  const { data: barbers } = refIds.length
+    ? await sb.from("barbers").select("id, name").in("id", refIds)
+    : { data: [] as { id: string; name: string }[] };
+  const barberName = new Map((barbers ?? []).map((b) => [b.id, b.name as string]));
+  const barberRows: BookingSplit[] = tally((r) => (r.ref_id && barberName.has(r.ref_id) ? r.ref_id : null))
+    .slice(0, 4)
+    .map(([id, count]) => ({ id, name: barberName.get(id) ?? "Barbeiro", count }));
+
+  return (
+    <BookingsPanel
+      total={bookings.length}
+      units={unitRows}
+      sources={sources}
+      barbers={barberRows}
+      phone={rows.filter((r) => r.type === "phone_click").length}
+      whatsapp={rows.filter((r) => r.type === "whatsapp_click").length}
+      subtitle={`Por unidade, botão e barbeiro · ${range.label}`}
+    />
+  );
+}
+
 async function DashboardActivity({
   range,
   page,
+  filter,
 }: {
   range: DateRange;
   page: number;
+  filter: ActivityFilter;
 }) {
   const sb = await db();
+  const types = FILTER_TYPES[filter];
 
   const [recentRes, units] = await Promise.all([
-    // Agendamentos ficam de fora do registo: o clique no botão de marcação já
-    // tem cartão próprio em cima, e enchia a lista com a única linha que não
-    // diz nada sobre o que a pessoa esteve a ver.
-    sb
-      .from("events")
-      .select("id, type, ref_id, meta, unit_id, created_at", { count: "exact" })
-      .neq("type", "booking_click")
+    // Os cliques em marcar entram no registo: era a pergunta de quem lê —
+    // "quem quis marcar, e em que casa?" — e estavam escondidos.
+    (types
+      ? sb
+          .from("events")
+          .select("id, type, ref_id, meta, unit_id, created_at", { count: "exact" })
+          .in("type", types)
+      : sb
+          .from("events")
+          .select("id, type, ref_id, meta, unit_id, created_at", { count: "exact" })
+    )
       .gte("created_at", range.fromISO)
       .lt("created_at", range.toISO)
       .order("created_at", { ascending: false })
@@ -337,6 +513,7 @@ async function DashboardActivity({
   // eventos no intervalo, volta-se à última página real.
   if (page > pageCount && total > 0) {
     const qs = new URLSearchParams(range.params as Record<string, string>);
+    if (filter !== "tudo") qs.set("tipo", filter);
     if (pageCount > 1) qs.set("page", String(pageCount));
     redirect(`/admin${qs.toString() ? `?${qs}` : ""}`);
   }
@@ -353,15 +530,22 @@ async function DashboardActivity({
   const productIds = [
     ...new Set(
       events
-        .filter((e) => e.type === "product_view" || e.type === "add_to_cart")
+        .filter(
+          (e) =>
+            e.type === "product_view" ||
+            e.type === "add_to_cart" ||
+            e.type === "booking_click",
+        )
         .map((e) => e.ref_id)
         .filter((id): id is string => !!id),
     ),
   ];
+  // O `ref_id` de uma marcação tanto pode ser barbeiro como produto: pede-se
+  // a ambas as tabelas e fica o que existir.
   const barberIds = [
     ...new Set(
       events
-        .filter((e) => e.type === "barber_view")
+        .filter((e) => e.type === "barber_view" || e.type === "booking_click")
         .map((e) => e.ref_id)
         .filter((id): id is string => !!id),
     ),
@@ -395,10 +579,34 @@ async function DashboardActivity({
     const type = ev.type as string;
 
     let title = path ? pageLabelFromPath(path, unitSlugs) : "Visita";
+    let detail: string | null = null;
     let imageUrl: string | null = null;
     let fallback: ActivityItem["fallback"] = "page";
 
-    if (type === "product_view" || type === "add_to_cart") {
+    if (type === "booking_click") {
+      const b = ev.ref_id ? barberById.get(ev.ref_id) : undefined;
+      const p = ev.ref_id ? productById.get(ev.ref_id) : undefined;
+      fallback = "booking";
+      if (b) {
+        title = `Marcar com ${b.name.split(" ")[0]}`;
+        imageUrl = b.photo_url ?? null;
+      } else if (p) {
+        title = `Comprar ${p.name}`;
+        imageUrl = p.image_url ?? null;
+      } else {
+        title = "Clicou em Marcar";
+      }
+      const service = bookingService(ev.meta);
+      detail = service
+        ? `${service} · ${bookingSource(ev.meta)}`
+        : bookingSource(ev.meta);
+    } else if (type === "phone_click") {
+      title = "Ligou para a barbearia";
+      fallback = "phone";
+    } else if (type === "whatsapp_click") {
+      title = "Abriu o WhatsApp";
+      fallback = "chat";
+    } else if (type === "product_view" || type === "add_to_cart") {
       const p = ev.ref_id ? productById.get(ev.ref_id) : undefined;
       title = p?.name ?? "Produto";
       imageUrl = p?.image_url ?? null;
@@ -420,17 +628,19 @@ async function DashboardActivity({
       id: String(ev.id),
       type,
       title,
+      detail,
       path,
       imageUrl,
       fallback,
+      intent: INTENT_TYPES.has(type),
       unitName: ev.unit_id ? (unitById.get(ev.unit_id) ?? null) : null,
       time: timeFmt.format(created),
       dayLabel:
         key === todayKey
-          ? "hoje"
+          ? "Hoje"
           : key === yesterdayKey
-            ? "ontem"
-            : shortDayFmt.format(created),
+            ? "Ontem"
+            : shortDayFmt.format(created).replace(".", ""),
       fullDate: fullFmt.format(created),
     };
   });
@@ -439,7 +649,14 @@ async function DashboardActivity({
     <>
       <ActivityFeed
         items={activity}
-        subtitle={`Páginas vistas, produtos e barbeiros · ${range.label}`}
+        subtitle={`Marcações, visitas e produtos · ${range.label}`}
+        filter={filter}
+        filterHref={(f) => {
+          const qs = new URLSearchParams(range.params as Record<string, string>);
+          if (f !== "tudo") qs.set("tipo", f);
+          const str = qs.toString();
+          return str ? `/admin?${str}` : "/admin";
+        }}
       />
       <Pagination
         page={page}
@@ -447,8 +664,9 @@ async function DashboardActivity({
         total={total}
         pageSize={ACTIVITY_PAGE_SIZE}
         basePath="/admin"
-        params={range.params}
+        params={{ ...range.params, tipo: filter === "tudo" ? undefined : filter }}
         noun={["evento", "eventos"]}
+        scroll={false}
       />
     </>
   );

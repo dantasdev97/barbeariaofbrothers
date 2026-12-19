@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/page-header";
 import {
-  ArrowLeft,
   Camera,
+  ChevronLeft,
   CheckCircle2,
   KeyRound,
   Loader2,
@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lookupClient } from "@/lib/loyalty/actions";
 import { extractHandle } from "@/lib/loyalty/handle";
-import { useIsNative } from "@/lib/native/platform";
+import { isNative, useIsNative } from "@/lib/native/platform";
 import { cn } from "@/lib/utils";
 import { ScanFrame, type ScanPhase } from "./scan-frame";
 
@@ -349,6 +349,18 @@ export function Scanner() {
    * Fase visível da mira. `validating` tem precedência: assim que o QR é
    * detectado o alvo trava, mesmo que o resto do estado ainda esteja a assentar.
    */
+  // Quem chega aqui já tocou em "Escanear cartão": ligar a câmara logo
+  // poupa o segundo toque em "Iniciar câmara", ao balcão, com o cliente à
+  // espera. Só no browser — na app o scanner nativo abre em ecrã inteiro e
+  // fica à espera do toque, como sempre.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current || isNative()) return;
+    autoStarted.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao montar
+  }, []);
+
   const phase: "idle" | ScanPhase = validating
     ? "found"
     : running
@@ -361,18 +373,18 @@ export function Scanner() {
     <div className="mx-auto max-w-md">
       <Link
         href="/admin/operacao"
-        className="mb-4 -ml-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-muted-foreground transition-colors duration-150 hover-fine:hover:text-foreground"
+        className="-ml-2 mb-3 inline-flex min-h-11 items-center rounded-lg pl-1 pr-2 text-[15px] font-medium text-brand transition-opacity duration-150 active:opacity-60"
       >
-        <ArrowLeft className="mr-1.5 h-4 w-4" /> Voltar
+        <ChevronLeft className="h-5 w-5" /> Operação
       </Link>
 
       <PageHeader
-        title="Escanear QR"
-        description="Aponta a câmara para o QR do cartão (físico ou no telemóvel do cliente)."
+        title="Escanear cartão"
+        description="Aponte ao QR do cartão — físico ou no telemóvel do cliente."
       />
 
       {!native && (
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-[#0b0b0c]">
+        <div className="relative overflow-hidden rounded-[24px] bg-[#0b0b0c] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.6)]">
           <video
             ref={videoRef}
             className="aspect-square w-full object-cover"
@@ -427,7 +439,7 @@ export function Scanner() {
           <Button
             onClick={start}
             disabled={loading}
-            className="flex-1 bg-brand text-primary-foreground hover:bg-brand-hover"
+            className="h-14 flex-1 rounded-[16px] bg-brand text-[15px] font-semibold text-[#0e0a07] transition-transform duration-150 ease-out-strong hover:bg-brand-hover active:scale-[0.97]"
           >
             {loading ? (
               <>
@@ -441,7 +453,11 @@ export function Scanner() {
             )}
           </Button>
         ) : (
-          <Button variant="outline" onClick={stop} className="flex-1">
+          <Button
+            variant="outline"
+            onClick={stop}
+            className="h-14 flex-1 rounded-[16px] text-[15px] transition-transform duration-150 ease-out-strong active:scale-[0.97]"
+          >
             Parar
           </Button>
         )}
@@ -468,7 +484,7 @@ export function Scanner() {
 
       <form
         onSubmit={submitManual}
-        className="mt-6 space-y-2 rounded-2xl border border-border bg-bg-surface p-4"
+        className="mt-6 space-y-2 rounded-[20px] border border-border/70 bg-bg-surface p-4"
       >
         <label className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           <KeyRound className="h-3.5 w-3.5" /> Entrada manual

@@ -85,7 +85,7 @@ export const EVENT_META: Record<string, { label: string; tone: EventTone }> = {
   barber_view: { label: "Barbeiro", tone: "violet" },
   add_to_cart: { label: "Carrinho", tone: "brand" },
   whatsapp_checkout: { label: "WhatsApp", tone: "green" },
-  booking_click: { label: "Agendamento", tone: "green" },
+  booking_click: { label: "Marcar", tone: "green" },
   loyalty_click: { label: "Pontos", tone: "brand" },
   phone_click: { label: "Telefone", tone: "green" },
   whatsapp_click: { label: "WhatsApp", tone: "green" },
@@ -103,3 +103,44 @@ export const TONE_CHIP: Record<EventTone, string> = {
   violet: "bg-violet-500/12 text-violet-600",
   mute: "bg-muted text-muted-foreground",
 };
+
+/**
+ * Onde estava o botão de marcar em que a pessoa tocou.
+ *
+ * O site regista `meta.source` em cada clique; sem esta tradução o painel
+ * mostrava "sticky-bar" e "unit-where", que só quem escreveu o código lê.
+ */
+const BOOKING_SOURCE: Record<string, string> = {
+  header: "Cabeçalho",
+  "local-nav": "Menu da unidade",
+  "home-header": "Topo da página inicial",
+  "home-card": "Cartão na página inicial",
+  hero: "Topo da página da unidade",
+  "sticky-bar": "Barra fixa no fundo",
+  footer: "Rodapé",
+  "barber-card": "Cartão do barbeiro",
+  "barber-page": "Página do barbeiro",
+  "service-row": "Lista de serviços",
+  "service-page": "Página do serviço",
+  "unit-where": "Secção «Onde estamos»",
+  page: "Página",
+  product: "Comprar produto",
+};
+
+/** Rótulo da origem de um clique em marcar. `meta` vem do site público. */
+export function bookingSource(meta: unknown): string {
+  if (!meta || typeof meta !== "object") return "Origem desconhecida";
+  const m = meta as { source?: unknown; mode?: unknown };
+  if (typeof m.source === "string") {
+    return BOOKING_SOURCE[m.source] ?? humanize(m.source.slice(0, 40));
+  }
+  if (m.mode === "single" || m.mode === "cart") return BOOKING_SOURCE.product;
+  return "Origem desconhecida";
+}
+
+/** Serviço escolhido antes de marcar (lista de serviços), quando o há. */
+export function bookingService(meta: unknown): string | null {
+  if (!meta || typeof meta !== "object") return null;
+  const v = (meta as { service?: unknown }).service;
+  return typeof v === "string" && v ? v.slice(0, 60) : null;
+}

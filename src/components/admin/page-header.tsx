@@ -26,25 +26,28 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "mb-7 flex flex-col items-stretch gap-5 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between",
+        // Título grande à iOS: o título é a âncora do ecrã, sem a linha de
+        // separação por baixo — no telemóvel era mais uma régua entre o
+        // título e o conteúdo, a gastar altura.
+        "mb-5 flex flex-row flex-wrap items-end justify-between gap-x-4 gap-y-3 sm:mb-7",
         className,
       )}
     >
       <div className="min-w-0">
         {eyebrow && (
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand/80">
+          <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             {eyebrow}
           </p>
         )}
-        <h1 className="font-heading text-[28px] font-semibold leading-none tracking-tight sm:text-[32px]">
+        <h1 className="font-heading text-[32px] font-bold leading-[1.05] tracking-[-0.025em] sm:text-[34px]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+          <p className="mt-1 text-[14px] text-muted-foreground">{description}</p>
         )}
       </div>
       {actions && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {actions}
         </div>
       )}
