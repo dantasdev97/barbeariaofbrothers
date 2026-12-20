@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { clubStatusFrom, getClubTransactions } from "@/lib/club/server";
+import { readClubPrefs } from "@/lib/club/preferences";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import QRCode from "qrcode";
@@ -69,6 +70,13 @@ export default async function ClienteDetailPage({
   if (!client) notFound();
 
   const club = clubStatusFrom(clubTxs, client);
+  // Autorização do ranking: está nos metadados da conta de login do cliente.
+  // Só leitura — o admin não pode inscrever ninguém.
+  const ranking = client.auth_user_id
+    ? readClubPrefs(
+        (await sb.auth.admin.getUserById(client.auth_user_id)).data.user?.user_metadata,
+      ).ranking
+    : undefined;
 
   // Preferir o slug amigável (mais legível em SMS/partilha)
   const url = cardUrl(client.public_slug ?? client.qr_token);
@@ -156,6 +164,7 @@ export default async function ClienteDetailPage({
         cardUrl={url}
         qrDataUrl={qrDataUrl}
         club={club}
+        ranking={ranking}
       />
     </div>
   );

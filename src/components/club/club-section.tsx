@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { AppGroup, AppRow } from "@/components/cliente/app-ui";
+import { Trophy } from "lucide-react";
+import { toast } from "sonner";
+import { AppGroup, AppIcon, AppRow } from "@/components/cliente/app-ui";
+import { ClubWelcome } from "@/components/club/club-welcome";
+import { saveClubPrefs } from "@/components/club/save-club-prefs";
+import type { ClubPrefs } from "@/lib/club/preferences";
 import { BadgeIcon, BadgeTile } from "@/components/club/badge-tile";
 import { LevelBadge } from "@/components/club/level-badge";
 import { LevelProgress } from "@/components/club/level-progress";
@@ -86,7 +91,16 @@ const snapshotOf = (status: ClubStatus): Seen => ({
   badges: status.badges.filter((b) => b.earned).map((b) => b.id),
 });
 
-export function ClubSection({ status }: { status: ClubStatus }) {
+export function ClubSection({
+  status,
+  name,
+  prefs,
+}: {
+  status: ClubStatus;
+  /** Nome do cliente, para o exemplo do ranking na apresentação. */
+  name: string;
+  prefs: ClubPrefs;
+}) {
   // "__server" no servidor e na hidratação: nada de celebração até o
   // browser dizer o que já viu.
   const raw = useSyncExternalStore(subscribe, readRaw, () => "__server");
@@ -96,12 +110,43 @@ export function ClubSection({ status }: { status: ClubStatus }) {
   const [levelsOpen, setLevelsOpen] = useState(false);
   const [badgesOpen, setBadgesOpen] = useState(false);
 
+  // Apresentação: uma vez por conta (guardado na conta, vale em todos os
+  // aparelhos). Fecha logo; o pedido ao servidor vai em segundo plano.
+  const [welcomeDone, setWelcomeDone] = useState(prefs.onboarded);
+  const [ranking, setRanking] = useState<boolean | null>(prefs.ranking);
+  const [savingRanking, setSavingRanking] = useState(false);
+
+  function finishWelcome(choice?: boolean) {
+    setWelcomeDone(true);
+    if (typeof choice === "boolean") setRanking(choice);
+    markSeen();
+    saveClubPrefs({ onboarded: true, ranking: choice }).catch(() => {
+      /* sem rede: volta a aparecer na próxima visita, nada se perde */
+    });
+    if (choice === true) toast.success("Estás no ranking do mês", { description: "Podes sair quando quiseres, aqui no cartão." });
+  }
+
+  async function toggleRanking() {
+    const next = !ranking;
+    setRanking(next);
+    setSavingRanking(true);
+    try {
+      await saveClubPrefs({ ranking: next });
+    } catch {
+      setRanking(!next);
+      toast.error("Não foi possível guardar. Tenta outra vez.");
+    } finally {
+      setSavingRanking(false);
+    }
+  }
+
   // Primeira visita ao Club neste aparelho: regista o que já existe.
   useEffect(() => {
     if (hydrated && !seen) writeSeen(snapshotOf(status));
   }, [hydrated, seen, status]);
 
-  const moment = hydrated ? pendingMoment(status, seen) : null;
+  // Nada de celebração por cima da apresentação.
+  const moment = hydrated && welcomeDone ? pendingMoment(status, seen) : null;
   // Os distintivos que ainda não foram abertos levam o selo "Novo".
   const newIds = new Set(
     seen ? status.badges.filter((b) => b.earned && !seen.badges.includes(b.id)).map((b) => b.id) : [],
@@ -133,6 +178,24 @@ export function ClubSection({ status }: { status: ClubStatus }) {
             onClick={() => setLevelsOpen(true)}
           />
         )}
+        <AppRow
+          icon={
+            <AppIcon>
+              <Trophy />
+            </AppIcon>
+          }
+          title="Aparecer no ranking do mês"
+          subtitle="Só o nome abreviado e o nível. Abre em breve."
+          chevron={false}
+          trailing={
+            <Switch
+              checked={ranking === true}
+              disabled={savingRanking}
+              onChange={toggleRanking}
+              label="Aparecer no ranking do mês"
+            />
+          }
+        />
       </AppGroup>
 
       <AppGroup
@@ -220,6 +283,8 @@ export function ClubSection({ status }: { status: ClubStatus }) {
       </Dialog>
 
       <Celebration moment={moment} onDone={markSeen} />
+
+      <ClubWelcome open={hydrated && !welcomeDone} name={name} status={status} onFinish={finishWelcome} />
     </>
   );
 }
@@ -297,5 +362,44 @@ function Celebration({ moment, onDone }: { moment: Moment | null; onDone: () => 
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Interruptor acessível (`role="switch"`), no tamanho de toque de 44px. */
+function Switch({
+  checked,
+  disabled,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  disabled?: boolean;
+  onChange: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onChange}
+      className="-mr-1 grid h-11 w-14 shrink-0 place-items-center disabled:opacity-60"
+    >
+      <span
+        className={cn(
+          "relative block h-[30px] w-[50px] rounded-full transition-colors duration-200",
+          checked ? "bg-good" : "bg-black/15",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute left-[2px] top-[2px] h-[26px] w-[26px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.18)] transition-transform duration-200 ease-out-strong",
+            checked && "translate-x-5",
+          )}
+        />
+      </span>
+    </button>
   );
 }

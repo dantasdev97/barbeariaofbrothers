@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { UNIT_COOKIE, isUnitSlug } from "@/lib/unit-memory";
 import type { Metadata } from "next";
 import { computeClub } from "@/lib/club/levels";
+import { readClubPrefs } from "@/lib/club/preferences";
 import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import { cardUrl } from "@/lib/loyalty/qr";
@@ -170,6 +171,7 @@ export default async function MinhaContaPage({
       history={history}
       stats={buildStats(history)}
       memberSince={memberSince}
+      clubPrefs={readClubPrefs(user.user_metadata)}
       club={computeClub(account.transactions, {
         now: new Date(),
         memberSince: account.client.created_at ?? null,
