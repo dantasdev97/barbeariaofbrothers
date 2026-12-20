@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Camera, Loader2, LogOut, Scissors, Ticket } from "lucide-react";
-import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { Loader2, LogOut, Ticket } from "lucide-react";
+import { EarnPoints, RedeemSheet, RewardsList, SectionTitle } from "@/components/cliente/card-sections";
 import { AccountSettings } from "@/components/cliente/account-settings";
 import { CardStats } from "@/components/cliente/card-stats";
 import { CouponCode } from "@/components/cliente/coupon-code";
@@ -16,8 +16,8 @@ import { LevelPill } from "@/components/club/level-badge";
 import type { ClubStatus } from "@/lib/club/levels";
 import type { ClubPrefs } from "@/lib/club/preferences";
 import type { ClubRankingSummary } from "@/lib/club/summary";
+import type { PublicRanking } from "@/lib/club/ranking";
 import { LoyaltyHistory } from "@/components/cliente/loyalty-history";
-import { formatRewardValue, rewardKindIcon } from "@/lib/loyalty/rewards";
 import type { CardStats as CardStatsData, HistoryEntry } from "@/lib/loyalty/history";
 import { createClient } from "@/lib/supabase/client";
 import { TZ } from "@/lib/date-range";
@@ -35,10 +35,6 @@ import type { ClientAccount } from "@/lib/loyalty/client-actions";
 import { unitShortName } from "@/lib/unit-media";
 import type { LoyaltyCouponRow, LoyaltyRewardRow, UnitRow } from "@/types/database.types";
 
-/** "Desconto 3 €" já diz "3 €": comparar sem ligar ao tipo de espaço. */
-const sameText = (name: string, value: string) =>
-  name.replace(/\s+/g, " ").includes(value.replace(/\s+/g, " "));
-
 /** "Fátima" em vez de "Barbearia Of Brothers": o nome não distingue as duas casas. */
 function unitLabel(unit: UnitRow) {
   return unitShortName(unit, unit.name);
@@ -53,6 +49,9 @@ export function MyCard({
   club,
   clubPrefs,
   clubRanking,
+  rankingBoard,
+  rewardImages,
+  avatar,
 }: {
   account: ClientAccount;
   /** Gerado no servidor — é o que o barbeiro lê para abrir este cliente. */
@@ -66,6 +65,12 @@ export function MyCard({
   /** Apresentação vista e autorização do ranking (metadados da conta). */
   clubPrefs: ClubPrefs;
   clubRanking: ClubRankingSummary | null;
+  /** O quadro do mês completo, para o pódio e a lista dentro do cartão. */
+  rankingBoard: PublicRanking | null;
+  /** Foto do produto da loja por recompensa (Cera, Cera em pó…). */
+  rewardImages: Record<string, string>;
+  /** Foto da conta e se leva a coroa. */
+  avatar: { src: string | null; crowned: boolean };
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -204,6 +209,7 @@ export function MyCard({
         bookingUrl={unit?.buk_url ?? null}
         celebrateKey={celebrations}
         badge={<LevelPill level={club.level.key} tone="dark" />}
+        avatar={avatar}
       />
 
       <CardStats stats={stats} memberSince={memberSince} className="mt-4" />
@@ -273,113 +279,57 @@ export function MyCard({
           </AppGroup>
         )}
 
-        <ClubSection status={club} prefs={clubPrefs} ranking={clubRanking} />
+        <ClubSection
+          status={club}
+          prefs={clubPrefs}
+          ranking={clubRanking}
+          fullRanking={rankingBoard}
+        />
 
-        <AppGroup
-          label="Trocar pontos"
-          footer="Ao trocar recebes um código por email e mostras na barbearia."
-        >
-          {rewards.length === 0 ? (
-            <AppRow title="Recompensas em preparação" subtitle="Volta em breve." />
-          ) : (
-            rewards.map((r, i) => {
-              const enough = balance >= r.points_cost;
-              const busy = busyId === r.id;
-              const Icon = rewardKindIcon(r.kind);
-              const value = formatRewardValue(r.kind, r.value_cents, r.percent);
-              const pct = Math.min(100, Math.round((balance / r.points_cost) * 100));
-              return (
-                <AppRow
-                  key={r.id}
-                  index={i}
-                  icon={
-                    <AppIcon tone={enough ? "solid" : "neutral"}>
-                      {busy ? <Loader2 className="animate-spin" /> : <Icon />}
-                    </AppIcon>
-                  }
-                  title={
-                    <>
-                      {r.name}
-                      {value && !sameText(r.name, value) && (
-                        <span className="ml-1.5 text-[13px] font-medium text-brand-ink">{value}</span>
-                      )}
-                    </>
-                  }
-                  subtitle={
-                    enough ? (
-                      <span className="font-medium text-good-ink">Pronto a trocar</span>
-                    ) : (
-                      `Faltam ${r.points_cost - balance} pts`
-                    )
-                  }
-                  trailing={<AppPill tone={enough ? "ink" : "neutral"}>{r.points_cost} pts</AppPill>}
-                  onClick={enough ? () => setToRedeem(r) : undefined}
-                  disabled={pending}
-                  chevron={enough}
-                >
-                  {!enough && (
-                    // A barra diz o mesmo que o "faltam N", mas de relance:
-                    // vê-se logo qual é a recompensa mais perto.
-                    <span aria-hidden className="mt-2 block h-1 overflow-hidden rounded-full bg-black/[0.06]">
-                      <span
-                        className="progress-grow block h-full rounded-full bg-brand"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </span>
-                  )}
-                </AppRow>
-              );
-            })
-          )}
-        </AppGroup>
+        <section aria-label="Trocar pontos">
+          <SectionTitle
+            title="Trocar pontos"
+            aside={
+              <span className="mb-0.5 shrink-0 rounded-full bg-ink px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-white">
+                Tens <span className="text-brand">{balance}</span> pts
+              </span>
+            }
+          />
+          <RewardsList
+            rewards={rewards}
+            balance={balance}
+            images={rewardImages}
+            busyId={busyId}
+            disabled={pending}
+            onPick={setToRedeem}
+          />
+          <p className="mt-2 px-1 text-[12.5px] leading-relaxed text-muted-foreground">
+            Ao trocar recebes um código por email e mostras na barbearia.
+          </p>
+        </section>
 
         {(showInstagram || services.length > 0) && (
-          <AppGroup
-            label="Ganhar pontos"
-            footer={
-              services.length > 0
-                ? "Os pontos de cada serviço entram na tua conta no fim do atendimento."
-                : undefined
-            }
-          >
+          <section aria-label="Ganhar pontos">
+            <SectionTitle title="Ganhar pontos" />
             {/* Pede o @ antes de dar os pontos: sem isso era um clique livre e
              * não havia como saber quem seguiu de facto. */}
-            {showInstagram && (
-              <AppRow
-                index={0}
-                icon={
-                  <AppIcon tone="brand">
-                    <Camera />
-                  </AppIcon>
-                }
-                title="Seguir no Instagram"
-                subtitle="Uma vez, confirmado na barbearia"
-                trailing={<AppPill tone="brand">+{bonuses.instagram.points}</AppPill>}
-                onClick={() => setIgOpen(true)}
-              />
+            <EarnPoints
+              services={services}
+              instagram={showInstagram ? { points: bonuses.instagram.points } : null}
+              onInstagram={() => setIgOpen(true)}
+            />
+            {services.length > 0 && (
+              <p className="mt-2 px-1 text-[12.5px] leading-relaxed text-muted-foreground">
+                Os pontos de cada serviço entram na tua conta no fim do atendimento.
+              </p>
             )}
-            {services.map((sv, i) => (
-              <AppRow
-                key={sv.id}
-                index={i + (showInstagram ? 1 : 0)}
-                icon={
-                  <AppIcon>
-                    <Scissors />
-                  </AppIcon>
-                }
-                title={sv.name}
-                trailing={<span className="shrink-0 text-[14px] font-semibold tabular-nums text-brand-ink">+{sv.points_value} pts</span>}
-              />
-            ))}
-          </AppGroup>
+          </section>
         )}
 
         <InstallAppGroup />
 
-        <section>
-          <h2 className="mb-1.5 px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            Histórico
-          </h2>
+        <section aria-label="Histórico">
+          <SectionTitle title="Histórico" />
           <LoyaltyHistory
             entries={history}
             emptyText="Ainda sem movimentos. O primeiro corte trata disso."
@@ -410,22 +360,13 @@ export function MyCard({
         </AppGroup>
       </div>
 
-      <ConfirmDialog
-        open={!!toRedeem}
-        onOpenChange={(open) => {
-          if (!open && !pending) setToRedeem(null);
-        }}
-        variant="default"
-        title="Confirmar troca"
-        description={
-          toRedeem
-            ? `Trocar ${toRedeem.points_cost} pontos por "${toRedeem.name}"? Ficas com ${balance - toRedeem.points_cost} pontos e recebes um código para usar na barbearia.`
-            : ""
-        }
-        confirmLabel="Trocar"
-        loadingLabel="A trocar…"
+      <RedeemSheet
+        reward={toRedeem}
+        balance={balance}
+        image={toRedeem ? rewardImages[toRedeem.id] : null}
+        pending={pending}
         onConfirm={confirmRedeem}
-        loading={pending}
+        onClose={() => setToRedeem(null)}
       />
 
       {/* O código do cupão, em grande, para mostrar ao balcão. */}

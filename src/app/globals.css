@@ -935,6 +935,61 @@
 /* ---- Movimento reduzido ----
  * Reduzir não é remover: mantemos opacidade (ajuda a compreender o que mudou)
  * e cortamos deslocamento/escala, que são o que causa enjoo. */
+/* ---- Pódio do ranking ----
+ * Cascada de 3.º para 1.º: o pedestal cresce do chão, o avatar salta para
+ * cima dele e, por fim, a coroa cai na cabeça do 1.º e assenta com um ressalto.
+ * Por trás do 1.º, raios lentos (28s por volta) e umas faíscas que piscam
+ * algumas vezes e param. Tudo em transform/opacity: corre no compositor. */
+@keyframes podium-grow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+@keyframes podium-pop {
+  from { opacity: 0; transform: translateY(18px) scale(0.6); }
+  60%  { opacity: 1; transform: translateY(-4px) scale(1.06); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes crown-drop {
+  from { opacity: 0; transform: translate(-50%, -30px) rotate(-16deg); }
+  55%  { opacity: 1; transform: translate(-50%, 3px) rotate(5deg); }
+  78%  { transform: translate(-50%, -2px) rotate(-2deg); }
+  to   { opacity: 1; transform: translate(-50%, 0) rotate(0); }
+}
+@keyframes rays-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(45deg); }
+  50%      { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+@keyframes glow-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.podium-grow {
+  transform-origin: bottom;
+  animation: podium-grow 620ms var(--ease-out-strong) both;
+}
+.podium-pop {
+  animation: podium-pop 520ms var(--ease-out-strong) both;
+}
+.crown-drop {
+  animation: crown-drop 680ms var(--ease-out-strong) both;
+}
+.podium-rays {
+  animation: glow-in 900ms var(--ease-out-strong) both, rays-spin 28s linear infinite;
+}
+.podium-glow {
+  animation: glow-in 900ms var(--ease-out-strong) both;
+}
+.podium-twinkle {
+  animation: twinkle 2400ms ease-in-out both 4;
+}
+/* Parado no primeiro fotograma até o pódio entrar no ecrã. */
+.podium-stage[data-play="false"] * {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -973,9 +1028,23 @@
   .wl-fill {
     transform: none !important;
   }
+  /* Pódio: aparece já montado; os raios param e as faíscas saem. */
+  .podium-grow,
+  .podium-pop {
+    animation: enter-fade 160ms ease both !important;
+    animation-delay: 0ms !important;
+  }
+  .crown-drop {
+    animation: none !important;
+    transform: translate(-50%, 0) !important;
+  }
+  .podium-rays {
+    animation: none !important;
+  }
   /* Club: as faíscas e o brilho são só decoração — saem; o símbolo fica. */
   .club-spark,
-  .club-shine {
+  .club-shine,
+  .podium-twinkle {
     display: none !important;
   }
   /* O feixe do scanner é puro movimento: desaparece em vez de congelar a meio.

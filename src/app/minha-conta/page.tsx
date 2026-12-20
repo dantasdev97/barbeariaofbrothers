@@ -9,7 +9,8 @@ import { unitShortName } from "@/lib/unit-media";
 import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import { cardUrl } from "@/lib/loyalty/qr";
-import { getAllUnits, getLoyaltyUnitsState, getUnitBySlug } from "@/lib/data";
+import { getAllUnits, getLoyaltyUnitsState, getProductsByUnit, getUnitBySlug } from "@/lib/data";
+import { rewardImages } from "@/lib/loyalty/reward-images";
 import { getMyAccount } from "@/lib/loyalty/client-actions";
 import { buildHistory, buildStats } from "@/lib/loyalty/history";
 import { TZ } from "@/lib/date-range";
@@ -157,7 +158,7 @@ export default async function MinhaContaPage({
   // dizia só "Serviço". A RLS destas tabelas devolve as linhas activas a
   // qualquer pessoa, por isso não é preciso service role.
   const clubPrefs = readClubPrefs(user.user_metadata);
-  const [{ data: allServices }, { data: allRewards }, clubCard] = await Promise.all([
+  const [{ data: allServices }, { data: allRewards }, clubCard, products] = await Promise.all([
     sb.from("loyalty_services").select("id, name"),
     sb.from("loyalty_rewards").select("id, name"),
     // Ranking do mês e coroas. Em paralelo com o resto; nunca falha o cartão
@@ -169,6 +170,9 @@ export default async function MinhaContaPage({
       clientId: account.client.id,
       optedIn: clubPrefs.ranking,
     }),
+    // Para as recompensas que são produtos da loja levarem a foto real.
+    // Leitura pública em cache, a mesma da página da loja.
+    account.unit ? getProductsByUnit(account.unit.id) : Promise.resolve([]),
   ]);
 
   const history = buildHistory(account.transactions, {
@@ -194,6 +198,15 @@ export default async function MinhaContaPage({
       memberSince={memberSince}
       clubPrefs={clubPrefs}
       clubRanking={clubCard.summary}
+      rankingBoard={clubCard.ranking}
+      rewardImages={rewardImages(account.rewards, products)}
+      avatar={{
+        src: account.client.avatar_url ?? null,
+        // A coroa no cartão: ganhou o mês passado, ou vai em 1.º agora.
+        crowned:
+          clubCard.holdsCrown ||
+          (clubPrefs.ranking === true && clubCard.ranking?.me?.position === 1),
+      }}
       club={computeClub(account.transactions, {
         now: new Date(),
         memberSince: account.client.created_at ?? null,

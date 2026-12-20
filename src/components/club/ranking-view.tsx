@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CalendarCheck2, Crown, EyeOff, Trophy } from "lucide-react";
-import { Podium, RankRow } from "@/components/club/rank";
+import { BoardRow, Podium, Waiting } from "@/components/club/ranking-board";
 import { monthName } from "@/lib/club/month";
 import type { PublicRanking } from "@/lib/club/ranking";
 
@@ -50,22 +50,23 @@ export function ClubRankingView({
           </Notice>
         ) : (
           <>
-            <section
-              aria-label={`Pódio de ${month}`}
-              className="mt-6 overflow-hidden rounded-[28px] border border-border/70 bg-bg-surface px-4 pb-0 pt-8"
-            >
-              <Podium top3={top3} />
-            </section>
+            <div className="mt-6">
+              <Podium top3={top3} month={month} />
+            </div>
 
             {(rest.length > 0 || meOutsideTop) && (
               <ol className="mt-4 overflow-hidden rounded-2xl border border-border/70 bg-card">
-                {rest.map((e) => (
-                  <RankRow key={e.position} entry={e} />
+                {rest.map((e, i) => (
+                  <BoardRow key={e.position} entry={e} index={i} />
                 ))}
-                {meOutsideTop && <RankRow entry={meOutsideTop} />}
+                {meOutsideTop && <BoardRow entry={meOutsideTop} index={0} separated />}
               </ol>
             )}
           </>
+        )}
+
+        {ranking.available && ranking.waiting.length > 0 && (
+          <Waiting people={ranking.waiting} month={month} />
         )}
 
         <YourPlace

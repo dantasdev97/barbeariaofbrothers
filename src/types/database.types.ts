@@ -373,6 +373,11 @@ export interface Database {
         Args: { p_unit: string; p_month: string };
         Returns: ClubBoardRow[];
       };
+      /** Só service_role (0020). */
+      club_unit_participants: {
+        Args: { p_unit: string };
+        Returns: { client_id: string; name: string; avatar_url: string | null; visits_year: number }[];
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

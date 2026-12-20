@@ -3,6 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Crown, Eye, Trophy } from "lucide-react";
+import { RankingBoard } from "@/components/club/ranking-board";
+import type { PublicRanking } from "@/lib/club/ranking";
 import { toast } from "sonner";
 import { AppGroup, AppIcon, AppRow } from "@/components/cliente/app-ui";
 import { ClubWelcome } from "@/components/club/club-welcome";
@@ -97,11 +99,14 @@ export function ClubSection({
   status,
   prefs,
   ranking: board,
+  fullRanking,
 }: {
   status: ClubStatus;
   prefs: ClubPrefs;
   /** Ranking do mês na unidade do cartão; `null` sem unidade. */
   ranking?: ClubRankingSummary | null;
+  /** O quadro todo (pódio, lista, à espera), mostrado logo no cartão. */
+  fullRanking?: PublicRanking | null;
 }) {
   const router = useRouter();
   // "__server" no servidor e na hidratação: nada de celebração até o
@@ -132,16 +137,18 @@ export function ClubSection({
     if (choice === true) toast.success("Estás no ranking do mês", { description: "Podes sair quando quiseres, aqui no cartão." });
   }
 
-  async function toggleRanking() {
+  async function toggleRanking(): Promise<boolean> {
     const next = !ranking;
     setRanking(next);
     setSavingRanking(true);
     try {
       await saveClubPrefs({ ranking: next });
       router.refresh();
+      return true;
     } catch {
       setRanking(!next);
       toast.error("Não foi possível guardar. Tenta outra vez.");
+      return false;
     } finally {
       setSavingRanking(false);
     }
@@ -185,25 +192,6 @@ export function ClubSection({
             onClick={() => setLevelsOpen(true)}
           />
         )}
-        {board?.available && (
-          <AppRow
-            icon={
-              <AppIcon>
-                <Trophy />
-              </AppIcon>
-            }
-            title={`Ranking de ${board.monthName}`}
-            subtitle={rankingLine(board, ranking === true)}
-            href={board.href}
-            trailing={
-              ranking === true && board.position && !board.excluded ? (
-                <span className="font-heading text-[22px] font-bold tabular-nums tracking-[-0.02em]">
-                  {board.position}º
-                </span>
-              ) : undefined
-            }
-          />
-        )}
         <AppRow
           icon={
             <AppIcon>
@@ -213,7 +201,9 @@ export function ClubSection({
           title="Aparecer no ranking do mês"
           subtitle={
             board?.available
-              ? "Só o nome abreviado e o nível."
+              ? ranking === true
+                ? rankingLine(board, true)
+                : "Só o nome abreviado e o nível."
               : "Só o nome abreviado e o nível. Abre em breve."
           }
           chevron={false}
@@ -221,7 +211,7 @@ export function ClubSection({
             <Switch
               checked={ranking === true}
               disabled={savingRanking}
-              onChange={toggleRanking}
+              onChange={() => void toggleRanking()}
               label="Aparecer no ranking do mês"
             />
           }
@@ -239,6 +229,25 @@ export function ClubSection({
           />
         )}
       </AppGroup>
+
+      {fullRanking && board && (
+        <RankingBoard
+          ranking={fullRanking}
+          unitName={board.unitName}
+          optedIn={ranking === true}
+          excluded={board.excluded}
+          onJoin={() => {
+            if (ranking !== true) {
+              void toggleRanking().then((ok) =>
+                ok && toast.success("Estás no ranking do mês", {
+                  description: "Podes sair quando quiseres, no Of Brothers Club.",
+                }),
+              );
+            }
+          }}
+          joining={savingRanking}
+        />
+      )}
 
       <AppGroup
         label={`As tuas conquistas · ${earnedCount} de ${status.badges.length}`}

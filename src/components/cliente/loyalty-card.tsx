@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CalendarPlus, MapPin, QrCode } from "lucide-react";
 import { AnimatedNumber } from "@/components/admin/animated-number";
+import { CrownedAvatar } from "@/components/club/crowned-avatar";
 import {
   Dialog,
   DialogContent,
@@ -37,6 +38,7 @@ export function LoyaltyCard({
   bookingUrl,
   celebrateKey = 0,
   badge,
+  avatar,
   className,
 }: {
   name: string;
@@ -55,9 +57,70 @@ export function LoyaltyCard({
   celebrateKey?: number;
   /** Selo do nível do Club, ao lado do rótulo do cartão. */
   badge?: React.ReactNode;
+  /**
+   * A foto da conta (Google) ou, sem ela, a personagem. `crowned`: ganhou a
+   * coroa do mês passado ou vai em 1.º este mês.
+   */
+  avatar?: { src: string | null; crowned: boolean };
   className?: string;
 }) {
   const [qrOpen, setQrOpen] = useState(false);
+
+  const identity = (
+    <div className="min-w-0">
+      {badge ? (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <p className="eyebrow text-brand">Cartão fidelidade</p>
+          {badge}
+        </div>
+      ) : (
+        <p className="eyebrow text-brand">Cartão fidelidade</p>
+      )}
+      <h1
+        className={cn(
+          "font-bold leading-[1.1] tracking-[-0.035em] sm:text-[30px]",
+          avatar ? "mt-2 text-[24px]" : "mt-2.5 text-[26px]",
+        )}
+      >
+        {name}
+      </h1>
+      {unitName && (
+        <p className="mt-1.5 flex items-center gap-1.5 text-[13.5px] text-white/70">
+          <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{unitName}</span>
+        </p>
+      )}
+    </div>
+  );
+
+  const qrButton = qrDataUrl ? (
+    <button
+      type="button"
+      onClick={() => setQrOpen(true)}
+      aria-label="Abrir o código QR em grande"
+      className="shrink-0 rounded-[18px] bg-white p-2 transition-transform duration-150 ease-out-strong active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={qrDataUrl}
+        alt=""
+        width={84}
+        height={84}
+        className={avatar ? "h-[76px] w-[76px]" : "h-[84px] w-[84px]"}
+      />
+    </button>
+  ) : null;
+
+  const balanceBlock = (
+    <div className="flex items-end gap-2.5">
+      <p className="text-[72px] font-bold leading-[0.9] tracking-[-0.04em] num text-brand sm:text-[84px]">
+        <AnimatedNumber value={balance} />
+      </p>
+      {/* `/75` e não `/60`: sobre este fundo, 60% de opacidade fica
+       * abaixo do contraste mínimo para texto pequeno. */}
+      <p className="mb-1.5 text-[15px] font-medium text-white/75">pontos</p>
+    </div>
+  );
 
   return (
     <section
@@ -90,57 +153,39 @@ export function LoyaltyCard({
       )}
 
       <div className="relative">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            {badge ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="eyebrow text-brand">Cartão fidelidade</p>
-                {badge}
-              </div>
-            ) : (
-              <p className="eyebrow text-brand">Cartão fidelidade</p>
-            )}
-            <h1 className="mt-2.5 text-[26px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[30px]">
-              {name}
-            </h1>
-            {unitName && (
-              <p className="mt-1.5 flex items-center gap-1.5 text-[13.5px] text-white/70">
-                <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{unitName}</span>
-              </p>
-            )}
-          </div>
-
-          {/* O QR fica à vista, pequeno, e abre em grande com um toque: o
-           * cartão deixa de ocupar o ecrã inteiro e o saldo, o progresso e as
-           * recompensas passam a caber na primeira dobra. */}
-          {qrDataUrl && (
-            <button
-              type="button"
-              onClick={() => setQrOpen(true)}
-              aria-label="Abrir o código QR em grande"
-              className="shrink-0 rounded-[18px] bg-white p-2 transition-transform duration-150 ease-out-strong active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={qrDataUrl}
-                alt=""
-                width={84}
-                height={84}
-                className="h-[84px] w-[84px]"
+        {avatar ? (
+          // Com avatar o QR desce para o lado do saldo: o nome fica com a
+          // largura toda em vez de partir em duas linhas.
+          <>
+            <div className={cn("flex min-w-0 items-center gap-4", avatar.crowned && "pt-4")}>
+              <CrownedAvatar
+                name={name}
+                src={avatar.src}
+                size={64}
+                crowned={avatar.crowned}
+                animate={avatar.crowned ? "rise" : false}
+                ring={avatar.crowned ? "#F7C948" : "rgba(255,255,255,0.22)"}
+                ringGap="#131210"
               />
-            </button>
-          )}
-        </div>
-
-        <div className="mt-7 flex items-end gap-2.5">
-          <p className="text-[72px] font-bold leading-[0.9] tracking-[-0.04em] num text-brand sm:text-[84px]">
-            <AnimatedNumber value={balance} />
-          </p>
-          {/* `/75` e não `/60`: sobre este fundo, 60% de opacidade fica
-           * abaixo do contraste mínimo para texto pequeno. */}
-          <p className="mb-1.5 text-[15px] font-medium text-white/75">pontos</p>
-        </div>
+              {identity}
+            </div>
+            <div className="mt-6 flex items-end justify-between gap-4">
+              {balanceBlock}
+              {qrButton}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-start justify-between gap-4">
+              {identity}
+              {/* O QR fica à vista, pequeno, e abre em grande com um toque: o
+               * cartão deixa de ocupar o ecrã inteiro e o saldo, o progresso e
+               * as recompensas passam a caber na primeira dobra. */}
+              {qrButton}
+            </div>
+            <div className="mt-7">{balanceBlock}</div>
+          </>
+        )}
 
         {nextReward && (
           <div className="mt-6">
