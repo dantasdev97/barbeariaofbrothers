@@ -9,6 +9,7 @@ import { AccountSettings } from "@/components/cliente/account-settings";
 import { CardStats } from "@/components/cliente/card-stats";
 import { CouponCode } from "@/components/cliente/coupon-code";
 import { AppGroup, AppIcon, AppPill, AppRow } from "@/components/cliente/app-ui";
+import { InstallAppGroup } from "@/components/cliente/install-app";
 import { LoyaltyCard, type NextReward } from "@/components/cliente/loyalty-card";
 import { LoyaltyHistory } from "@/components/cliente/loyalty-history";
 import { formatRewardValue, rewardKindIcon } from "@/lib/loyalty/rewards";
@@ -356,6 +357,8 @@ export function MyCard({
             ))}
           </AppGroup>
         )}
+
+        <InstallAppGroup />
 
         <section>
           <h2 className="mb-1.5 px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">

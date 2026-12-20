@@ -18,6 +18,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "O meu cartão",
   robots: { index: false, follow: false },
+  // É daqui que se instala a app (ver `InstallAppGroup`).
+  manifest: "/manifest-cliente.webmanifest",
+  appleWebApp: { capable: true, title: "Of Brothers", statusBarStyle: "default" },
 };
 
 export default async function MinhaContaPage({
