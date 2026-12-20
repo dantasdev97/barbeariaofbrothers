@@ -317,6 +317,11 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes start-sheet {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes enter-fade {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -758,6 +763,15 @@
     animation: auth-rise 560ms var(--ease-out-strong) both;
     animation-delay: calc(var(--i, 0) * 70ms + 120ms);
   }
+  /* Criar o cartão: o cartão assenta e a janela sobe por cima dele, como
+   * uma folha do iOS. A folha parte de 40px e não do fundo do ecrã: o olho
+   * percebe "veio de baixo" sem esperar que atravesse a página. */
+  .start-preview {
+    animation: auth-settle 700ms var(--ease-out-strong) both, enter-fade 400ms ease both;
+  }
+  .start-sheet {
+    animation: start-sheet 560ms var(--ease-out-strong) 140ms both;
+  }
   /* Usar no preenchimento da barra, com a largura final já aplicada. */
   .progress-grow {
     transform-origin: left;
@@ -934,6 +948,8 @@
   .page-enter,
   .auth-rise,
   .rise,
+  .start-preview,
+  .start-sheet,
   .media-reveal {
     animation: enter-fade 160ms ease both !important;
     animation-delay: 0ms !important;
