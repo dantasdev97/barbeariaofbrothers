@@ -84,11 +84,10 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      {/* Mobile first: no telemóvel a quantidade ocupa a linha toda (alvos
-       * grandes nos dois extremos) e o botão vai para baixo, a toda a
-       * largura. A partir de 640px ficam lado a lado. */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="flex h-[3.25rem] items-center justify-between rounded-full border border-border bg-white px-1 sm:inline-flex sm:justify-start sm:px-0">
+      {/* Quantidade e "Adicionar" na mesma linha, também no telemóvel: eram
+       * três botões empilhados e o principal ficava abaixo da dobra. */}
+      <div className="flex items-center gap-2.5">
+        <div className="inline-flex h-[3.25rem] shrink-0 items-center rounded-full border border-border bg-white">
           <button
             type="button"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -97,7 +96,7 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
           >
             <Minus className="h-4 w-4" />
           </button>
-          <span className="w-8 text-center text-[15px] font-semibold tabular-nums">{qty}</span>
+          <span className="w-7 text-center text-[15px] font-semibold tabular-nums" aria-live="polite">{qty}</span>
           <button
             type="button"
             onClick={() => setQty((q) => q + 1)}
@@ -108,8 +107,8 @@ export function ProductActions({ unit, product, outOfStock = false, className }:
           </button>
         </div>
 
-        <button type="button" onClick={addToCart} className="btn btn-brand px-4 sm:flex-1">
-          <ShoppingBag className="h-[18px] w-[18px]" />
+        <button type="button" onClick={addToCart} className="btn btn-brand min-w-0 flex-1 px-4">
+          <ShoppingBag className="hidden h-[18px] w-[18px] shrink-0 min-[400px]:block" />
           {t.productActions.addToCart}
         </button>
       </div>

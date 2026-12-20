@@ -110,6 +110,8 @@ export type Dictionary = {
   barberDetail: {
     back: string;
     bookIntro: string;
+    /** Lista no fim da página de um barbeiro. */
+    others: string;
   };
   contato: {
     eyebrow: string;
@@ -192,6 +194,8 @@ export type Dictionary = {
     increase: string;
     each: string;
     summary: string;
+    /** "Artigos" — contagem no resumo. */
+    items: string;
     subtotal: string;
     total: string;
     checkout: string;
@@ -387,6 +391,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barberDetail: {
       back: "Voltar à equipa",
       bookIntro: "Marca diretamente com {name} e escolhe o dia e a hora que te der jeito.",
+      others: "Outros barbeiros",
     },
     contato: {
       eyebrow: "Contacto",
@@ -460,6 +465,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       increase: "Aumentar",
       each: "cada",
       summary: "Resumo",
+      items: "Artigos",
       subtotal: "Subtotal",
       total: "Total",
       checkout: "Concluir via WhatsApp",
@@ -742,6 +748,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barberDetail: {
       back: "Back to barbers",
       bookIntro: "Book directly with {name} and choose the day and time that suits you.",
+      others: "Other barbers",
     },
     contato: {
       eyebrow: "Contact",
@@ -815,6 +822,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       increase: "Increase",
       each: "each",
       summary: "Summary",
+      items: "Items",
       subtotal: "Subtotal",
       total: "Total",
       checkout: "Checkout via WhatsApp",
@@ -1097,6 +1105,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barberDetail: {
       back: "Retour aux barbiers",
       bookIntro: "Réservez directement avec {name} et choisissez le jour et l'heure qui vous conviennent.",
+      others: "Autres barbiers",
     },
     contato: {
       eyebrow: "Contact",
@@ -1170,6 +1179,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       increase: "Augmenter",
       each: "chacun",
       summary: "Résumé",
+      items: "Articles",
       subtotal: "Sous-total",
       total: "Total",
       checkout: "Finaliser via WhatsApp",
@@ -1452,6 +1462,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barberDetail: {
       back: "Volver a los barberos",
       bookIntro: "Reserva directamente con {name} y elige el día y la hora que prefieras.",
+      others: "Otros barberos",
     },
     contato: {
       eyebrow: "Contacto",
@@ -1525,6 +1536,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       increase: "Aumentar",
       each: "cada uno",
       summary: "Resumen",
+      items: "Artículos",
       subtotal: "Subtotal",
       total: "Total",
       checkout: "Finalizar por WhatsApp",
@@ -1807,6 +1819,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     barberDetail: {
       back: "Zurück zu den Barbieren",
       bookIntro: "Buche direkt bei {name} und wähle den Tag und die Uhrzeit, die dir passen.",
+      others: "Weitere Barbiere",
     },
     contato: {
       eyebrow: "Kontakt",
@@ -1880,6 +1893,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       increase: "Erhöhen",
       each: "je",
       summary: "Zusammenfassung",
+      items: "Artikel",
       subtotal: "Zwischensumme",
       total: "Gesamt",
       checkout: "Über WhatsApp abschließen",

@@ -157,6 +157,21 @@ export function UnitPriceList({
   );
 }
 
+type DayKey = (typeof DAY_KEYS)[number];
+
+/** Junta dias seguidos com o mesmo horário. `value` é null quando fecha. */
+function groupHours(hours: NonNullable<UnitRow["hours"]>) {
+  const groups: { days: DayKey[]; value: string | null }[] = [];
+  for (const day of DAY_KEYS) {
+    const slot = hours[day];
+    const value = slot?.open && slot?.close ? `${slot.open} – ${slot.close}` : null;
+    const last = groups[groups.length - 1];
+    if (last && last.value === value) last.days.push(day);
+    else groups.push({ days: [day], value });
+  }
+  return groups;
+}
+
 /**
  * "Visita-nos": morada, horário da semana com o dia de hoje destacado e os
  * três contactos diretos. Com foto ou vídeo da casa quando o painel tem um
@@ -203,26 +218,29 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
               <p className="text-muted-foreground">{t.contato.notSet}</p>
             )}
 
+            {/* Dias seguidos com o mesmo horário numa só linha: seis linhas
+             * iguais de "09:30 – 19:30" eram o maior bloco do cartão e diziam
+             * o mesmo que "Segunda – Sábado". */}
             {unit.hours && (
               <dl className="mt-6">
-                {DAY_KEYS.map((day) => {
-                  const slot = unit.hours?.[day];
-                  const isToday = day === today;
-                  const open = Boolean(slot?.open && slot?.close);
+                {groupHours(unit.hours).map((g) => {
+                  const isToday = g.days.includes(today);
+                  const first = t.contato.days[g.days[0]];
+                  const last = t.contato.days[g.days[g.days.length - 1]];
                   return (
                     <div
-                      key={day}
+                      key={g.days[0]}
                       aria-current={isToday ? "date" : undefined}
-                      className={`flex min-h-10 items-center justify-between rounded-[10px] px-3 text-[16px] ${
+                      className={`flex min-h-11 items-center justify-between gap-3 rounded-[10px] px-3 text-[16px] ${
                         isToday ? "bg-bg-surface font-semibold text-foreground" : "text-muted-foreground"
                       }`}
                     >
                       <dt>
-                        {t.contato.days[day]}
+                        {g.days.length === 1 ? first : `${first} – ${last}`}
                         {isToday && <span className="font-medium text-brand-ink"> · {t.site.visit.today}</span>}
                       </dt>
-                      <dd className={open ? "tabular-nums" : undefined}>
-                        {open ? `${slot!.open} – ${slot!.close}` : t.site.visit.closed}
+                      <dd className={g.value ? "shrink-0 tabular-nums" : "shrink-0"}>
+                        {g.value ?? t.site.visit.closed}
                       </dd>
                     </div>
                   );
@@ -230,17 +248,19 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
               </dl>
             )}
 
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            {/* Os três contactos lado a lado, do mesmo tamanho: em fila
+             * solta o WhatsApp caía sozinho para a linha de baixo. */}
+            <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
               {unit.maps_url && (
                 <GaLink
                   href={unit.maps_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-sm btn-ink"
+                  className="btn btn-sm btn-ink gap-1.5 px-2 sm:px-[1.125rem]"
                   event="directions_click"
                   params={{ unit: unit.slug, source: "unit-where" }}
                 >
-                  <Navigation className="h-4 w-4" />
+                  <Navigation className="h-4 w-4 shrink-0 max-[419px]:hidden" />
                   {t.site.visit.directions}
                 </GaLink>
               )}
@@ -251,9 +271,9 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
                   unitId={unit.id}
                   source="unit-where"
                   aria-label={`${t.site.visit.call} ${intlPhone(phone)}`}
-                  className="btn btn-sm btn-ghost"
+                  className="btn btn-sm btn-ghost gap-1.5 px-2 sm:px-[1.125rem]"
                 >
-                  <Phone className="h-4 w-4" />
+                  <Phone className="h-4 w-4 shrink-0 max-[419px]:hidden" />
                   {t.site.visit.call}
                 </ContactLink>
               )}
@@ -263,9 +283,9 @@ export function UnitWhere({ unit, t }: { unit: UnitRow; t: Dictionary }) {
                   number={unit.whatsapp}
                   unitId={unit.id}
                   source="unit-where"
-                  className="btn btn-sm btn-ghost"
+                  className="btn btn-sm btn-ghost gap-1.5 px-2 sm:px-[1.125rem]"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <MessageCircle className="h-4 w-4 shrink-0 max-[419px]:hidden" />
                   WhatsApp
                 </ContactLink>
               )}

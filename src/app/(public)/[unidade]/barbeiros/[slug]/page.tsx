@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import {
   FacebookIcon,
   InstagramIcon,
   TikTokIcon,
 } from "@/components/public/social-icons";
-import { getBarberBySlug, getUnitBySlug } from "@/lib/data";
+import { getBarberBySlug, getBarbersByUnit, getUnitBySlug } from "@/lib/data";
 import {
   buildBarberJsonLd,
   buildBreadcrumbJsonLd,
@@ -55,7 +55,8 @@ export default async function BarberDetail({
   if (!unit) notFound();
   const b = await getBarberBySlug(unit.id, slug);
   if (!b) notFound();
-  const { dict: t } = await getServerI18n();
+  const [{ dict: t }, team] = await Promise.all([getServerI18n(), getBarbersByUnit(unit.id)]);
+  const others = team.filter((x) => x.id !== b.id);
 
   // A lista de barbeiros deixou de ter página própria (é a secção "Equipa" da
   // unidade), por isso o caminho passa direto da unidade para o barbeiro.
@@ -100,7 +101,9 @@ export default async function BarberDetail({
         </Link>
 
         <article className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-          <div className="media-reveal relative aspect-[4/5] overflow-hidden rounded-[28px] bg-ink">
+          {/* 4:3 no telemóvel: em 4:5 a foto enchia o ecrã e o nome e o botão
+           * de marcar ficavam abaixo da dobra. */}
+          <div className="media-reveal relative aspect-[4/3] overflow-hidden rounded-[22px] bg-ink sm:aspect-[4/5] sm:rounded-[28px]">
             {b.photo_url ? (
               <Image
                 src={b.photo_url}
@@ -114,7 +117,7 @@ export default async function BarberDetail({
               // Sem foto: as iniciais sobre o escuro da marca, em vez de um
               // retrato genérico que não é de ninguém.
               <div className="flex h-full items-center justify-center">
-                <span aria-hidden className="text-[112px] font-bold tracking-[-0.06em] text-white/85">
+                <span aria-hidden className="text-[88px] font-bold sm:text-[112px] tracking-[-0.06em] text-white/85">
                   {b.name
                     .split(" ")
                     .map((w) => w[0])
@@ -171,6 +174,46 @@ export default async function BarberDetail({
             </div>
           </div>
         </article>
+
+        {/* Quem não encontrou vaga com este barbeiro passa ao seguinte sem
+         * voltar à página da unidade. */}
+        {others.length > 0 && (
+          <section className="mt-14 sm:mt-20 lg:max-w-xl">
+            <h2 className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              {t.barberDetail.others}
+            </h2>
+            <ul className="overflow-hidden rounded-2xl border border-border bg-card">
+              {others.map((o) => (
+                <li key={o.id} className="border-b border-border last:border-b-0">
+                  <Link
+                    href={`/${unit.slug}/barbeiros/${o.slug}`}
+                    className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors duration-150 active:bg-bg-surface hover-fine:hover:bg-bg-surface"
+                  >
+                    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink text-[14px] font-bold text-white/85">
+                      {o.photo_url ? (
+                        <Image src={o.photo_url} alt="" fill sizes="44px" className="object-cover" />
+                      ) : (
+                        o.name
+                          .split(" ")
+                          .map((w) => w[0])
+                          .slice(0, 2)
+                          .join("")
+                          .toUpperCase()
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold tracking-[-0.01em]">{o.name}</span>
+                      <span className="block truncate text-[13px] text-muted-foreground">
+                        {o.speciality ?? t.site.team.role}
+                      </span>
+                    </span>
+                    <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </>
   );
