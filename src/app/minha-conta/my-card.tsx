@@ -15,6 +15,7 @@ import { ClubSection } from "@/components/club/club-section";
 import { LevelPill } from "@/components/club/level-badge";
 import type { ClubStatus } from "@/lib/club/levels";
 import type { ClubPrefs } from "@/lib/club/preferences";
+import type { ClubRankingSummary } from "@/lib/club/summary";
 import { LoyaltyHistory } from "@/components/cliente/loyalty-history";
 import { formatRewardValue, rewardKindIcon } from "@/lib/loyalty/rewards";
 import type { CardStats as CardStatsData, HistoryEntry } from "@/lib/loyalty/history";
@@ -51,6 +52,7 @@ export function MyCard({
   memberSince,
   club,
   clubPrefs,
+  clubRanking,
 }: {
   account: ClientAccount;
   /** Gerado no servidor — é o que o barbeiro lê para abrir este cliente. */
@@ -63,6 +65,7 @@ export function MyCard({
   club: ClubStatus;
   /** Apresentação vista e autorização do ranking (metadados da conta). */
   clubPrefs: ClubPrefs;
+  clubRanking: ClubRankingSummary | null;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -269,7 +272,7 @@ export function MyCard({
           </AppGroup>
         )}
 
-        <ClubSection status={club} prefs={clubPrefs} />
+        <ClubSection status={club} prefs={clubPrefs} ranking={clubRanking} />
 
         <AppGroup
           label="Trocar pontos"

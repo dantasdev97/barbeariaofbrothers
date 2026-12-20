@@ -50,7 +50,8 @@ export type BadgeId =
   | "um-ano"
   | "explorador"
   | "primeira-troca"
-  | "seguidor";
+  | "seguidor"
+  | "coroa";
 
 export type BadgeDef = {
   id: BadgeId;
@@ -68,6 +69,7 @@ export const BADGES: readonly BadgeDef[] = [
   { id: "explorador", label: "Explorador", rule: "Visitar 2 barbearias" },
   { id: "primeira-troca", label: "Primeira troca", rule: "Trocar pontos" },
   { id: "seguidor", label: "Seguidor", rule: "Seguir no Instagram" },
+  { id: "coroa", label: "Coroa do mês", rule: "1.º no ranking de um mês" },
 ] as const;
 
 export type ClubBadge = BadgeDef & { earned: boolean };
@@ -126,7 +128,13 @@ export function nextLevelInfo(visitsYear: number): ClubStatus["next"] {
  */
 export function computeClub(
   txs: TxLike[],
-  opts: { now: Date; memberSince: string | null; instagram?: boolean },
+  opts: {
+    now: Date;
+    memberSince: string | null;
+    instagram?: boolean;
+    /** Coroas válidas (ranking mensal). Vêm de `club_crowns`, não das transações. */
+    crowns?: number;
+  },
 ): ClubStatus {
   const since = opts.now.getTime() - LEVEL_WINDOW_DAYS * 86_400_000;
   const today = dayKey.format(opts.now);
@@ -166,6 +174,7 @@ export function computeClub(
     explorador: units.size >= 2,
     "primeira-troca": redeemed,
     seguidor: instagram,
+    coroa: (opts.crowns ?? 0) > 0,
   };
 
   return {

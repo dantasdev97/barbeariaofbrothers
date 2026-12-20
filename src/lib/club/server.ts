@@ -25,11 +25,13 @@ export async function getClubTransactions(clientId: string) {
 export function clubStatusFrom(
   txs: Awaited<ReturnType<typeof getClubTransactions>>,
   client: { created_at: string | null; instagram_handle?: string | null },
+  crowns = 0,
 ): ClubStatus {
   return computeClub(txs, {
     now: new Date(),
     memberSince: client.created_at,
     instagram: !!client.instagram_handle,
+    crowns,
   });
 }
 

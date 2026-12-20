@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { expirePublic, PUBLIC_TAGS } from "@/lib/public-cache";
+import { CLUB_RANKING_TAG } from "@/lib/club/tags";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -350,6 +351,8 @@ export async function loyaltyEarn(
   });
   if (error) return describeRpcError(error, "loyaltyEarn");
   bustOperation();
+  // Uma visita nova pode mudar o ranking do mês: o próximo a abri-lo vê-a.
+  updateTag(CLUB_RANKING_TAG);
   return { ok: true };
 }
 

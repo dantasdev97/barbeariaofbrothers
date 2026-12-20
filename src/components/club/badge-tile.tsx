@@ -1,4 +1,4 @@
-import { Armchair, CalendarHeart, Camera, Check, Gift, Lock, MapPinned, Scissors } from "lucide-react";
+import { Armchair, CalendarHeart, Camera, Check, Crown, Gift, Lock, MapPinned, Scissors } from "lucide-react";
 import type { BadgeId, ClubBadge } from "@/lib/club/levels";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +47,8 @@ export function BadgeIcon({ id, className }: { id: BadgeId; className?: string }
       return <Gift {...p} />;
     case "seguidor":
       return <Camera {...p} />;
+    case "coroa":
+      return <Crown {...p} />;
   }
 }
 

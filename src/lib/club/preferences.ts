@@ -5,8 +5,8 @@
  * Ficam nos metadados da conta de login (`auth.users.raw_user_meta_data`),
  * que o próprio cliente pode atualizar com `auth.updateUser` — sem tabela
  * nem coluna nova. O GoTrue funde as chaves (não apaga `full_name` nem
- * `avatar_url`). Quando o ranking chegar (fase 3), a migração copia
- * `club_ranking` para uma coluna dos clientes com um único `update`.
+ * `avatar_url`). A função `club_month_board` (migração 0019) lê
+ * `club_ranking` diretamente dos metadados, sem copiar nada.
  *
  * O consentimento é explícito: sem resposta (`null`) conta como **não**.
  */

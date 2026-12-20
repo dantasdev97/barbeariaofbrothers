@@ -125,15 +125,21 @@ e quem lidera em cada unidade.
 | 3 | Ranking + coroa + opt-in + separador Club no admin | migração **só aditiva** (ver abaixo) | médio |
 | 4 | Benefícios editáveis por nível, alertas, email da coroa | aditiva | baixo |
 
-**Migração da fase 3** (nada é apagado nem alterado nos dados atuais):
-- `clients`: `club_public boolean default false`, `club_name text`,
-  `club_excluded_at timestamptz`, `club_excluded_reason text`.
-- Tabela nova `club_crowns (unit_id, month, client_id, visits, revoked_at)`
-  com `unique (unit_id, month, client_id)`.
-- Tabela nova `club_levels (key, label, min_visits, perk)` com Bronze/Prata/
-  Ouro.
-- Função `club_ranking(unit, month)` (`security definer`) que devolve só
-  participantes, nome abreviado e posição — nunca contagens de terceiros.
+**Migração da fase 3** (`0019_club_ranking.sql`, só aditiva; desfazer com
+`supabase/rollback/0019_club_ranking_down.sql`):
+- `clients`: `club_excluded_at timestamptz`, `club_excluded_reason text`.
+- Tabela nova `club_crowns (unit_id, month, client_id, visits, revoked_at,
+  revoked_reason)` com `unique (unit_id, month, client_id)`.
+- Tabela nova `club_months (unit_id, month, settled_at)`: marca o mês já
+  fechado, para a coroa ser dada uma só vez.
+- Função `club_month_board(unit, month)` (`security definer`, só para o
+  `service_role`). A autorização continua nos metadados do utilizador
+  (`club_ranking`); a função lê-a diretamente, sem copiar dados.
+- A coroa do mês anterior é atribuída na primeira visita ao ranking depois
+  de o mês acabar.
+
+Fica para a fase 4: `club_levels` (limites e vantagens editáveis), alcunha
+pública, alertas e email da coroa.
 
 ## 6. Desempenho
 
