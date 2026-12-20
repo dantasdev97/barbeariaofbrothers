@@ -11,6 +11,9 @@ import { CouponCode } from "@/components/cliente/coupon-code";
 import { AppGroup, AppIcon, AppPill, AppRow } from "@/components/cliente/app-ui";
 import { InstallAppGroup } from "@/components/cliente/install-app";
 import { LoyaltyCard, type NextReward } from "@/components/cliente/loyalty-card";
+import { ClubSection } from "@/components/club/club-section";
+import { LevelPill } from "@/components/club/level-badge";
+import type { ClubStatus } from "@/lib/club/levels";
 import { LoyaltyHistory } from "@/components/cliente/loyalty-history";
 import { formatRewardValue, rewardKindIcon } from "@/lib/loyalty/rewards";
 import type { CardStats as CardStatsData, HistoryEntry } from "@/lib/loyalty/history";
@@ -45,6 +48,7 @@ export function MyCard({
   history,
   stats,
   memberSince,
+  club,
 }: {
   account: ClientAccount;
   /** Gerado no servidor — é o que o barbeiro lê para abrir este cliente. */
@@ -54,6 +58,7 @@ export function MyCard({
   stats: CardStatsData;
   /** "agosto de 2026" */
   memberSince: string | null;
+  club: ClubStatus;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -190,6 +195,7 @@ export function MyCard({
         nextReward={nextReward}
         bookingUrl={unit?.buk_url ?? null}
         celebrateKey={celebrations}
+        badge={<LevelPill level={club.level.key} tone="dark" />}
       />
 
       <CardStats stats={stats} memberSince={memberSince} className="mt-4" />
@@ -258,6 +264,8 @@ export function MyCard({
             ))}
           </AppGroup>
         )}
+
+        <ClubSection status={club} />
 
         <AppGroup
           label="Trocar pontos"

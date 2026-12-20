@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { UNIT_COOKIE, isUnitSlug } from "@/lib/unit-memory";
 import type { Metadata } from "next";
+import { computeClub } from "@/lib/club/levels";
 import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import { cardUrl } from "@/lib/loyalty/qr";
@@ -169,6 +170,11 @@ export default async function MinhaContaPage({
       history={history}
       stats={buildStats(history)}
       memberSince={memberSince}
+      club={computeClub(account.transactions, {
+        now: new Date(),
+        memberSince: account.client.created_at ?? null,
+        instagram: !!account.client.instagram_handle,
+      })}
     />
   );
   if (!shellUnit) return <main className="client-app flex-1">{card}</main>;

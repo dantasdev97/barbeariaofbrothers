@@ -36,6 +36,7 @@ export function LoyaltyCard({
   nextReward,
   bookingUrl,
   celebrateKey = 0,
+  badge,
   className,
 }: {
   name: string;
@@ -52,6 +53,8 @@ export function LoyaltyCard({
    * a animação reinicia porque o elemento é recriado.
    */
   celebrateKey?: number;
+  /** Selo do nível do Club, ao lado do rótulo do cartão. */
+  badge?: React.ReactNode;
   className?: string;
 }) {
   const [qrOpen, setQrOpen] = useState(false);
@@ -89,7 +92,14 @@ export function LoyaltyCard({
       <div className="relative">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="eyebrow text-brand">Cartão fidelidade</p>
+            {badge ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="eyebrow text-brand">Cartão fidelidade</p>
+                {badge}
+              </div>
+            ) : (
+              <p className="eyebrow text-brand">Cartão fidelidade</p>
+            )}
             <h1 className="mt-2.5 text-[26px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[30px]">
               {name}
             </h1>
