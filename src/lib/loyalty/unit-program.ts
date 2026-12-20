@@ -3,12 +3,17 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { PUBLIC_REVALIDATE_SECONDS, PUBLIC_TAGS } from "@/lib/public-cache";
-import type { EarnListBonuses } from "@/components/cliente/earn-list";
 import type {
   LoyaltyBonusKind,
   LoyaltyRewardRow,
   LoyaltyServiceRow,
 } from "@/types/database.types";
+
+/** Pontos dos bónus de registo e de Instagram, configurados por unidade. */
+export type EarnListBonuses = {
+  signup: { points: number; active: boolean };
+  instagram: { points: number; active: boolean };
+};
 
 export type UnitProgram = {
   services: LoyaltyServiceRow[];

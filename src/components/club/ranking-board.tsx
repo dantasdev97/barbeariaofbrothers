@@ -197,7 +197,19 @@ export function RankingBoard({
  * O pódio. Fica parado no primeiro fotograma até entrar no ecrã — está abaixo
  * da dobra, e a cascata a correr sem ninguém a ver era desperdiçada.
  */
-export function Podium({ top3, month }: { top3: RankEntry[]; month: string }) {
+export function Podium({
+  top3,
+  month,
+  anonymous = false,
+}: {
+  top3: RankEntry[];
+  month: string;
+  /**
+   * Sem nomes nem fotos: só a personagem e o nível. Para páginas abertas a
+   * motores de busca (`/programa`), onde os nomes de clientes não devem ir.
+   */
+  anonymous?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   // Mexe no atributo diretamente: é o CSS que solta as animações, e um
@@ -286,7 +298,7 @@ export function Podium({ top3, month }: { top3: RankEntry[]; month: string }) {
                   <>
                     <CrownedAvatar
                       name={e.name}
-                      src={e.avatar}
+                      src={anonymous ? null : e.avatar}
                       size={AVATAR[p]}
                       crowned={p === 1}
                       animate={p === 1 ? "drop" : false}
@@ -318,7 +330,7 @@ export function Podium({ top3, month }: { top3: RankEntry[]; month: string }) {
 
               <div className="mt-2 flex w-full min-w-0 flex-col items-center px-0.5 text-center">
                 <span className="w-full truncate text-[13.5px] font-semibold leading-tight">
-                  {e ? e.name : "Livre"}
+                  {e ? (anonymous ? `${p}.º lugar` : e.name) : "Livre"}
                 </span>
                 {e && (
                   <span className="mt-1 inline-flex items-center gap-1 text-[11.5px] text-white/60">
