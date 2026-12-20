@@ -173,6 +173,31 @@
   --radius: 0.5rem;
 }
 
+/* ── Ecrã de entrada (`/entrar`) ──
+ * Escuro, com o vídeo da Brothers 1 a desvanecer para o preto da marca.
+ * Os tokens mudam aqui em vez de classe a classe: campos, botões e o
+ * seletor Entrar/Criar conta ficam escuros sem tocar nos componentes. */
+.auth-dark {
+  color-scheme: dark;
+  --background: #131210;
+  --foreground: #ffffff;
+  --card: rgb(255 255 255 / 0.06);
+  --card-foreground: #ffffff;
+  --muted: rgb(255 255 255 / 0.08);
+  --muted-foreground: rgb(255 255 255 / 0.62);
+  --border: rgb(255 255 255 / 0.14);
+  --input: rgb(255 255 255 / 0.18);
+  --ring: #f39200;
+  --brand-ink: #f7a93a;
+  background-color: #131210;
+  color: #ffffff;
+}
+/* O fundo da página acompanha: no iOS o "elástico" do scroll mostrava branco. */
+:root:has(.auth-dark),
+:root:has(.auth-dark) body {
+  background-color: #131210;
+}
+
 /* ── Admin light theme (admin area, uses .admin class on wrapper) ──
  * As páginas do cliente (`.client-app`: entrar, cartão, palavra-passe)
  * usam o mesmo tema — são uma app, não uma página de marketing.
@@ -280,6 +305,15 @@
  * nunca em scale(0). Usado por page-enter e pelo stagger das listas. */
 @keyframes enter-up {
   from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes auth-settle {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1); }
+}
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -715,6 +749,15 @@
   .page-enter {
     animation: enter-up 240ms var(--ease-out-strong) both;
   }
+  /* Entrada do `/entrar`: o vídeo assenta (sem fade, para a foto contar
+   * logo como o maior elemento pintado) e o conteúdo sobe por camadas. */
+  .auth-hero-media {
+    animation: auth-settle 1600ms var(--ease-out-strong) both;
+  }
+  .auth-rise {
+    animation: auth-rise 560ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+  }
   /* Usar no preenchimento da barra, com a largura final já aplicada. */
   .progress-grow {
     transform-origin: left;
@@ -889,12 +932,14 @@
   }
   .stagger > *,
   .page-enter,
+  .auth-rise,
   .rise,
   .media-reveal {
     animation: enter-fade 160ms ease both !important;
     animation-delay: 0ms !important;
   }
-  .media-reveal > .media-settle {
+  .media-reveal > .media-settle,
+  .auth-hero-media {
     animation: none !important;
   }
   .reveal[data-reveal="pending"] {

@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getAllUnits, getLoyaltyUnits, getUnitBySlug } from "@/lib/data";
+import { getLoyaltyUnits, getUnitBySlug } from "@/lib/data";
 import { getUnitProgram, startingPoints } from "@/lib/loyalty/unit-program";
-import { UNIT_COOKIE, isUnitSlug } from "@/lib/unit-memory";
-import { ClientShell } from "@/components/cliente/client-shell";
 import { AuthScreen } from "@/components/cliente/email-auth-form";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +12,16 @@ export const metadata: Metadata = {
   description: "Entra no teu cartão fidelidade da Barbearia Of Brothers.",
   robots: { index: false, follow: false },
 };
+
+/** A barra do browser no mesmo preto do ecrã, sem faixa branca por cima do vídeo. */
+export const viewport: Viewport = { themeColor: "#131210" };
+
+/**
+ * A casa cujo vídeo abre o ecrã de entrada: a Brothers 1, a primeira. O
+ * vídeo é o mesmo do topo da página dela, escolhido no painel, por isso
+ * trocar lá também troca aqui.
+ */
+const HERO_UNIT_SLUG = "leiria-centro";
 
 /**
  * Entrada do cliente — distinta do `/login`, que é do staff.
@@ -54,16 +61,17 @@ export default async function EntrarPage({
   } = await supabase.auth.getUser();
   if (user) redirect(safeNext);
 
-  // A casa do cabeçalho: a pedida, senão a última visitada, senão a primeira.
-  const saved = (await cookies()).get(UNIT_COOKIE)?.value;
-  const shellSlug = unidade ?? resolvedSlug ?? (isUnitSlug(saved) ? saved : undefined);
-  const [unit, units] = await Promise.all([
-    shellSlug ? getUnitBySlug(shellSlug) : Promise.resolve(null),
-    // Todas as unidades: aqui `units` só alimenta o seletor do cabeçalho,
-    // que tem de continuar a mostrar o site inteiro.
-    getAllUnits(),
+  // Ecrã inteiro, sem o cabeçalho do site: é a porta do cartão, e o botão
+  // de voltar chega para sair. As duas leituras vêm da cache dos dados
+  // públicos — e são a mesma quando a pessoa vem da Brothers 1.
+  const [unit, heroUnit] = await Promise.all([
+    resolvedSlug ? getUnitBySlug(resolvedSlug) : Promise.resolve(null),
+    getUnitBySlug(HERO_UNIT_SLUG),
   ]);
-  const shellUnit = unit ?? units[0] ?? null;
+  const hero = {
+    video: heroUnit?.hero_video_url || null,
+    image: heroUnit?.banner_url || null,
+  };
 
   // Os pontos de boas-vindas só se mostram quando se sabe a casa: cada uma
   // configura o seu bónus.
@@ -78,14 +86,9 @@ export default async function EntrarPage({
       backHref={unidade ? `/programa?unidade=${unidade}` : "/programa"}
       error={erro}
       welcomePoints={welcome || undefined}
+      hero={hero}
     />
   );
 
-  if (!shellUnit) return <main className="client-app flex flex-1 flex-col">{content}</main>;
-
-  return (
-    <ClientShell unit={shellUnit} units={units} app>
-      {content}
-    </ClientShell>
-  );
+  return <main className="client-app flex flex-1 flex-col">{content}</main>;
 }
