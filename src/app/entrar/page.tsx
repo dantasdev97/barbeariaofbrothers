@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getLoyaltyUnits, getUnitBySlug } from "@/lib/data";
 import { getUnitProgram, startingPoints } from "@/lib/loyalty/unit-program";
 import { AuthScreen } from "@/components/cliente/email-auth-form";
+import { safeNext as toSafeNext } from "@/lib/safe-next";
 
 export const dynamic = "force-dynamic";
 
@@ -51,8 +52,7 @@ export default async function EntrarPage({
   const fallbackNext = resolvedSlug
     ? `/minha-conta?unidade=${resolvedSlug}`
     : "/minha-conta";
-  const safeNext =
-    next && next.startsWith("/") && !next.startsWith("//") ? next : fallbackNext;
+  const safeNext = toSafeNext(next, fallbackNext);
 
   // Já autenticado: não faz sentido mostrar o ecrã de entrada.
   const supabase = await createClient();

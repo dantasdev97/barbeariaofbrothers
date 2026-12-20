@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/safe-next";
 
 export function LoginForm() {
   const searchParams = useSearchParams();
   const raw = searchParams.get("next") ?? "/admin";
-  const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/admin";
+  const next = safeNext(raw, "/admin");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

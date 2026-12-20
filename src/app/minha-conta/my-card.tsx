@@ -178,7 +178,8 @@ export function MyCard({
     setSigningOut(true);
     await createClient().auth.signOut();
     // Carregamento completo: o cabeçalho e o servidor têm de deixar de ver a
-    // sessão. A raiz abre a barbearia guardada.
+    // sessão. A raiz abre a barbearia guardada. Por isso não é router.push.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   }
 

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/safe-next";
 
 /**
  * Retorno do OAuth (Google).
@@ -18,8 +19,7 @@ export async function GET(request: NextRequest) {
 
   const rawNext = searchParams.get("next") ?? "/minha-conta";
   // Só caminhos internos: `//evil.com` é um URL absoluto disfarçado.
-  let next =
-    rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/minha-conta";
+  let next = safeNext(rawNext, "/minha-conta");
 
   // A unidade pode ter-se perdido no caminho: o Supabase descarta o
   // `redirectTo` inteiro quando ele não bate certo com a lista de Redirect
