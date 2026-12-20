@@ -82,7 +82,12 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
     ) : null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl backdrop-saturate-150">
+    <>
+    <header
+      className={`sticky top-0 z-40 border-b bg-background/85 backdrop-blur-xl backdrop-saturate-150 transition-[border-color] duration-300 lg:border-border ${
+        compact.hidden ? "border-border" : "border-transparent"
+      }`}
+    >
       <div className="wrap flex h-[72px] items-center gap-3">
         <Link
           href={base}
@@ -189,17 +194,25 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
         </div>
       </div>
 
+    </header>
+
       {/* Navegação — telemóvel. Recolhe ao descer e volta ao subir: as duas
        * linhas fixas ocupavam quase um quarto do ecrã de um telemóvel, e a
-       * marcação continua à mão na barra de baixo. Recebe foco → reaparece. */}
+       * marcação continua à mão na barra de baixo. Recebe foco → reaparece.
+       *
+       * Fica fora do <header>, com o seu próprio `sticky`, e esconde-se com
+       * `transform` — desliza para trás da linha de cima. Antes recolhia a
+       * altura (grid-rows): a página encolhia 56px, o browser corrigia o
+       * scroll, isso contava como "subir" e a linha voltava a abrir. Em
+       * páginas curtas (o /entrar) ficava presa a meio, cortada. Assim a
+       * altura da página nunca muda e o scroll não se mexe sozinho. */}
       <nav
         aria-label={unit.name}
         onFocusCapture={() => compact.reveal()}
-        className={`grid transition-[grid-template-rows] duration-300 ease-out-strong motion-reduce:transition-none lg:hidden ${
-          compact.hidden ? "grid-rows-[0fr]" : "grid-rows-[1fr]"
+        className={`sticky top-[72px] z-30 border-b border-border bg-background/85 backdrop-blur-xl backdrop-saturate-150 transition-[transform,opacity] duration-300 ease-out-strong motion-reduce:transition-none lg:hidden ${
+          compact.hidden ? "pointer-events-none -translate-y-full opacity-0" : ""
         }`}
       >
-        <div className="overflow-hidden">
         <div className="wrap flex h-14 items-center justify-between gap-2 pb-2">
           {/* Mobile first: a lista desliza na horizontal se não couber (ecrãs
            * abaixo de 360px) e esbate-se na ponta, para se ver que há mais —
@@ -218,9 +231,8 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
           </ul>
           {bookButton("local-nav", "btn btn-sm btn-brand shrink-0 gap-1.5 px-4")}
         </div>
-        </div>
       </nav>
-    </header>
+    </>
   );
 }
 
