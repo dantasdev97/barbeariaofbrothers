@@ -269,7 +269,7 @@ export function MyCard({
           </AppGroup>
         )}
 
-        <ClubSection status={club} name={client.name} prefs={clubPrefs} />
+        <ClubSection status={club} prefs={clubPrefs} />
 
         <AppGroup
           label="Trocar pontos"

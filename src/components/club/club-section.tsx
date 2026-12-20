@@ -93,12 +93,9 @@ const snapshotOf = (status: ClubStatus): Seen => ({
 
 export function ClubSection({
   status,
-  name,
   prefs,
 }: {
   status: ClubStatus;
-  /** Nome do cliente, para o exemplo do ranking na apresentação. */
-  name: string;
   prefs: ClubPrefs;
 }) {
   // "__server" no servidor e na hidratação: nada de celebração até o
@@ -284,7 +281,7 @@ export function ClubSection({
 
       <Celebration moment={moment} onDone={markSeen} />
 
-      <ClubWelcome open={hydrated && !welcomeDone} name={name} status={status} onFinish={finishWelcome} />
+      <ClubWelcome open={hydrated && !welcomeDone} status={status} onFinish={finishWelcome} />
     </>
   );
 }

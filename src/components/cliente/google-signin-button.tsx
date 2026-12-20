@@ -70,9 +70,9 @@ export function GoogleSignInButton({
       onClick={signIn}
       disabled={pending}
       className={cn(
-        "inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-border bg-white px-4 text-[15px] font-semibold min-[380px]:gap-3 min-[380px]:px-5 min-[380px]:text-base",
+        "inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-xl border border-border bg-white px-4 text-[15px] font-semibold min-[380px]:gap-3 min-[380px]:px-5 min-[380px]:text-base",
         "transition-[background-color,border-color,transform,opacity] duration-150 ease-out-strong",
-        "hover-fine:hover:border-foreground/30 active:scale-[0.98] disabled:opacity-60",
+        "hover-fine:hover:border-foreground/30 active:scale-[0.97] active:duration-75 disabled:opacity-60",
         className,
       )}
     >
