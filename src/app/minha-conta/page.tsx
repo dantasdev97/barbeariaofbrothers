@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { UNIT_COOKIE, isUnitSlug } from "@/lib/unit-memory";
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
@@ -91,9 +93,16 @@ export default async function MinhaContaPage({
   // slug não resolveu). Associar alguém à barbearia errada em silêncio
   // seria pior do que um toque a mais: pergunta-se.
   if (!account) {
-    const fallbackUnit = units[0] ?? null;
+    // A casa que a pessoa escolheu da última vez fica marcada à partida:
+    // continua a ser ela a confirmar, mas na maioria dos casos é só tocar.
+    const saved = (await cookies()).get(UNIT_COOKIE)?.value;
+    const remembered = isUnitSlug(saved)
+      ? (loyaltyUnits.find((u) => u.slug === saved) ?? null)
+      : null;
+    const fallbackUnit = remembered ?? units[0] ?? null;
     const start = (
       <StartCard
+        defaultUnitId={remembered?.id}
         units={loyaltyUnits.map((u) => ({ id: u.id, name: u.name }))}
         defaultName={
           (user.user_metadata?.full_name as string | undefined) ??
@@ -104,9 +113,9 @@ export default async function MinhaContaPage({
         misconfigured={!loyalty.configured}
       />
     );
-    if (!fallbackUnit) return <main className="flex-1">{start}</main>;
+    if (!fallbackUnit) return <main className="client-app flex-1">{start}</main>;
     return (
-      <ClientShell unit={fallbackUnit} units={units} hasCard={false}>
+      <ClientShell unit={fallbackUnit} units={units} hasCard={false} app>
         {start}
       </ClientShell>
     );
@@ -159,10 +168,10 @@ export default async function MinhaContaPage({
       memberSince={memberSince}
     />
   );
-  if (!shellUnit) return <main className="flex-1">{card}</main>;
+  if (!shellUnit) return <main className="client-app flex-1">{card}</main>;
 
   return (
-    <ClientShell unit={shellUnit} units={units} hasCard>
+    <ClientShell unit={shellUnit} units={units} hasCard app>
       {card}
     </ClientShell>
   );

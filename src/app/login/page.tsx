@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ChevronLeft } from "lucide-react";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -11,47 +12,52 @@ export const metadata: Metadata = {
   alternates: { canonical: null },
 };
 
+/**
+ * Entrada do painel (staff). O mesmo tema do painel — branco, cantos
+ * contidos — para a passagem do login para dentro não parecer outro site.
+ */
 export default function LoginPage() {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-12">
-      <div className="bg-grid absolute inset-0 -z-10 opacity-20" />
+    <main className="client-app flex min-h-[100dvh] flex-col bg-background">
+      <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col px-5 pb-10 pt-[max(1rem,env(safe-area-inset-top))] sm:justify-center">
+        <Link
+          href="/"
+          className="-ml-2 inline-flex min-h-11 items-center self-start rounded-lg pl-1 pr-2 text-[15px] text-muted-foreground transition-colors duration-150 hover-fine:hover:text-foreground"
+        >
+          <ChevronLeft aria-hidden className="h-5 w-5" />
+          Voltar ao site
+        </Link>
 
-      <div className="w-full max-w-md">
-        <div className="mb-12 flex flex-col items-center text-center">
-          <div className="relative mb-6">
-            <div className="absolute inset-0 -z-10 bg-brand/20 blur-2xl rounded-full h-32 w-32 mx-auto" />
-            <Image
-              src="/logo.png"
-              alt="Barbearia Of Brothers"
-              width={100}
-              height={100}
-              className="h-24 w-auto relative z-10"
-              priority
-            />
-          </div>
-          <h1 className="font-heading text-3xl font-bold">
-            Bem-vindo de volta
-          </h1>
-          <p className="mt-2 text-base text-muted-foreground">
-            Inicia sessão para gerir o teu painel.
+        <div className="page-enter mt-6 sm:mt-3">
+          <Image
+            src="/logo.png"
+            alt="Barbearia Of Brothers"
+            width={576}
+            height={433}
+            className="h-12 w-auto"
+            priority
+          />
+          <p className="mt-6 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            Painel
           </p>
-        </div>
+          <h1 className="mt-1 text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">
+            Iniciar sessão
+          </h1>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
+            Para a equipa da barbearia. És cliente?{" "}
+            <Link href="/entrar" className="font-medium text-brand-ink underline-offset-2 hover-fine:hover:underline">
+              Entra no teu cartão
+            </Link>
+            .
+          </p>
 
-        <div className="rounded-2xl border border-white/10 bg-bg-surface p-8 shadow-premium-lg backdrop-blur">
-          <div className="mt-2">
-            <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-white/5" />}>
+          <div className="mt-7">
+            <Suspense fallback={<div className="h-52 animate-pulse rounded-2xl bg-muted" />}>
               <LoginForm />
             </Suspense>
           </div>
-
-          <Link
-            href="/"
-            className="mt-6 block text-center text-xs text-muted-foreground hover:text-brand transition"
-          >
-            ← Voltar ao site
-          </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -16,6 +16,8 @@ export type Dictionary = {
     language: string;
     /** Rótulo acessível do ícone que leva ao cartão fidelidade. */
     loyalty: string;
+    /** Última opção do seletor: volta à página com as duas casas. */
+    allUnits: string;
   };
   hero: {
     leadingLine: string;
@@ -256,6 +258,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       cart: "Carrinho",
       language: "Idioma",
       loyalty: "Cartão fidelidade",
+      allUnits: "Todas as barbearias",
     },
     hero: {
       leadingLine: "Barbearia em Leiria",
@@ -613,6 +616,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       cart: "Cart",
       language: "Language",
       loyalty: "Loyalty card",
+      allUnits: "All locations",
     },
     hero: {
       leadingLine: "Barbershop in Leiria",
@@ -967,6 +971,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       cart: "Panier",
       language: "Langue",
       loyalty: "Carte de fidélité",
+      allUnits: "Toutes les adresses",
     },
     hero: {
       leadingLine: "Barbier à Leiria",
@@ -1321,6 +1326,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       cart: "Carrito",
       language: "Idioma",
       loyalty: "Tarjeta de fidelidad",
+      allUnits: "Todas las barberías",
     },
     hero: {
       leadingLine: "Barbería en Leiria",
@@ -1675,6 +1681,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       cart: "Warenkorb",
       language: "Sprache",
       loyalty: "Treuekarte",
+      allUnits: "Alle Filialen",
     },
     hero: {
       leadingLine: "Barbershop in Leiria",

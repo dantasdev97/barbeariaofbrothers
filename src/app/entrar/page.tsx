@@ -1,13 +1,12 @@
-import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { AlertCircle, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getAllUnits, getLoyaltyUnits, getUnitBySlug } from "@/lib/data";
+import { getUnitProgram, startingPoints } from "@/lib/loyalty/unit-program";
+import { UNIT_COOKIE, isUnitSlug } from "@/lib/unit-memory";
 import { ClientShell } from "@/components/cliente/client-shell";
-import { EmailAuthForm } from "@/components/cliente/email-auth-form";
-import { GoogleSignInButton } from "@/components/cliente/google-signin-button";
+import { AuthScreen } from "@/components/cliente/email-auth-form";
 
 export const dynamic = "force-dynamic";
 
@@ -27,9 +26,9 @@ export const metadata: Metadata = {
 export default async function EntrarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; erro?: string; unidade?: string }>;
+  searchParams: Promise<{ next?: string; erro?: string; unidade?: string; modo?: string }>;
 }) {
-  const { next, erro, unidade } = await searchParams;
+  const { next, erro, unidade, modo } = await searchParams;
 
   // Quem chega aqui a partir de uma unidade traz o slug. Quem chega sem ele
   // — de um bookmark, do `/minha-conta` deslogado, do "voltar a entrar" do
@@ -55,82 +54,37 @@ export default async function EntrarPage({
   } = await supabase.auth.getUser();
   if (user) redirect(safeNext);
 
+  // A casa do cabeçalho: a pedida, senão a última visitada, senão a primeira.
+  const saved = (await cookies()).get(UNIT_COOKIE)?.value;
+  const shellSlug = unidade ?? resolvedSlug ?? (isUnitSlug(saved) ? saved : undefined);
   const [unit, units] = await Promise.all([
-    unidade ? getUnitBySlug(unidade) : Promise.resolve(null),
+    shellSlug ? getUnitBySlug(shellSlug) : Promise.resolve(null),
     // Todas as unidades: aqui `units` só alimenta o seletor do cabeçalho,
     // que tem de continuar a mostrar o site inteiro.
     getAllUnits(),
   ]);
   const shellUnit = unit ?? units[0] ?? null;
 
+  // Os pontos de boas-vindas só se mostram quando se sabe a casa: cada uma
+  // configura o seu bónus.
+  const program = resolvedSlug && unit ? await getUnitProgram(unit.id) : null;
+  const welcome = program ? startingPoints(program.bonuses).signup : 0;
+
   const content = (
-    <div className="flex min-h-[60vh] flex-1 flex-col bg-background">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
-        <Link
-          href={unidade ? `/programa?unidade=${unidade}` : "/programa"}
-          className="mb-8 -ml-2 inline-flex min-h-11 items-center self-start rounded-lg px-2 text-sm text-muted-foreground transition-colors duration-150 hover-fine:hover:text-foreground"
-        >
-          <ArrowLeft className="mr-1.5 h-4 w-4" />
-          Programa de pontos
-        </Link>
-
-        <div className="page-enter">
-          <Image
-            src="/logo.png"
-            alt=""
-            width={56}
-            height={56}
-            className="mb-6"
-          />
-          <h1 className="display-2">
-            O teu cartão fidelidade
-          </h1>
-          <p className="lead mt-3">
-            Entra com a Google para veres os teus pontos, resgatares recompensas e
-            guardares os cupões.
-          </p>
-
-          {erro && (
-            <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-[13px] text-destructive">
-              <AlertCircle className="mt-px h-4 w-4 shrink-0" />
-              <span>{erro}</span>
-            </div>
-          )}
-
-          <div className="mt-8">
-            {/* Google primeiro e em destaque: é o caminho sem confirmação de
-             * email, já que a Google garante o endereço na hora. */}
-            <GoogleSignInButton next={safeNext} unitSlug={resolvedSlug} />
-
-            <div className="my-6 flex items-center gap-3">
-              <span className="h-px flex-1 bg-border" />
-              <span className="text-[12px] text-muted-foreground">ou por email</span>
-              <span className="h-px flex-1 bg-border" />
-            </div>
-
-            <EmailAuthForm next={safeNext} />
-          </div>
-
-          <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-            Ao entrar aceitas os{" "}
-            <Link href="/termos" className="underline underline-offset-2">
-              termos
-            </Link>{" "}
-            e a{" "}
-            <Link href="/privacidade" className="underline underline-offset-2">
-              política de privacidade
-            </Link>
-            .
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthScreen
+      next={safeNext}
+      unitSlug={resolvedSlug}
+      initialMode={modo === "criar" ? "signup" : "signin"}
+      backHref={unidade ? `/programa?unidade=${unidade}` : "/programa"}
+      error={erro}
+      welcomePoints={welcome || undefined}
+    />
   );
 
-  if (!shellUnit) return <main className="flex-1">{content}</main>;
+  if (!shellUnit) return <main className="client-app flex flex-1 flex-col">{content}</main>;
 
   return (
-    <ClientShell unit={shellUnit} units={units}>
+    <ClientShell unit={shellUnit} units={units} app>
       {content}
     </ClientShell>
   );

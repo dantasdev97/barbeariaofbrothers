@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { UNIT_COOKIE } from "@/lib/unit-memory";
 
 type UnidadeState = {
   slug: string | null;
@@ -14,17 +15,17 @@ export const useUnidade = create<UnidadeState>()(
     (set) => ({
       slug: null,
       setSlug: (slug) => {
-        // Mirror to a non-HttpOnly cookie so the proxy can pick it up
+        // Espelhado num cookie para o proxy abrir esta casa na próxima visita a `/`.
         if (typeof document !== "undefined") {
           const oneYear = 60 * 60 * 24 * 365;
           const secure = location.protocol === "https:" ? "; secure" : "";
-          document.cookie = `unit_slug=${slug}; path=/; max-age=${oneYear}; samesite=lax${secure}`;
+          document.cookie = `${UNIT_COOKIE}=${slug}; path=/; max-age=${oneYear}; samesite=lax${secure}`;
         }
         set({ slug });
       },
       clear: () => {
         if (typeof document !== "undefined") {
-          document.cookie = "unit_slug=; path=/; max-age=0";
+          document.cookie = `${UNIT_COOKIE}=; path=/; max-age=0`;
         }
         set({ slug: null });
       },

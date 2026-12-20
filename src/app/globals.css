@@ -161,16 +161,21 @@
  * Com 0.5rem a escala fica lg 8px · xl 11px · 2xl 14px. No `:root` (e não só
  * no `.admin`) para apanhar também diálogos e menus, que abrem num portal
  * fora do wrapper. */
-:root:has(.admin) {
+:root:has(.admin),
+:root:has(.client-app) {
   --radius: 0.5rem;
 }
 
 /* ── Admin light theme (admin area, uses .admin class on wrapper) ──
+ * As páginas do cliente (`.client-app`: entrar, cartão, palavra-passe)
+ * usam o mesmo tema — são uma app, não uma página de marketing.
  * Também no `:root` enquanto o painel está aberto: diálogos, folhas e
  * menus abrem num portal no <body>, fora do `.admin`, e herdavam o bege do
  * site público — o formulário de produto aparecia num cartão creme. */
 .admin,
-:root:has(.admin) {
+:root:has(.admin),
+.client-app,
+:root:has(.client-app) {
   --bg: #ffffff;
   --bg-surface: #f8fafc;
   --background: #ffffff;
@@ -510,6 +515,13 @@
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 1.75rem;
+  }
+  /* Nas páginas do cliente as superfícies seguem as listas do painel:
+   * cinza-claro sobre branco, borda fina e cantos de 14px. */
+  .client-app .surface {
+    background: var(--bg-surface);
+    border-color: color-mix(in oklab, var(--border) 70%, transparent);
+    border-radius: var(--radius-2xl);
   }
   .chip {
     display: inline-flex;
