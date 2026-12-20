@@ -138,6 +138,14 @@ e quem lidera em cada unidade.
 - A coroa do mês anterior é atribuída na primeira visita ao ranking depois
   de o mês acabar.
 
+**Ranking no cartão** (`0020_club_participants.sql`, só uma função de
+leitura; desfazer com `supabase/rollback/0020_club_participants_down.sql`):
+- O quadro do mês passou para dentro do `/minha-conta` (pódio animado, lista
+  completa, "à espera da 1.ª visita"). A página `/[unidade]/club` continua.
+- Função `club_unit_participants(unit)` (`security definer`, só
+  `service_role`): quem participa na unidade, mesmo sem visitas no mês. Sem
+  ela o quadro mostra só quem já tem visitas, como antes.
+
 Fica para a fase 4: `club_levels` (limites e vantagens editáveis), alcunha
 pública, alertas e email da coroa.
 

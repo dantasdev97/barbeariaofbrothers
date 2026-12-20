@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { levelFor, type LevelKey } from "@/lib/club/levels";
 import { rankName } from "@/lib/club/preferences";
 import { CLUB_RANKING_TAG } from "@/lib/club/tags";
-import { monthKey, monthName, shiftMonth } from "@/lib/club/month";
+import { daysLeftInMonth, monthKey, monthName, shiftMonth } from "@/lib/club/month";
 
 export { isMonthKey, monthKey, monthName, shiftMonth } from "@/lib/club/month";
 import type { ClubBoardRow } from "@/types/database.types";
@@ -82,6 +82,32 @@ const cachedBoard = unstable_cache(fetchBoard, ["club-board-v1"], {
 });
 
 const getBoard = cache((unitId: string, month: string) => cachedBoard(unitId, month));
+
+type Participant = { client_id: string; name: string; avatar_url: string | null; visits_year: number };
+
+/**
+ * Quem participa numa unidade, com ou sem visitas este mês (migração 0020).
+ * Sem a função na base devolve lista vazia: o quadro mostra só quem já tem
+ * visitas, como antes.
+ */
+async function fetchParticipants(unitId: string): Promise<Participant[]> {
+  try {
+    const sb = createAdminClient();
+    const { data, error } = await sb.rpc("club_unit_participants", { p_unit: unitId });
+    if (error) {
+      if (!isMissing(error)) console.error("[club] club_unit_participants:", error.message);
+      return [];
+    }
+    return (data ?? []) as Participant[];
+  } catch {
+    return [];
+  }
+}
+
+const cachedParticipants = unstable_cache(fetchParticipants, ["club-participants-v1"], {
+  revalidate: BOARD_TTL,
+  tags: [CLUB_RANKING_TAG],
+});
 
 // ─────────────────────────────────────────────────────────────────────────
 // Coroas
@@ -211,8 +237,16 @@ export type RankingViewer = {
 export type PublicRanking = {
   available: boolean;
   month: string;
-  /** Top 10, já projetado: nome abreviado, avatar, nível. */
+  /** Dias até o quadro recomeçar, contando com hoje. */
+  daysLeft: number;
+  /** Todos os participantes com visitas no mês, já projetados: nome abreviado, avatar, nível. */
   entries: RankEntry[];
+  /**
+   * Quem participa mas ainda não veio este mês. Sem posição (`position: 0`):
+   * por ordem alfabética, para não sugerir uma classificação que não existe.
+   */
+  waiting: RankEntry[];
+  /** Com visitas no mês (os que disputam a coroa). */
   participants: number;
   /** Quem ganhou a coroa do mês passado nesta unidade ("André S."). */
   lastCrown: { month: string; names: string[] } | null;
@@ -226,16 +260,16 @@ export type PublicRanking = {
   } | null;
 };
 
-const TOP = 10;
 
 export const getPublicRanking = cache(
   async (unitId: string, viewer?: RankingViewer | null): Promise<PublicRanking> => {
     const month = monthKey();
     const prev = shiftMonth(month, -1);
     await settlePreviousMonth([unitId]);
-    const [board, prevCrowns] = await Promise.all([
+    const [board, prevCrowns, members] = await Promise.all([
       getBoard(unitId, month),
       fetchCrowns({ unitId, month: prev }),
+      cachedParticipants(unitId),
     ]);
 
     const crownedIds = new Set(prevCrowns.filter((c) => !c.revoked_at).map((c) => c.client_id));
@@ -260,7 +294,28 @@ export const getPublicRanking = cache(
       };
     };
 
-    const entries = eligible.slice(0, TOP).map((r, i) => toEntry(r, i + 1));
+    // Todos os que escolheram participar: o cliente quer ver o quadro inteiro.
+    // Numa barbearia são dezenas por mês, não milhares.
+    const entries = eligible.map((r, i) => toEntry(r, i + 1));
+
+    // Quem participa e ainda não tem visitas este mês. O próprio segue a
+    // escolha atual (a cache pode ter até 5 minutos).
+    const onBoard = new Set(rows.map((r) => r.client_id));
+    const waiting = members
+      .filter((m) => !onBoard.has(m.client_id))
+      .filter((m) => !viewer || m.client_id !== viewer.clientId || viewer.optedIn === true)
+      .map((m) => {
+        const isMe = !!viewer && m.client_id === viewer.clientId;
+        return {
+          position: 0,
+          name: rankName(m.name),
+          avatar: m.avatar_url,
+          level: levelFor(m.visits_year).key,
+          crowned: crownedIds.has(m.client_id),
+          isMe,
+        } satisfies RankEntry;
+      })
+      .sort((a, b) => Number(b.isMe) - Number(a.isMe) || a.name.localeCompare(b.name, "pt"));
 
     // Nomes da coroa passada: só de quem ainda autoriza aparecer.
     let lastCrown: PublicRanking["lastCrown"] = null;
@@ -288,7 +343,9 @@ export const getPublicRanking = cache(
     return {
       available: board.available,
       month,
+      daysLeft: daysLeftInMonth(),
       entries,
+      waiting: board.available ? waiting : [],
       participants: eligible.length,
       lastCrown,
       me,
@@ -318,7 +375,13 @@ export async function getClubCard(opts: {
   unitNames: Map<string, string>;
   clientId: string;
   optedIn: boolean | null;
-}): Promise<{ summary: ClubRankingSummary | null; crowns: number }> {
+}): Promise<{
+  summary: ClubRankingSummary | null;
+  crowns: number;
+  ranking: PublicRanking | null;
+  /** Ganhou a coroa do mês passado (em qualquer casa): usa-a no cartão. */
+  holdsCrown: boolean;
+}> {
   await settlePreviousMonth(opts.loyaltyUnitIds);
   const [ranking, crowns] = await Promise.all([
     opts.unit
@@ -329,17 +392,23 @@ export async function getClubCard(opts: {
   const crownLabels = crowns.map(
     (c) => `${monthName(c.month)} · ${opts.unitNames.get(c.unit_id) ?? "Of Brothers"}`,
   );
-  if (!opts.unit || !ranking) return { summary: null, crowns: crowns.length };
+  const prev = shiftMonth(monthKey(), -1);
+  const holdsCrown = crowns.some((c) => c.month === prev);
+  if (!opts.unit || !ranking) {
+    return { summary: null, crowns: crowns.length, ranking: null, holdsCrown };
+  }
   return {
     crowns: crowns.length,
+    ranking,
+    holdsCrown,
     summary: {
       available: ranking.available,
       monthName: monthName(ranking.month),
-      href: `/${opts.unit.slug}/club`,
+      href: "#ranking",
       unitName: opts.unitNames.get(opts.unit.id) ?? "Of Brothers",
       position: ranking.me?.position ?? null,
       visits: ranking.me?.visits ?? 0,
-      participants: ranking.participants,
+      participants: ranking.participants + ranking.waiting.length,
       excluded: !!ranking.me?.excluded,
       crowns: crownLabels,
     },

@@ -11,11 +11,15 @@ import { cn } from "@/lib/utils";
 export function Crown({
   size = 40,
   animate = "none",
+  shineDelay,
   className,
   title,
 }: {
   size?: number;
-  animate?: "rise" | "none";
+  /** `"shine"`: só o brilho, sem subir (quem a move é o pai). */
+  animate?: "rise" | "shine" | "none";
+  /** Atraso do brilho, em ms (por omissão o do `animate-shine-once`). */
+  shineDelay?: number;
   className?: string;
   title?: string;
 }) {
@@ -48,7 +52,7 @@ export function Crown({
       <circle cx="20" cy="4" r="2" fill="#FFD86B" stroke="#D67200" strokeWidth="1.2" />
       <circle cx="36.5" cy="9.5" r="2" fill="#FFD86B" stroke="#D67200" strokeWidth="1.2" />
       <circle cx="20" cy="20" r="3.2" fill="#FF9000" stroke="#9A5003" strokeWidth="1.2" />
-      {animate === "rise" && (
+      {animate !== "none" && (
         <g clipPath={`url(#k${id})`}>
           <rect
             x="4"
@@ -58,7 +62,11 @@ export function Crown({
             fill="#fff"
             opacity="0.6"
             className="club-shine animate-shine-once"
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            style={{
+              transformBox: "fill-box",
+              transformOrigin: "center",
+              animationDelay: shineDelay != null ? `${shineDelay}ms` : undefined,
+            }}
           />
         </g>
       )}

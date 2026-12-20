@@ -31,3 +31,18 @@ export function monthName(key: string, year = false): string {
     ...(year ? { year: "numeric" } : {}),
   }).format(new Date(Date.UTC(y, m - 1, 1)));
 }
+
+/** Dias que faltam para o mês acabar (hora de Lisboa), contando com hoje. */
+export function daysLeftInMonth(d: Date = new Date()): number {
+  const [y, m, day] = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .format(d)
+    .split("-")
+    .map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return last - day + 1;
+}
