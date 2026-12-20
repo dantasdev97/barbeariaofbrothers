@@ -284,6 +284,7 @@ export function MyCard({
           prefs={clubPrefs}
           ranking={clubRanking}
           fullRanking={rankingBoard}
+          me={{ name: displayName.trim() || account.client.name, ...avatar }}
         />
 
         <section aria-label="Trocar pontos">
