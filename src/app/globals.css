@@ -372,6 +372,40 @@
   to   { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(45deg) scale(1); }
 }
 
+/* ---- Apresentação do Club (tutorial) ----
+ * Cada passo anima quando fica ativo (`data-active`) e desfaz quando sai —
+ * por isso voltar atrás também anima. São transições e não keyframes: se o
+ * dedo inverte o deslize a meio, o movimento inverte a partir de onde está.
+ * `--i` dá a cascata (70ms entre peças). */
+.wl-in,
+.wl-pop,
+.wl-grow,
+.wl-fill {
+  transition:
+    opacity 380ms var(--ease-out-strong),
+    transform 560ms var(--ease-out-strong);
+  transition-delay: 0ms;
+}
+.wl-in { opacity: 0; transform: translateY(14px) scale(0.97); }
+.wl-pop { opacity: 0; transform: scale(0.6); }
+.wl-grow { transform: scaleY(0); transform-origin: bottom; }
+.wl-fill { transform: scaleX(0); transform-origin: left; }
+[data-active="true"] .wl-in,
+[data-active="true"] .wl-pop,
+[data-active="true"] .wl-grow,
+[data-active="true"] .wl-fill {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+/* Segmentos de progresso do topo. */
+.wl-seg > span {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms var(--ease-out-strong);
+}
+.wl-seg[data-done="true"] > span { transform: scaleX(1); }
+
 /* ---- Desenho de 2026 ----
  * Entrada do hero: sobe pouco e devagar, em cascata. Só acontece uma vez por
  * visita à página — é o único sítio onde o movimento pode demorar 600ms. */
@@ -467,7 +501,19 @@
     color: var(--muted-foreground);
   }
 
-  /* Botões em pílula. O toque responde logo (scale 0.97, 140ms). */
+  /* Botões. Em pílula no site; nas páginas da app (painel, cartão, entrar)
+   * com o mesmo raio dos cartões e campos — ver `:root:has(.client-app)`.
+   *
+   * Movimento, por esta ordem de importância:
+   * - O toque responde no **pressionar**, não no largar: scale(0.97) em 90ms.
+   *   Ao largar volta em 240ms com a curva forte — entra rápido, sai suave,
+   *   como uma tecla física. Interrompível: é transição, não keyframe.
+   * - Sem atraso de toque nem realce azul do iOS (`touch-action`,
+   *   `tap-highlight`), sem seleção de texto ao manter o dedo.
+   * - Os botões cheios têm um fio de luz no topo e uma sombra da própria cor:
+   *   volume sem 3D. A sombra encolhe ao pressionar — o botão "afunda".
+   * - Foco de teclado visível e afastado (anel com 2px de folga).
+   * - Movimento reduzido: só a cor muda. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -480,23 +526,63 @@
     font-weight: 600;
     letter-spacing: -0.01em;
     white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition:
-      transform 140ms var(--ease-out-strong),
+      transform 240ms var(--ease-out-strong),
+      box-shadow 240ms var(--ease-out-strong),
       background-color 160ms ease,
       border-color 160ms ease,
-      color 160ms ease;
+      color 160ms ease,
+      opacity 160ms ease;
   }
-  .btn:active { transform: scale(0.97); }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 90ms, 90ms, 160ms, 160ms, 160ms, 160ms;
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
   .btn-sm { min-height: 2.75rem; padding: 0 1.125rem; font-size: 0.9375rem; }
-  .btn-ink { background: var(--ink); color: #fff; }
-  .btn-brand { background: var(--brand); color: var(--ink); }
+  .btn-ink {
+    background: var(--ink);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 6px 16px -8px rgb(19 18 16 / 0.55);
+  }
+  .btn-brand {
+    background: var(--brand);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 8px 18px -10px rgb(255 144 0 / 0.75);
+  }
+  .btn-ink:active:not(:disabled),
+  .btn-brand:active:not(:disabled) {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 2px 6px -4px rgb(19 18 16 / 0.4);
+  }
   .btn-ghost { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+  .btn-ghost:active:not(:disabled) { background: #f6f4f1; }
   .btn-outline-dark { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.18); }
   @media (hover: hover) and (pointer: fine) {
     .btn-ink:hover { background: #2a2622; }
     .btn-brand:hover { background: var(--brand-hover); }
     .btn-ghost:hover { border-color: var(--ink); }
     .btn-outline-dark:hover { border-color: rgba(255,255,255,0.5); }
+  }
+  /* Páginas da app: o raio dos campos e cartões, não pílula. */
+  :root:has(.client-app) .btn,
+  :root:has(.admin) .btn {
+    border-radius: var(--radius-xl);
   }
 
   /* Fila de avaliações em movimento contínuo. As pontas desvanecem para os
@@ -816,6 +902,15 @@
   }
   .spin-badge {
     animation: none !important;
+  }
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+  .wl-in,
+  .wl-pop,
+  .wl-grow,
+  .wl-fill {
+    transform: none !important;
   }
   /* Club: as faíscas e o brilho são só decoração — saem; o símbolo fica. */
   .club-spark,

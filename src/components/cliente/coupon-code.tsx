@@ -77,7 +77,7 @@ export function CouponCode({
         onClick={copy}
         aria-label={copied ? "Código copiado" : "Copiar código"}
         className={cn(
-          "inline-flex h-12 shrink-0 items-center gap-2 self-center rounded-full px-4 text-sm font-semibold",
+          "inline-flex h-12 shrink-0 items-center gap-2 self-center rounded-xl px-4 text-sm font-semibold",
           "transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.95]",
           copied
             ? "bg-good/12 text-good-ink"
