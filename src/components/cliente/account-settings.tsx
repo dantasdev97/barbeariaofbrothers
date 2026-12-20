@@ -40,11 +40,11 @@ export function AccountSettings({
 }) {
   return (
     <section className={className}>
-      <h2 className="display-3">
+      <h2 className="mb-1.5 px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
         A minha conta
       </h2>
 
-      <div className="mt-4 overflow-hidden surface">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-bg-surface">
         <EditableField
           icon={<User aria-hidden className="h-4 w-4" />}
           label="Nome"
@@ -74,15 +74,15 @@ export function AccountSettings({
 
         {/* O email vem da conta com que iniciou sessão: mudá-lo aqui deixaria
          * a conta e o cartão a apontar para sítios diferentes. */}
-        <div className="flex items-center gap-3 px-5 py-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <div className="flex min-h-[60px] items-center gap-3 px-4 py-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-white text-muted-foreground ring-1 ring-border/70">
             <Mail aria-hidden className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-[12.5px] text-muted-foreground">
               Email
             </p>
-            <p className="mt-0.5 truncate text-[14px]">
+            <p className="mt-0.5 truncate text-[15px]">
               {email ?? <span className="text-muted-foreground">Sem email</span>}
             </p>
           </div>
@@ -154,14 +154,14 @@ function EditableField({
   }
 
   return (
-    <div className="border-b border-border last:border-b-0">
-      <div className="flex items-center gap-3 px-5 py-4">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/12 text-brand-ink">
+    <div className="border-b border-border/70 last:border-b-0">
+      <div className="flex min-h-[60px] items-center gap-3 px-4 py-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-white text-foreground ring-1 ring-border/70">
           {icon}
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[12.5px] text-muted-foreground">
             {label}
           </p>
           {editing ? (
@@ -181,12 +181,12 @@ function EditableField({
               autoFocus
               autoComplete={inputMode === "tel" ? "tel" : "name"}
               aria-label={label}
-              className="mt-1 h-11 text-base"
+              className="mt-1 h-12 text-base"
             />
           ) : (
             <p
               className={cn(
-                "mt-0.5 truncate text-[14px]",
+                "mt-0.5 truncate text-[15px]",
                 !value && "text-muted-foreground",
               )}
             >
@@ -200,7 +200,7 @@ function EditableField({
             type="button"
             onClick={open}
             aria-label={`Editar ${label.toLowerCase()}`}
-            className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.92] hover-fine:hover:bg-background hover-fine:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out-strong active:scale-[0.92] hover-fine:hover:bg-black/[0.04] hover-fine:hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -208,7 +208,7 @@ function EditableField({
       </div>
 
       {editing && (
-        <div className="animate-panel-in px-5 pb-4">
+        <div className="animate-panel-in px-4 pb-4">
           {hint && (
             <p className="mb-3 text-[12.5px] leading-relaxed text-muted-foreground">
               {hint}
@@ -219,14 +219,14 @@ function EditableField({
               variant="ghost"
               onClick={cancel}
               disabled={pending}
-              className="h-11 flex-1"
+              className="h-11 flex-1 rounded-xl"
             >
               <X className="mr-1.5 h-4 w-4" /> Cancelar
             </Button>
             <Button
               onClick={save}
               disabled={pending || (!draft.trim() && !allowEmpty)}
-              className="h-11 flex-1 bg-brand text-primary-foreground hover:bg-brand-hover"
+              className="h-11 flex-1 rounded-xl font-semibold"
             >
               {pending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

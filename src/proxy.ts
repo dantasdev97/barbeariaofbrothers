@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, isLocale, localeFromAcceptLanguage } from "@/lib/i18n/config";
+import { ALL_UNITS_PARAM, UNIT_COOKIE, isUnitSlug } from "@/lib/unit-memory";
 
 const ADMIN_PREFIX = "/admin";
 const LOGIN_PATH = "/login";
@@ -25,6 +26,26 @@ export async function proxy(request: NextRequest) {
     const target = request.nextUrl.clone();
     target.pathname = "/auth/callback";
     return NextResponse.redirect(target);
+  }
+
+  // A barbearia de sempre. Quem já escolheu uma casa (o cookie é gravado ao
+  // visitar a página dela) entra directamente nela, em vez de voltar a
+  // escolher. `/?todas` mostra a página das duas casas na mesma — é para lá
+  // que aponta "Todas as barbearias" no seletor do cabeçalho.
+  //
+  // Aqui e não na página: a raiz continua estática, e o salto acontece antes
+  // de qualquer render.
+  if (
+    request.nextUrl.pathname === "/" &&
+    request.method === "GET" &&
+    !request.nextUrl.searchParams.has(ALL_UNITS_PARAM)
+  ) {
+    const saved = request.cookies.get(UNIT_COOKIE)?.value;
+    if (isUnitSlug(saved)) {
+      const target = request.nextUrl.clone();
+      target.pathname = `/${saved}`;
+      return NextResponse.redirect(target);
+    }
   }
 
   let response = NextResponse.next({ request });

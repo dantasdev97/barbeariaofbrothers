@@ -10,6 +10,7 @@ import {
 import { Header } from "@/components/public/header";
 import { Footer } from "@/components/public/footer";
 import { BookingBar } from "@/components/public/booking-bar";
+import { RememberUnit } from "@/components/public/remember-unit";
 
 type Params = { unidade: string };
 
@@ -53,6 +54,7 @@ export default async function UnitLayout({
       <main className="flex-1">{children}</main>
       <Footer unit={unit} units={units} bar={Boolean(unit.buk_url)} />
       <BookingBar unit={unit} />
+      <RememberUnit slug={unit.slug} />
     </>
   );
 }

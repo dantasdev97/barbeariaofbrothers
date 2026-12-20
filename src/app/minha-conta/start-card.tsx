@@ -21,11 +21,14 @@ type UnitLite = { id: string; name: string };
  */
 export function StartCard({
   units,
+  defaultUnitId,
   defaultName,
   autoError,
   misconfigured,
 }: {
   units: UnitLite[];
+  /** A casa guardada da última visita, se participa no programa. */
+  defaultUnitId?: string;
   defaultName: string;
   /**
    * Porque é que o cartão não nasceu sozinho, quando isso foi mesmo um
@@ -44,7 +47,9 @@ export function StartCard({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [unitId, setUnitId] = useState(units[0]?.id ?? "");
+  const [unitId, setUnitId] = useState(
+    defaultUnitId && units.some((u) => u.id === defaultUnitId) ? defaultUnitId : (units[0]?.id ?? ""),
+  );
   const [name, setName] = useState(defaultName);
 
   function start() {
@@ -61,14 +66,16 @@ export function StartCard({
   }
 
   return (
-    <div className="mx-auto max-w-xl px-5 py-10">
+    <div className="mx-auto w-full max-w-[420px] px-5 pb-10 pt-6 sm:pt-12">
       <div className="stagger">
-        <header {...staggerIndex(0)} className="text-center">
-          <span className="eyebrow">Cartão fidelidade</span>
-          <h1 className="display-2 mt-4">
+        <header {...staggerIndex(0)}>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            Cartão fidelidade
+          </p>
+          <h1 className="mt-1 text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">
             Falta só escolher a barbearia
           </h1>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+          <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
             O teu cartão é criado na hora e já entra com pontos de boas-vindas.
           </p>
         </header>
@@ -76,7 +83,7 @@ export function StartCard({
         {(autoError || misconfigured) && (
           <div
             {...staggerIndex(1)}
-            className="mt-6 rounded-xl border border-border bg-white p-4 text-left text-[12.5px] leading-relaxed text-muted-foreground"
+            className="mt-6 rounded-xl border border-border bg-bg-surface p-4 text-left text-[12.5px] leading-relaxed text-muted-foreground"
           >
             <p>
               Devias ter chegado diretamente ao teu cartão. Escolhe a
@@ -98,9 +105,9 @@ export function StartCard({
 
         <div
           {...staggerIndex(1)}
-          className="mt-8 surface p-5"
+          className="mt-7"
         >
-          <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="mb-1.5 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             Onde costumas cortar
           </p>
           <div className="grid gap-2">
@@ -113,11 +120,11 @@ export function StartCard({
                   onClick={() => setUnitId(u.id)}
                   aria-pressed={active}
                   className={cn(
-                    "flex min-h-14 items-center gap-3 rounded-xl border px-4 text-left",
+                    "flex min-h-14 items-center gap-3 rounded-xl border px-4 text-left text-[15px]",
                     "transition-[border-color,background-color,transform] duration-150 ease-out-strong active:scale-[0.99]",
                     active
                       ? "border-brand bg-brand/10"
-                      : "border-border bg-background hover-fine:hover:border-brand/40",
+                      : "border-border bg-bg-surface hover-fine:hover:border-brand/40",
                   )}
                 >
                   <MapPin
@@ -140,7 +147,7 @@ export function StartCard({
 
           <label
             htmlFor="start-name"
-            className="mt-5 mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground"
+            className="mt-6 mb-1.5 block text-[13px] font-medium"
           >
             Como queres ser tratado
           </label>
@@ -149,14 +156,15 @@ export function StartCard({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="O teu nome"
-            className="h-11"
+            autoCapitalize="words"
+            className="h-12 text-base"
           />
 
           <Button
             onClick={start}
             disabled={pending}
             size="lg"
-            className="mt-5 h-[3.25rem] w-full rounded-full bg-brand text-base font-semibold text-ink hover:bg-brand-hover"
+            className="mt-6 h-12 w-full rounded-xl text-[15px] font-semibold"
           >
             {pending ? (
               <>

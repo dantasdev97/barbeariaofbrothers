@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFoundMetadata } from "@/lib/seo";
+import { ALL_UNITS_HREF } from "@/lib/unit-memory";
+import { ForgetMissingUnit } from "@/components/public/remember-unit";
 
 export const metadata: Metadata = notFoundMetadata();
 
@@ -16,7 +18,8 @@ export default function NotFound() {
       <p className="rise lead mt-5 max-w-md" style={{ "--i": 2 } as React.CSSProperties}>
         O endereço pode ter mudado. As duas barbearias estão na página inicial.
       </p>
-      <Link href="/" className="rise btn btn-ink mt-8" style={{ "--i": 3 } as React.CSSProperties}>
+      <ForgetMissingUnit />
+      <Link href={ALL_UNITS_HREF} className="rise btn btn-ink mt-8" style={{ "--i": 3 } as React.CSSProperties}>
         Escolher barbearia
       </Link>
     </div>

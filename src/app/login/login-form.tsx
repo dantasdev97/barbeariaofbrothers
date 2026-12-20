@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { toast } from "sonner";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm() {
@@ -16,61 +16,80 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
     setPending(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    setPending(false);
+    const { error } = await createClient().auth.signInWithPassword({ email, password });
     if (error) {
-      toast.error("Falha ao iniciar sessão", {
-        description: "Email ou palavra-passe incorretos.",
-      });
+      setPending(false);
+      setError(
+        /rate limit|too many/i.test(error.message)
+          ? "Demasiadas tentativas. Aguarda um pouco."
+          : "Email ou palavra-passe incorretos.",
+      );
       return;
     }
-    toast.success("Sessão iniciada");
+    // Fica em "A entrar…" até a página nova chegar: sem isto o botão
+    // acordava durante o carregamento e convidava a tocar outra vez.
     window.location.href = next;
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div>
+        <label htmlFor="email" className="mb-1.5 block text-[13px] font-medium">
+          Email
+        </label>
         <Input
           id="email"
           type="email"
           autoComplete="email"
-          placeholder="seu@email.com"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          inputMode="email"
+          enterKeyHint="next"
+          placeholder="nome@exemplo.pt"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="h-11 bg-white/5 border-white/10"
+          className="h-12 text-base"
         />
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="password" className="text-sm font-medium">Palavra-passe</Label>
-        <Input
+      <div>
+        <label htmlFor="password" className="mb-1.5 block text-[13px] font-medium">
+          Palavra-passe
+        </label>
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
-          placeholder="••••••••"
+          enterKeyHint="go"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="h-11 bg-white/5 border-white/10"
+          className="h-12 text-base"
         />
       </div>
-      <Button
-        type="submit"
-        disabled={pending}
-        size="lg"
-        className="w-full mt-8 h-12 bg-brand text-primary-foreground hover:bg-brand-hover font-semibold text-base"
-      >
-        {pending ? "A entrar…" : "Entrar →"}
+
+      {error && (
+        <p role="alert" className="flex items-start gap-2 text-[13.5px] text-destructive">
+          <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          {error}
+        </p>
+      )}
+
+      <Button type="submit" disabled={pending} className="h-12 w-full rounded-xl text-[15px] font-semibold">
+        {pending ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            A entrar…
+          </>
+        ) : (
+          "Entrar"
+        )}
       </Button>
     </form>
   );

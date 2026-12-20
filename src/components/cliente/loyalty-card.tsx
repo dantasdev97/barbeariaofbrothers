@@ -59,7 +59,7 @@ export function LoyaltyCard({
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_70px_-34px_rgba(19,18,16,0.55)] sm:p-8",
+        "relative overflow-hidden rounded-[22px] bg-ink p-6 text-white shadow-[0_30px_70px_-34px_rgba(19,18,16,0.55)] sm:p-8",
         className,
       )}
     >

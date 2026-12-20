@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Check, ChevronDown, ShoppingBag, UserRound } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, LayoutGrid, ShoppingBag, UserRound } from "lucide-react";
 import type { UnitRow } from "@/types/database.types";
 import { useCart } from "@/hooks/useCart";
 import { useUnidade } from "@/hooks/useUnidade";
 import { trackEvent } from "@/lib/analytics";
 import { unitNumber } from "@/lib/unit-info";
+import { ALL_UNITS_HREF } from "@/lib/unit-memory";
 import { useT } from "@/components/public/locale-provider";
 import {
   DropdownMenu,
@@ -126,6 +127,13 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
                   {u.slug === unit.slug ? <Check className="h-4 w-4 shrink-0 text-brand-ink" /> : null}
                 </DropdownMenuItem>
               ))}
+              <DropdownMenuItem
+                onClick={() => router.push(ALL_UNITS_HREF)}
+                className="mt-1 flex min-h-11 items-center gap-2.5 rounded-xl border-t border-border px-3 text-[14px] text-muted-foreground"
+              >
+                <LayoutGrid aria-hidden className="h-4 w-4 shrink-0" />
+                {t.header.allUnits}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 

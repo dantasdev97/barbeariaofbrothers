@@ -3,17 +3,18 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Gift, Camera, Loader2, Ticket } from "lucide-react";
+import { Camera, Loader2, LogOut, Scissors, Ticket } from "lucide-react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { AccountSettings } from "@/components/cliente/account-settings";
 import { CardStats } from "@/components/cliente/card-stats";
 import { CouponCode } from "@/components/cliente/coupon-code";
-import { EarnList } from "@/components/cliente/earn-list";
+import { AppGroup, AppIcon, AppPill, AppRow } from "@/components/cliente/app-ui";
 import { LoyaltyCard, type NextReward } from "@/components/cliente/loyalty-card";
 import { LoyaltyHistory } from "@/components/cliente/loyalty-history";
 import { formatRewardValue, rewardKindIcon } from "@/lib/loyalty/rewards";
 import type { CardStats as CardStatsData, HistoryEntry } from "@/lib/loyalty/history";
-import { staggerIndex } from "@/lib/motion";
+import { createClient } from "@/lib/supabase/client";
+import { TZ } from "@/lib/date-range";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -75,6 +76,10 @@ export function MyCard({
    */
   const [askName, setAskName] = useState(account.client.name_confirmed === false);
   const [displayName, setDisplayName] = useState(account.client.name);
+  /** Cupão aberto em grande, na folha. */
+  const [openCoupon, setOpenCoupon] = useState<LoyaltyCouponRow | null>(null);
+  const [igOpen, setIgOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const { client, unit, balance, rewards, services, coupons, claimedBonuses, bonuses } =
     account;
@@ -150,13 +155,32 @@ export function MyCard({
         toast.error(result.error);
         return;
       }
+      setIgOpen(false);
       toast.success(`+${bonuses.instagram.points} pontos. Obrigado!`);
       router.refresh();
     });
   }
 
+  async function signOut() {
+    setSigningOut(true);
+    await createClient().auth.signOut();
+    // Carregamento completo: o cabeçalho e o servidor têm de deixar de ver a
+    // sessão. A raiz abre a barbearia guardada.
+    window.location.assign("/");
+  }
+
+  const usable = sortedCoupons.filter(isUsable);
+  const past = sortedCoupons.filter((c) => !isUsable(c));
+  // Fuso fixo: o servidor (UTC) e o telemóvel têm de escrever a mesma data,
+  // senão a hidratação falha.
+  const shortDate = (iso: string) =>
+    new Intl.DateTimeFormat("pt-PT", { timeZone: TZ, day: "numeric", month: "long" }).format(
+      new Date(iso),
+    );
+  const showInstagram = !claimedBonuses.includes("instagram") && bonuses.instagram.active;
+
   return (
-    <div className="page-enter mx-auto w-full max-w-xl px-5 py-8 sm:py-12">
+    <div className="page-enter mx-auto w-full max-w-xl px-4 pb-12 pt-4 sm:px-5 sm:pt-8">
       <LoyaltyCard
         name={displayName.trim() || client.name}
         unitName={unit ? unitLabel(unit) : null}
@@ -167,23 +191,21 @@ export function MyCard({
         celebrateKey={celebrations}
       />
 
-      <CardStats stats={stats} memberSince={memberSince} className="mt-5" />
+      <CardStats stats={stats} memberSince={memberSince} className="mt-4" />
 
       {/* Cupom acabado de emitir — o momento de recompensa do fluxo.
        * É a única tela que o cliente vê raramente e com expectativa, por
        * isso é onde a animação se justifica. */}
       {fresh && (
-        <section className="mt-6 animate-[enter-up_320ms_var(--ease-out-strong)_both] rounded-[28px] border-2 border-brand bg-white p-5">
+        <section className="mt-6 animate-[enter-up_320ms_var(--ease-out-strong)_both] rounded-2xl border-2 border-brand bg-card p-4">
           <div className="flex items-center gap-2 text-brand-ink">
-            <Ticket className="h-5 w-5" />
-            <p className="text-base font-semibold tracking-[-0.01em]">
-              {fresh.reward_label}
-            </p>
+            <Ticket aria-hidden className="h-5 w-5" />
+            <p className="text-[15px] font-semibold tracking-[-0.01em]">{fresh.reward_label}</p>
           </div>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Mostra ou diz este código ao barbeiro.
           </p>
-          <CouponCode code={fresh.code} className="mt-4" />
+          <CouponCode code={fresh.code} className="mt-3" />
           {client.email && (
             <p className="mt-3 text-center text-[12px] text-muted-foreground">
               Enviámos também para {client.email}
@@ -192,259 +214,182 @@ export function MyCard({
         </section>
       )}
 
-      {/* Cupons */}
-      {sortedCoupons.length > 0 && (
-        <section className="mt-10">
-          <h2 className="display-3">
-            Os meus cupões
-          </h2>
-          <div className="stagger mt-4 grid gap-3">
-            {sortedCoupons.map((c, i) => {
-              const usable = isUsable(c);
-              const expired = isExpired(c);
-              return (
-                <div
-                  key={c.id}
-                  {...staggerIndex(i)}
-                  className={`surface min-w-0 p-4 min-[380px]:p-5 ${
-                    usable
-                      ? ""
-                      : "opacity-60"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-base font-semibold tracking-[-0.01em] leading-tight">
-                      {c.reward_label}
-                    </p>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        usable
-                          ? "bg-good/12 text-good-ink"
-                          : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {usable
-                        ? "Por usar"
-                        : expired
-                          ? "Expirado"
-                          : `Usado${
-                              c.used_at
-                                ? ` em ${new Date(c.used_at).toLocaleDateString("pt-PT", {
-                                    day: "2-digit",
-                                    month: "short",
-                                  })}`
-                                : ""
-                            }`}
-                    </span>
-                  </div>
+      <div className="mt-7 space-y-7">
+        {/* Cupões por usar primeiro; os usados e expirados ficam por baixo,
+         * esbatidos — são a prova de que existiram, não uma acção. */}
+        {sortedCoupons.length > 0 && (
+          <AppGroup
+            label="Os meus cupões"
+            footer={usable.length > 0 ? "Toca num cupão para ver o código." : undefined}
+          >
+            {usable.map((c, i) => (
+              <AppRow
+                key={c.id}
+                index={i}
+                icon={
+                  <AppIcon tone="good">
+                    <Ticket />
+                  </AppIcon>
+                }
+                title={c.reward_label}
+                subtitle={c.expires_at ? `Válido até ${shortDate(c.expires_at)}` : "Sem prazo"}
+                trailing={<AppPill tone="good">Por usar</AppPill>}
+                onClick={() => setOpenCoupon(c)}
+              />
+            ))}
+            {past.map((c, i) => (
+              <AppRow
+                key={c.id}
+                index={usable.length + i}
+                muted
+                icon={
+                  <AppIcon>
+                    <Ticket />
+                  </AppIcon>
+                }
+                title={c.reward_label}
+                subtitle={
+                  isExpired(c)
+                    ? "Expirado"
+                    : `Usado${c.used_at ? ` a ${shortDate(c.used_at)}` : ""} · ${c.code}`
+                }
+              />
+            ))}
+          </AppGroup>
+        )}
 
-                  {usable ? (
-                    <>
-                      <CouponCode code={c.code} className="mt-3" />
-                      {c.expires_at && (
-                        <p className="mt-2 text-center text-[11.5px] text-muted-foreground">
-                          Válido até{" "}
-                          {new Date(c.expires_at).toLocaleDateString("pt-PT", {
-                            day: "2-digit",
-                            month: "long",
-                            year: "numeric",
-                          })}
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <p className="mt-2 font-mono text-[13px] text-muted-foreground">
-                      {c.code}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Recompensas */}
-      <section className="mt-10">
-        <h2 className="display-3">
-          Resgatar pontos
-        </h2>
-        {rewards.length === 0 ? (
-          <p className="mt-4 surface border-dashed p-8 text-center text-sm text-muted-foreground">
-            Recompensas em preparação.
-          </p>
-        ) : (
-          <div className="stagger mt-4 grid gap-3">
-            {rewards.map((r, i) => {
+        <AppGroup
+          label="Trocar pontos"
+          footer="Ao trocar recebes um código por email e mostras na barbearia."
+        >
+          {rewards.length === 0 ? (
+            <AppRow title="Recompensas em preparação" subtitle="Volta em breve." />
+          ) : (
+            rewards.map((r, i) => {
               const enough = balance >= r.points_cost;
               const busy = busyId === r.id;
               const Icon = rewardKindIcon(r.kind);
               const value = formatRewardValue(r.kind, r.value_cents, r.percent);
               const pct = Math.min(100, Math.round((balance / r.points_cost) * 100));
               return (
-                <button
+                <AppRow
                   key={r.id}
-                  {...staggerIndex(i)}
-                  disabled={!enough || pending}
-                  onClick={() => setToRedeem(r)}
-                  className={`surface flex min-h-16 w-full items-center gap-4 p-4 text-left transition-[border-color,transform,opacity] duration-150 ease-out-strong sm:p-5 ${
-                    enough
-                      ? "border-brand hover-fine:hover:border-brand-hover active:scale-[0.99] disabled:opacity-60"
-                      : ""
-                  }`}
-                >
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${
-                      enough ? "bg-brand text-ink" : "bg-bg-surface text-muted-foreground"
-                    }`}
-                  >
-                    {busy ? (
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                    ) : (
-                      <Icon className="h-5 w-5" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-base font-semibold leading-tight tracking-[-0.01em]">
+                  index={i}
+                  icon={
+                    <AppIcon tone={enough ? "solid" : "neutral"}>
+                      {busy ? <Loader2 className="animate-spin" /> : <Icon />}
+                    </AppIcon>
+                  }
+                  title={
+                    <>
                       {r.name}
                       {value && !sameText(r.name, value) && (
-                        <span className="ml-2 text-sm font-medium text-brand-ink">
-                          {value}
-                        </span>
+                        <span className="ml-1.5 text-[13px] font-medium text-brand-ink">{value}</span>
                       )}
-                    </p>
-                    {enough ? (
-                      <p className="mt-1 text-[13px] font-semibold text-good-ink">
-                        Pronto a resgatar
-                      </p>
+                    </>
+                  }
+                  subtitle={
+                    enough ? (
+                      <span className="font-medium text-good-ink">Pronto a trocar</span>
                     ) : (
-                      <>
-                        {/* A barra diz o mesmo que o "faltam N", mas de relance:
-                         * vê-se logo qual é a recompensa mais perto. */}
-                        <div
-                          aria-hidden
-                          className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-surface"
-                        >
-                          <div
-                            className="progress-grow h-full rounded-full bg-brand"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                        <p className="mt-1.5 text-[12.5px] text-muted-foreground">
-                          Faltam {r.points_cost - balance} pts
-                        </p>
-                      </>
-                    )}
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-bold num ${
-                      enough ? "bg-ink text-white" : "bg-bg-surface text-foreground"
-                    }`}
-                  >
-                    {r.points_cost} pts
-                  </span>
-                </button>
+                      `Faltam ${r.points_cost - balance} pts`
+                    )
+                  }
+                  trailing={<AppPill tone={enough ? "ink" : "neutral"}>{r.points_cost} pts</AppPill>}
+                  onClick={enough ? () => setToRedeem(r) : undefined}
+                  disabled={pending}
+                  chevron={enough}
+                >
+                  {!enough && (
+                    // A barra diz o mesmo que o "faltam N", mas de relance:
+                    // vê-se logo qual é a recompensa mais perto.
+                    <span aria-hidden className="mt-2 block h-1 overflow-hidden rounded-full bg-black/[0.06]">
+                      <span
+                        className="progress-grow block h-full rounded-full bg-brand"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </span>
+                  )}
+                </AppRow>
               );
-            })}
-          </div>
-        )}
-      </section>
+            })
+          )}
+        </AppGroup>
 
-      {/* Bónus de Instagram. Pede o @ antes de dar os pontos: sem isso era um
-       * clique livre e não havia como saber quem seguiu de facto. */}
-      {!claimedBonuses.includes("instagram") && bonuses.instagram.active && (
-        <section className="mt-6 surface border-dashed p-5">
-          <div className="flex items-center gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/12 text-brand-ink">
-              <Camera className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-base font-semibold tracking-[-0.01em] leading-tight">
-                Seguir no Instagram
-              </p>
-              <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                +{bonuses.instagram.points} pontos, uma vez
-              </p>
-            </div>
-          </div>
-
-          <label
-            htmlFor="ig-handle"
-            className="mt-4 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+        {(showInstagram || services.length > 0) && (
+          <AppGroup
+            label="Ganhar pontos"
+            footer={
+              services.length > 0
+                ? "Os pontos de cada serviço entram na tua conta no fim do atendimento."
+                : undefined
+            }
           >
-            O teu Instagram
-          </label>
-          <div className="mt-1.5 flex items-center gap-2">
-            <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                @
-              </span>
-              <Input
-                id="ig-handle"
-                value={igHandle}
-                onChange={(e) => setIgHandle(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && igHandle.trim() && !pending) claimInstagram();
-                }}
-                placeholder="oteunome"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                className="h-12 pl-7 text-base"
+            {/* Pede o @ antes de dar os pontos: sem isso era um clique livre e
+             * não havia como saber quem seguiu de facto. */}
+            {showInstagram && (
+              <AppRow
+                index={0}
+                icon={
+                  <AppIcon tone="brand">
+                    <Camera />
+                  </AppIcon>
+                }
+                title="Seguir no Instagram"
+                subtitle="Uma vez, confirmado na barbearia"
+                trailing={<AppPill tone="brand">+{bonuses.instagram.points}</AppPill>}
+                onClick={() => setIgOpen(true)}
               />
-            </div>
-            <Button
-              onClick={claimInstagram}
-              disabled={pending || !igHandle.trim()}
-              className="h-12 shrink-0 rounded-full bg-brand px-5 font-semibold text-ink hover:bg-brand-hover"
-            >
-              {busyId === "instagram" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                "Confirmar"
-              )}
-            </Button>
-          </div>
-          <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-            Segue-nos e escreve aqui o teu nome de utilizador. Confirmamos na
-            barbearia.
-          </p>
-        </section>
-      )}
+            )}
+            {services.map((sv, i) => (
+              <AppRow
+                key={sv.id}
+                index={i + (showInstagram ? 1 : 0)}
+                icon={
+                  <AppIcon>
+                    <Scissors />
+                  </AppIcon>
+                }
+                title={sv.name}
+                trailing={<span className="shrink-0 text-[14px] font-semibold tabular-nums text-brand-ink">+{sv.points_value} pts</span>}
+              />
+            ))}
+          </AppGroup>
+        )}
 
-      {/* Como ganhar mais. Sem os bónus: o de registo já foi dado e o do
-       * Instagram tem o botão logo acima. */}
-      {services.length > 0 && (
-        <section className="mt-10">
-          <h2 className="display-3">
-            Como ganhar pontos
+        <section>
+          <h2 className="mb-1.5 px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            Histórico
           </h2>
-          <EarnList services={services} className="mt-4" />
-          <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-            Os pontos de cada serviço entram na tua conta no fim do
-            atendimento.
-          </p>
+          <LoyaltyHistory
+            entries={history}
+            emptyText="Ainda sem movimentos. O primeiro corte trata disso."
+          />
         </section>
-      )}
 
-      {/* Histórico */}
-      <section className="mt-10">
-        <h2 className="mb-4 display-3">
-          Histórico
-        </h2>
-        <LoyaltyHistory
-          entries={history}
-          emptyText="Ainda sem movimentos. O primeiro corte trata disso."
+        <AccountSettings
+          name={client.name}
+          phone={client.phone}
+          email={client.email}
+          onNameChange={setDisplayName}
         />
-      </section>
 
-      <AccountSettings
-        className="mt-10"
-        name={client.name}
-        phone={client.phone}
-        email={client.email}
-        onNameChange={setDisplayName}
-      />
+        <AppGroup>
+          <AppRow
+            icon={
+              <AppIcon>
+                <LogOut />
+              </AppIcon>
+            }
+            title="Terminar sessão"
+            tone="danger"
+            chevron={false}
+            disabled={signingOut}
+            onClick={signOut}
+            trailing={signingOut ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : undefined}
+          />
+        </AppGroup>
+      </div>
 
       <ConfirmDialog
         open={!!toRedeem}
@@ -452,28 +397,88 @@ export function MyCard({
           if (!open && !pending) setToRedeem(null);
         }}
         variant="default"
-        title="Confirmar resgate"
+        title="Confirmar troca"
         description={
           toRedeem
-            ? `Resgatar "${toRedeem.name}" por ${toRedeem.points_cost} pontos? Ficas com ${balance - toRedeem.points_cost} pontos e recebes um código para usar na barbearia.`
+            ? `Trocar ${toRedeem.points_cost} pontos por "${toRedeem.name}"? Ficas com ${balance - toRedeem.points_cost} pontos e recebes um código para usar na barbearia.`
             : ""
         }
-        confirmLabel="Resgatar"
-        loadingLabel="A resgatar…"
+        confirmLabel="Trocar"
+        loadingLabel="A trocar…"
         onConfirm={confirmRedeem}
         loading={pending}
       />
 
-      <p className="mt-12 pb-8 text-center text-[11.5px] leading-relaxed text-muted-foreground">
-        <Gift className="mr-1 inline h-3.5 w-3.5" />
-        Resgata quando quiseres: recebes um código por email e mostras na
-        barbearia.
-      </p>
+      {/* O código do cupão, em grande, para mostrar ao balcão. */}
+      <Dialog open={!!openCoupon} onOpenChange={(o) => !o && setOpenCoupon(null)}>
+        <DialogContent sheet>
+          <DialogHeader>
+            <DialogTitle>{openCoupon?.reward_label}</DialogTitle>
+          </DialogHeader>
+          <p className="text-[13.5px] text-muted-foreground">
+            Mostra ou diz este código ao barbeiro.
+          </p>
+          {openCoupon && <CouponCode code={openCoupon.code} className="mt-1" />}
+          {openCoupon?.expires_at && (
+            <p className="text-center text-[12.5px] text-muted-foreground">
+              Válido até{" "}
+              {new Intl.DateTimeFormat("pt-PT", {
+                timeZone: TZ,
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              }).format(new Date(openCoupon.expires_at))}
+            </p>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={igOpen} onOpenChange={setIgOpen}>
+        <DialogContent sheet>
+          <DialogHeader>
+            <DialogTitle>Seguir no Instagram</DialogTitle>
+          </DialogHeader>
+          <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+            Segue-nos e escreve aqui o teu nome de utilizador. Ganhas{" "}
+            <strong className="font-semibold text-foreground">+{bonuses.instagram.points} pontos</strong>{" "}
+            — confirmamos na barbearia.
+          </p>
+          <label htmlFor="ig-handle" className="mt-1 block text-[13px] font-medium">
+            O teu Instagram
+          </label>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base text-muted-foreground">
+              @
+            </span>
+            <Input
+              id="ig-handle"
+              value={igHandle}
+              onChange={(e) => setIgHandle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && igHandle.trim() && !pending) claimInstagram();
+              }}
+              placeholder="oteunome"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="done"
+              className="h-12 pl-8 text-base"
+            />
+          </div>
+          <Button
+            onClick={claimInstagram}
+            disabled={pending || !igHandle.trim()}
+            className="mt-1 h-12 w-full rounded-xl text-[15px] font-semibold"
+          >
+            {busyId === "instagram" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirmar"}
+          </Button>
+        </DialogContent>
+      </Dialog>
 
       {/* Como quer ser tratado. Aparece uma vez, sobre o cartão já criado — o
        * cartão fica à vista por trás e o nome muda enquanto se escreve. */}
       <Dialog open={askName} onOpenChange={(o) => !o && setAskName(false)}>
-        <DialogContent>
+        <DialogContent sheet>
           <DialogHeader>
             <DialogTitle>Como queres ser tratado?</DialogTitle>
           </DialogHeader>
@@ -490,9 +495,11 @@ export function MyCard({
             placeholder="O teu nome"
             autoFocus
             maxLength={60}
+            autoCapitalize="words"
+            enterKeyHint="done"
             className="mt-1 h-12 text-base"
           />
-          <div className="mt-2 flex gap-2">
+          <div className="mt-1 flex gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -500,20 +507,16 @@ export function MyCard({
                 setDisplayName(client.name);
                 setAskName(false);
               }}
-              className="flex-1"
+              className="h-12 flex-1 rounded-xl"
             >
               Agora não
             </Button>
             <Button
               onClick={saveName}
               disabled={pending || !displayName.trim()}
-              className="flex-1 rounded-full bg-brand font-semibold text-ink hover:bg-brand-hover"
+              className="h-12 flex-1 rounded-xl font-semibold"
             >
-              {busyId === "name" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                "Guardar"
-              )}
+              {busyId === "name" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Guardar"}
             </Button>
           </div>
         </DialogContent>
