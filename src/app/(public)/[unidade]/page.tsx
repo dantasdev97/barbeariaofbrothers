@@ -36,6 +36,7 @@ import {
 } from "@/components/public/sections/unit-page-sections";
 import { MarqueeBand } from "@/components/public/sections/marquee-band";
 import { UnitReviews } from "@/components/public/sections/home-reviews";
+import { UnitRankingSection } from "@/components/public/sections/unit-ranking";
 
 /**
  * Página de uma unidade — tudo o que é preciso para decidir e marcar, numa
@@ -115,6 +116,11 @@ export default async function UnitHome({
       />
       <TeamSection unit={unit} barbers={barbers} t={t} />
       <LoyaltySection unit={unit} t={t} program={program} hasCard={cardState.hasCard} />
+      {/* O ranking do mês, logo a seguir aos pontos. Em `Suspense`: vem da cache
+          do quadro, mas numa cache fria nunca atrasa o resto da página. */}
+      <Suspense fallback={null}>
+        <UnitRankingSection unit={unit} t={t} locale={locale} hasCard={cardState.hasCard} />
+      </Suspense>
       <ShopSection unit={unit} products={products} rewards={program.rewards} t={t} />
       <GallerySection unit={unit} t={t} />
       <UnitWhere unit={unit} t={t} />
