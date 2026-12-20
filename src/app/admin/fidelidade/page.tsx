@@ -14,6 +14,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/admin-auth";
 import { PageHeader } from "@/components/admin/page-header";
+import { UnitProgramSwitches } from "./unit-switches";
 import { MetricCard } from "@/components/admin/metric-card";
 import { SectionBoundary } from "@/components/admin/section-boundary";
 import {
@@ -117,6 +118,14 @@ export default async function FidelidadePage({
         title="Fidelidade"
         description={`Programa de pontos · ${monthLabel}`}
       />
+
+      <div className="mb-5">
+        <SectionBoundary label="o programa por unidade">
+          <Suspense fallback={null}>
+            <ProgramUnits />
+          </Suspense>
+        </SectionBoundary>
+      </div>
 
       <div className="mb-5">
         <SectionBoundary label="a configuração do programa">
@@ -225,6 +234,17 @@ const loadCatalog = cache(async () => {
  * linha, mostram quantos itens há em cada um e deixam de disputar a atenção
  * com o título.
  */
+/** O interruptor do programa em cada unidade: liga/desliga o cartão no site. */
+async function ProgramUnits() {
+  const { data, error } = await db()
+    .from("units")
+    .select("id, name, loyalty_active")
+    .eq("active", true)
+    .order("name");
+  if (error) throw new Error(`unidades: ${error.message}`);
+  return <UnitProgramSwitches units={(data ?? []).map((u) => ({ ...u, loyalty_active: !!u.loyalty_active }))} />;
+}
+
 async function ProgramTiles() {
   const { services, rewards, bonuses } = await loadCatalog();
 
