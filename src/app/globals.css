@@ -985,6 +985,15 @@
 .podium-twinkle {
   animation: twinkle 2400ms ease-in-out both 4;
 }
+/* `/programa`: o cartão sai do fundo do topo, inclinado, e assenta. */
+@keyframes program-card-in {
+  from { opacity: 0; transform: translateY(70px) rotate(-9deg) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) rotate(-3deg) scale(1); }
+}
+.program-card {
+  transform: rotate(-3deg);
+  animation: program-card-in 900ms var(--ease-out-strong) 260ms both;
+}
 /* Parado no primeiro fotograma até o pódio entrar no ecrã. */
 .podium-stage[data-play="false"] * {
   animation-play-state: paused !important;
@@ -1033,6 +1042,9 @@
   .podium-pop {
     animation: enter-fade 160ms ease both !important;
     animation-delay: 0ms !important;
+  }
+  .program-card {
+    animation: enter-fade 160ms ease both !important;
   }
   .crown-drop {
     animation: none !important;

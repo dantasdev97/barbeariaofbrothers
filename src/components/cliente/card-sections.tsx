@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Check, Loader2, Lock } from "lucide-react";
 import { ArtIcon, ArtTile, rewardArt, serviceArt } from "@/components/cliente/reward-art";
 import {
@@ -222,35 +223,51 @@ export function EarnPoints({
   services,
   instagram,
   onInstagram,
+  instagramHref,
 }: {
   services: LoyaltyServiceRow[];
   /** Bónus do Instagram por reclamar, ou `null`. */
   instagram: { points: number } | null;
-  onInstagram: () => void;
+  /** No cartão: abre o pedido do @. */
+  onInstagram?: () => void;
+  /** Fora do cartão (`/programa`): leva ao login. */
+  instagramHref?: string;
 }) {
   const top = services.reduce((m, s) => Math.max(m, s.points_value), 0);
+  const igClass =
+    "group relative mb-2.5 flex w-full items-center gap-3.5 overflow-hidden rounded-2xl bg-ink p-3.5 text-left text-white transition-transform duration-150 ease-out-strong active:scale-[0.985]";
+  const igBody = instagram && (
+    <>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-brand/30 blur-2xl"
+      />
+      <span className="relative grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[16px] bg-white/10">
+        <ArtIcon art="instagram" className="h-9 w-9" />
+      </span>
+      <span className="relative min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold">Segue-nos no Instagram</span>
+        <span className="block text-[12.5px] text-white/70">Uma vez · confirmado na barbearia</span>
+      </span>
+      <span className="relative shrink-0 rounded-full bg-brand px-3 py-1.5 text-[13px] font-bold text-ink">
+        +{instagram.points} pts
+      </span>
+    </>
+  );
   return (
     <div>
-      {instagram && (
+      {instagram && instagramHref && (
+        <Link href={instagramHref} className={igClass}>
+          {igBody}
+        </Link>
+      )}
+      {instagram && !instagramHref && (
         <button
           type="button"
           onClick={onInstagram}
-          className="group relative mb-2.5 flex w-full items-center gap-3.5 overflow-hidden rounded-2xl bg-ink p-3.5 text-left text-white transition-transform duration-150 ease-out-strong active:scale-[0.985]"
+          className={igClass}
         >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-brand/30 blur-2xl"
-          />
-          <span className="relative grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[16px] bg-white/10">
-            <ArtIcon art="instagram" className="h-9 w-9" />
-          </span>
-          <span className="relative min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">Segue-nos no Instagram</span>
-            <span className="block text-[12.5px] text-white/70">Uma vez · confirmado na barbearia</span>
-          </span>
-          <span className="relative shrink-0 rounded-full bg-brand px-3 py-1.5 text-[13px] font-bold text-ink">
-            +{instagram.points} pts
-          </span>
+          {igBody}
         </button>
       )}
 

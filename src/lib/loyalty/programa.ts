@@ -1,8 +1,7 @@
 import "server-only";
 import { getAllUnits, getLoyaltyUnits, getUnitBySlug } from "@/lib/data";
 import { getCardState } from "@/lib/loyalty/session";
-import { getUnitProgram } from "@/lib/loyalty/unit-program";
-import type { EarnListBonuses } from "@/components/cliente/earn-list";
+import { getUnitProgram, type EarnListBonuses } from "@/lib/loyalty/unit-program";
 import type {
   LoyaltyRewardRow,
   LoyaltyServiceRow,
