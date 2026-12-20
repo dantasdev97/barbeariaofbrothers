@@ -232,11 +232,6 @@ export type Dictionary = {
       cta: string; ctaPlain: string; haveAccount: string; signIn: string; myCard: string;
       earnTitle: string; rewardsTitle: string; rewardsEmpty: string;
     };
-    /** Ranking do mês do Of Brothers Club, na página da unidade. `{month}` = nome do mês. */
-    ranking: {
-      eyebrow: string; title: string; text: string; emptyTitle: string; emptyText: string;
-      full: string; join: string; lastCrown: string; privacy: string; podium: string;
-    };
     shop: { eyebrow: string; title: string; text: string; textPoints: string; orPoints: string };
     gallery: { title: string; alt: string };
     reviews: { eyebrow: string; title: string; count: string; stars: string; source: string; unitLink: string; write: string; writeLabel: string };
@@ -561,18 +556,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         earnTitle: "Como ganhar pontos",
         rewardsTitle: "Recompensas",
         rewardsEmpty: "Recompensas em preparação.",
-      },
-      ranking: {
-        eyebrow: "Of Brothers Club",
-        title: "Ranking de {month}",
-        text: "Quem mais visitar a barbearia este mês leva a coroa 👑. Recomeça no dia 1.",
-        emptyTitle: "Ainda ninguém este mês",
-        emptyText: "A tua próxima visita pode pôr-te no topo.",
-        full: "Ver ranking completo",
-        join: "Criar cartão e participar",
-        lastCrown: "Coroa de {month}",
-        privacy: "Só aparece quem escolhe participar, com o nome abreviado. Ninguém vê as visitas dos outros.",
-        podium: "Pódio de {month}",
       },
       shop: {
         eyebrow: "Loja",
@@ -931,18 +914,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         rewardsTitle: "Rewards",
         rewardsEmpty: "Rewards coming soon.",
       },
-      ranking: {
-        eyebrow: "Of Brothers Club",
-        title: "{month} ranking",
-        text: "Whoever visits the barbershop most this month wins the crown 👑. It restarts on the 1st.",
-        emptyTitle: "No one yet this month",
-        emptyText: "Your next visit could put you at the top.",
-        full: "See full ranking",
-        join: "Get your card and join",
-        lastCrown: "{month} crown",
-        privacy: "Only people who choose to take part appear, with a shortened name. Nobody sees anyone else’s visits.",
-        podium: "{month} podium",
-      },
       shop: {
         eyebrow: "Shop",
         title: "Take it home",
@@ -1299,18 +1270,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         earnTitle: "Comment gagner des points",
         rewardsTitle: "Récompenses",
         rewardsEmpty: "Récompenses en préparation.",
-      },
-      ranking: {
-        eyebrow: "Of Brothers Club",
-        title: "Classement de {month}",
-        text: "Celui qui vient le plus souvent ce mois-ci gagne la couronne 👑. Tout repart le 1er.",
-        emptyTitle: "Personne pour l’instant ce mois-ci",
-        emptyText: "Ta prochaine visite peut te placer en tête.",
-        full: "Voir le classement complet",
-        join: "Créer ma carte et participer",
-        lastCrown: "Couronne de {month}",
-        privacy: "Seuls ceux qui choisissent de participer apparaissent, avec un nom abrégé. Personne ne voit les visites des autres.",
-        podium: "Podium de {month}",
       },
       shop: {
         eyebrow: "Boutique",
@@ -1669,18 +1628,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         rewardsTitle: "Recompensas",
         rewardsEmpty: "Recompensas en preparación.",
       },
-      ranking: {
-        eyebrow: "Of Brothers Club",
-        title: "Ranking de {month}",
-        text: "Quien más visite la barbería este mes se lleva la corona 👑. Empieza de nuevo el día 1.",
-        emptyTitle: "Todavía nadie este mes",
-        emptyText: "Tu próxima visita puede ponerte en lo más alto.",
-        full: "Ver ranking completo",
-        join: "Crear tarjeta y participar",
-        lastCrown: "Corona de {month}",
-        privacy: "Solo aparece quien elige participar, con el nombre abreviado. Nadie ve las visitas de los demás.",
-        podium: "Podio de {month}",
-      },
       shop: {
         eyebrow: "Tienda",
         title: "Llévatelo a casa",
@@ -2037,18 +1984,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         earnTitle: "So sammelst du Punkte",
         rewardsTitle: "Prämien",
         rewardsEmpty: "Prämien in Vorbereitung.",
-      },
-      ranking: {
-        eyebrow: "Of Brothers Club",
-        title: "Rangliste {month}",
-        text: "Wer diesen Monat am häufigsten kommt, gewinnt die Krone 👑. Am 1. geht es von vorn los.",
-        emptyTitle: "Diesen Monat noch niemand",
-        emptyText: "Dein nächster Besuch kann dich an die Spitze bringen.",
-        full: "Ganze Rangliste ansehen",
-        join: "Karte erstellen und mitmachen",
-        lastCrown: "Krone {month}",
-        privacy: "Nur wer mitmachen will, erscheint – mit abgekürztem Namen. Niemand sieht die Besuche der anderen.",
-        podium: "Podium {month}",
       },
       shop: {
         eyebrow: "Shop",
