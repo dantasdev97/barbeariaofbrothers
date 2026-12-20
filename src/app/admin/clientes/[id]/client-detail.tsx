@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { LevelPill } from "@/components/club/level-badge";
+import type { ClubStatus } from "@/lib/club/levels";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -167,7 +169,10 @@ export function ClientDetail({
   transactions,
   cardUrl,
   qrDataUrl,
+  club,
 }: {
+  /** Nível do Club, calculado no servidor. */
+  club: ClubStatus;
   client: ClientView;
   units: UnitLite[];
   unitBalances: Array<{ unitId: string; unitName: string; balance: number }>;
@@ -259,6 +264,13 @@ export function ClientDetail({
               </p>
               <p className="mt-0.5 text-[12px] text-muted-foreground/80">
                 Cliente desde {client.createdAt}
+              </p>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <LevelPill level={club.level.key} />
+                <span className="text-[12px] tabular-nums text-muted-foreground">
+                  {club.visitsYear} {club.visitsYear === 1 ? "visita" : "visitas"} / ano ·{" "}
+                  {club.badges.filter((b) => b.earned).length} de {club.badges.length} conquistas
+                </span>
               </p>
             </div>
           </div>

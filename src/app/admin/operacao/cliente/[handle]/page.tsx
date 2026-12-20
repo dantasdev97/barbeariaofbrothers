@@ -12,6 +12,7 @@ import {
 } from "@/lib/loyalty/queries";
 import { getReviewLinks } from "@/lib/review-links";
 import { intlDigits } from "@/lib/unit-info";
+import { getClubStatusForStaff } from "@/lib/club/server";
 import { OperacaoCliente, type ReviewAskData } from "./operacao-cliente";
 
 export const dynamic = "force-dynamic";
@@ -61,13 +62,14 @@ export default async function ClienteOperacaoPage({
     allowedUnits[0].id;
 
   const operatingUnit = allowedUnits.find((u) => u.id === operatingUnitId)!;
-  const [balance, transactions, services, rewards, reviewLinks] = await Promise.all([
+  const [balance, transactions, services, rewards, reviewLinks, club] = await Promise.all([
     getClientBalance(client.id, operatingUnitId),
     getRecentTransactions(client.id, operatingUnitId, 5),
     getActiveServices(operatingUnitId),
     getActiveRewards(operatingUnitId),
     // Nunca deixa a ficha sem abrir: sem link, o pedido de avaliação não aparece.
     getReviewLinks([operatingUnit]).catch(() => ({}) as Awaited<ReturnType<typeof getReviewLinks>>),
+    getClubStatusForStaff(client),
   ]);
 
   const link = reviewLinks[operatingUnitId];
@@ -98,6 +100,7 @@ export default async function ClienteOperacaoPage({
       rewards={rewards}
       review={review}
       canSetReviewLink={profile.role === "super_admin"}
+      club={club}
     />
   );
 }

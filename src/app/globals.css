@@ -91,6 +91,12 @@
   --animate-spin-slow: spin-slow 24s linear infinite;
   --animate-panel-in: panel-in 220ms var(--ease-out-strong) both;
   --animate-tick: tick 240ms var(--ease-out-strong) both;
+  /* Of Brothers Club — conquistas: uma vez, nunca em loop. */
+  --animate-crown-rise: crown-rise 420ms var(--ease-out-strong) both;
+  --animate-shine-once: shine-once 700ms var(--ease-out-strong) 220ms both;
+  --animate-badge-pop: badge-pop 360ms var(--ease-out-strong) both;
+  --animate-level-fill: level-fill 700ms var(--ease-out-strong) 120ms both;
+  --animate-spark: spark 720ms var(--ease-out-strong) both;
 }
 
 /* ── Light / cream theme (public site) ── */
@@ -330,6 +336,34 @@
 @keyframes pop-in {
   from { opacity: 0; transform: scale(0.92); }
   to   { opacity: 1; transform: scale(1); }
+}
+
+/* ---- Of Brothers Club ----
+ * A coroa sobe 8px e assenta; o brilho atravessa-a uma vez; o distintivo novo
+ * salta de 0.85; a barra do nível cresce da esquerda; as faíscas saem do
+ * símbolo em raio (`--dx`/`--dy` por faísca) e apagam-se. */
+@keyframes crown-rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes shine-once {
+  from { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  to   { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+@keyframes badge-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes level-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes spark {
+  from { opacity: 0; transform: translate(0, 0) rotate(45deg) scale(0.4); }
+  25%  { opacity: 1; }
+  to   { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(45deg) scale(1); }
 }
 
 /* ---- Desenho de 2026 ----
@@ -776,6 +810,11 @@
   }
   .spin-badge {
     animation: none !important;
+  }
+  /* Club: as faíscas e o brilho são só decoração — saem; o símbolo fica. */
+  .club-spark,
+  .club-shine {
+    display: none !important;
   }
   /* O feixe do scanner é puro movimento: desaparece em vez de congelar a meio.
    * Os cantos da moldura ficam à vista, opacos — continuam a dizer onde pôr o

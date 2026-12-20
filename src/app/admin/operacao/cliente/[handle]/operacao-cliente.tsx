@@ -21,6 +21,8 @@ import { tick } from "@/lib/gestures";
 import { cn } from "@/lib/utils";
 import { loyaltyEarn, loyaltyRedeem } from "@/lib/loyalty/actions";
 import { ReviewAsk, ReviewAskSetup, type ReviewAskData } from "./review-ask";
+import { LevelBadge, LevelPill } from "@/components/club/level-badge";
+import type { ClubStatus, LevelDef } from "@/lib/club/levels";
 
 export type { ReviewAskData };
 import type {
@@ -70,6 +72,7 @@ export function OperacaoCliente({
   rewards,
   review,
   canSetReviewLink,
+  club,
 }: {
   client: ClientRow;
   unitId: string;
@@ -81,6 +84,8 @@ export function OperacaoCliente({
   rewards: LoyaltyRewardRow[];
   review: ReviewAskData | null;
   canSetReviewLink: boolean;
+  /** Nível do Club, contado em todas as unidades. */
+  club: ClubStatus;
 }) {
   const router = useRouter();
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -115,6 +120,14 @@ export function OperacaoCliente({
     }
   }, [balance]);
 
+  // O Club conta uma visita por dia. O estado com que o ecrã abriu diz se a
+  // de hoje já contou; o primeiro lançamento confirmado desta visita pode
+  // fazer o cliente subir de nível — e o barbeiro dá-lhe os parabéns na hora.
+  const clubAtOpen = useRef(club);
+  const visitCounted = useRef(club.visitedToday);
+  const [levelUp, setLevelUp] = useState<LevelDef | null>(null);
+  const shownLevel = levelUp ?? club.level;
+
   const shownBalance = balance + optimistic;
   const unitName = units.find((u) => u.id === unitId)?.name ?? "Of Brothers";
 
@@ -141,6 +154,14 @@ export function OperacaoCliente({
           }
           awaitingRef.current += p.pts;
           flashDone(p.serviceId);
+          if (!visitCounted.current) {
+            visitCounted.current = true;
+            const before = clubAtOpen.current;
+            if (before.next && before.visitsYear + 1 >= before.next.level.minVisits) {
+              setLevelUp(before.next.level);
+              tick(20);
+            }
+          }
           // Uma vez por visita: depois do serviço é a altura de pedir a avaliação.
           if (!reviewAutoOpened.current) {
             reviewAutoOpened.current = true;
@@ -334,8 +355,29 @@ export function OperacaoCliente({
             <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
               {client.phone ?? client.email ?? "sem contacto"}
             </p>
+            <p className="mt-1.5 flex items-center gap-2">
+              <LevelPill level={shownLevel.key} />
+              <span className="text-[12px] tabular-nums text-muted-foreground">
+                {club.visitsYear} {club.visitsYear === 1 ? "visita" : "visitas"} / ano
+              </span>
+            </p>
           </div>
         </div>
+
+        {levelUp && (
+          <div
+            role="status"
+            className="relative mt-4 flex animate-badge-pop items-center gap-3 rounded-xl bg-ink px-3.5 py-3 text-white"
+          >
+            <span className="animate-crown-rise">
+              <LevelBadge level={levelUp.key} size={34} title={`Nível ${levelUp.label}`} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-semibold">Subiu para {levelUp.label} 🎉</span>
+              <span className="block text-[12.5px] text-white/70">Dá-lhe os parabéns!</span>
+            </span>
+          </div>
+        )}
 
         <div className="relative mt-5 flex items-end justify-between gap-3">
           <div>

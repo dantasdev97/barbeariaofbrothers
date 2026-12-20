@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { clubStatusFrom, getClubTransactions } from "@/lib/club/server";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import QRCode from "qrcode";
@@ -49,6 +50,7 @@ export default async function ClienteDetailPage({
     { data: transactions },
     { data: services },
     { data: rewards },
+    clubTxs,
   ] = await Promise.all([
     sb.from("clients").select("*").eq("id", id).maybeSingle(),
     sb.from("units").select("id, name, slug").order("name"),
@@ -61,9 +63,12 @@ export default async function ClienteDetailPage({
       .limit(100),
     sb.from("loyalty_services").select("id, name"),
     sb.from("loyalty_rewards").select("id, name"),
+    getClubTransactions(id),
   ]);
 
   if (!client) notFound();
+
+  const club = clubStatusFrom(clubTxs, client);
 
   // Preferir o slug amigável (mais legível em SMS/partilha)
   const url = cardUrl(client.public_slug ?? client.qr_token);
@@ -150,6 +155,7 @@ export default async function ClienteDetailPage({
         transactions={txs}
         cardUrl={url}
         qrDataUrl={qrDataUrl}
+        club={club}
       />
     </div>
   );
