@@ -22,6 +22,7 @@ export function GoogleSignInButton({
   unitSlug,
   label = "Continuar com Google",
   className,
+  onStart,
 }: {
   next?: string;
   /**
@@ -31,11 +32,14 @@ export function GoogleSignInButton({
   unitSlug?: string;
   label?: string;
   className?: string;
+  /** Corre antes de sair para a Google (ex.: lembrar o método usado). */
+  onStart?: () => void;
 }) {
   const [pending, setPending] = useState(false);
 
   async function signIn() {
     setPending(true);
+    onStart?.();
     try {
       // O `next` viaja pelo Supabase, e é lá que se perde: se o URL pedido
       // não bater certo com a lista de "Redirect URLs" do projecto, o
