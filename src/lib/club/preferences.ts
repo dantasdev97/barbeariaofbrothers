@@ -14,6 +14,11 @@
 export type ClubPrefs = {
   /** Já viu a apresentação do Club (em qualquer aparelho). */
   onboarded: boolean;
+  /**
+   * A última versão da apresentação que viu: 0 nunca viu, 1 a primeira
+   * (níveis, conquistas, ranking), {@link CLUB_TOUR} a atual.
+   */
+  tour: number;
   /** `true` autorizou, `false` recusou, `null` ainda não respondeu. */
   ranking: boolean | null;
 };
@@ -22,13 +27,26 @@ export const CLUB_META = {
   onboardedAt: "club_onboarded_at",
   ranking: "club_ranking",
   rankingAt: "club_ranking_at",
+  tour: "club_tour",
 } as const;
+
+/**
+ * Versão atual da apresentação. Subir este número volta a mostrar as
+ * novidades a quem já tem conta (uma vez, em qualquer aparelho).
+ * 2 — cartão com foto ou personagem, ranking dentro do cartão, novas
+ *     secções de pontos e histórico.
+ */
+export const CLUB_TOUR = 2;
 
 export function readClubPrefs(meta: Record<string, unknown> | null | undefined): ClubPrefs {
   const m = meta ?? {};
   const r = m[CLUB_META.ranking];
+  const onboarded = typeof m[CLUB_META.onboardedAt] === "string";
+  const t = m[CLUB_META.tour];
   return {
-    onboarded: typeof m[CLUB_META.onboardedAt] === "string",
+    onboarded,
+    // Quem viu a primeira apresentação antes de haver versões conta como 1.
+    tour: typeof t === "number" ? t : onboarded ? 1 : 0,
     ranking: typeof r === "boolean" ? r : null,
   };
 }

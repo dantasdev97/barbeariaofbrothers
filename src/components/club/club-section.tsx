@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { AppGroup, AppIcon, AppRow } from "@/components/cliente/app-ui";
 import { ClubWelcome } from "@/components/club/club-welcome";
 import { saveClubPrefs } from "@/components/club/save-club-prefs";
-import type { ClubPrefs } from "@/lib/club/preferences";
+import { CLUB_TOUR, type ClubPrefs } from "@/lib/club/preferences";
 import type { ClubRankingSummary } from "@/lib/club/summary";
 import { BadgeIcon, BadgeTile } from "@/components/club/badge-tile";
 import { LevelBadge } from "@/components/club/level-badge";
@@ -100,6 +100,7 @@ export function ClubSection({
   prefs,
   ranking: board,
   fullRanking,
+  me,
 }: {
   status: ClubStatus;
   prefs: ClubPrefs;
@@ -107,6 +108,8 @@ export function ClubSection({
   ranking?: ClubRankingSummary | null;
   /** O quadro todo (pódio, lista, à espera), mostrado logo no cartão. */
   fullRanking?: PublicRanking | null;
+  /** Nome, foto e coroa do cliente (o passo do cartão nas novidades). */
+  me?: { name: string; src: string | null; crowned: boolean };
 }) {
   const router = useRouter();
   // "__server" no servidor e na hidratação: nada de celebração até o
@@ -118,9 +121,12 @@ export function ClubSection({
   const [levelsOpen, setLevelsOpen] = useState(false);
   const [badgesOpen, setBadgesOpen] = useState(false);
 
-  // Apresentação: uma vez por conta (guardado na conta, vale em todos os
-  // aparelhos). Fecha logo; o pedido ao servidor vai em segundo plano.
-  const [welcomeDone, setWelcomeDone] = useState(prefs.onboarded);
+  // Apresentação: uma vez por versão e por conta (guardado na conta, vale em
+  // todos os aparelhos). Quem nunca viu o Club recebe a apresentação toda;
+  // quem já viu uma versão anterior recebe só as novidades. Fecha logo; o
+  // pedido ao servidor vai em segundo plano.
+  const tourMode = prefs.onboarded ? "update" : "welcome";
+  const [welcomeDone, setWelcomeDone] = useState(prefs.tour >= CLUB_TOUR);
   const [ranking, setRanking] = useState<boolean | null>(prefs.ranking);
   const [savingRanking, setSavingRanking] = useState(false);
 
@@ -128,7 +134,11 @@ export function ClubSection({
     setWelcomeDone(true);
     if (typeof choice === "boolean") setRanking(choice);
     markSeen();
-    saveClubPrefs({ onboarded: true, ranking: choice })
+    saveClubPrefs({
+      onboarded: tourMode === "welcome" ? true : undefined,
+      tour: CLUB_TOUR,
+      ranking: choice,
+    })
       // A posição no ranking é calculada no servidor com a escolha atual.
       .then(() => choice === true && router.refresh())
       .catch(() => {
@@ -335,7 +345,16 @@ export function ClubSection({
 
       <Celebration moment={moment} onDone={markSeen} />
 
-      <ClubWelcome open={hydrated && !welcomeDone} status={status} onFinish={finishWelcome} />
+      <ClubWelcome
+        open={hydrated && !welcomeDone}
+        status={status}
+        onFinish={finishWelcome}
+        mode={tourMode}
+        me={me}
+        hasRanking={!!fullRanking && !!board && !board.excluded}
+        askRanking={ranking === null}
+        rankingOff={ranking === false}
+      />
     </>
   );
 }
