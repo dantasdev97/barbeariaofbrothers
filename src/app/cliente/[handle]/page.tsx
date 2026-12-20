@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import type { Metadata } from "next";
 import QRCode from "qrcode";
-import { ArrowRight, Gift } from "lucide-react";
+import { Gift, MapPin, UserRound } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cardUrl } from "@/lib/loyalty/qr";
@@ -13,9 +12,8 @@ import { TZ } from "@/lib/date-range";
 import { CardStats } from "@/components/cliente/card-stats";
 import { LoyaltyCard, type NextReward } from "@/components/cliente/loyalty-card";
 import { LoyaltyHistory } from "@/components/cliente/loyalty-history";
-import { Header } from "@/components/public/header";
-import { Footer } from "@/components/public/footer";
-import { staggerIndex } from "@/lib/motion";
+import { AppGroup, AppIcon, AppPill, AppRow } from "@/components/cliente/app-ui";
+import { ClientShell } from "@/components/cliente/client-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -145,164 +143,124 @@ export default async function CartaoPublico({
     (b) => b.unit_id !== primaryUnit?.id && b.balance > 0,
   );
 
-  return (
-    <>
-      {primaryUnit && <Header unit={primaryUnit} units={allUnits} />}
-      <main className="flex-1 bg-background">
-        <div className="page-enter mx-auto w-full max-w-2xl px-5 py-8 sm:px-6 sm:py-12">
-          <LoyaltyCard
-            name={client.name}
-            unitName={primaryUnit?.name ?? null}
-            balance={primaryBalance.balance}
-            qrDataUrl={qrDataUrl}
-            nextReward={nextReward}
-            bookingUrl={primaryUnit?.buk_url ?? null}
-          />
+  const content = (
+    <div className="page-enter mx-auto w-full max-w-xl px-4 pb-12 pt-4 sm:px-5 sm:pt-8">
+      <LoyaltyCard
+        name={client.name}
+        unitName={primaryUnit?.name ?? null}
+        balance={primaryBalance.balance}
+        qrDataUrl={qrDataUrl}
+        nextReward={nextReward}
+        bookingUrl={primaryUnit?.buk_url ?? null}
+      />
 
-          <CardStats stats={stats} memberSince={memberSince} className="mt-5" />
+      <CardStats stats={stats} memberSince={memberSince} className="mt-4" />
 
-          {/* Saldos noutras unidades */}
-          {otherBalances.length > 0 && (
-            <section className="mt-8 surface p-5">
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                Saldos noutras unidades
-              </h2>
-              <div className="mt-3 grid gap-2">
-                {otherBalances.map((b) => (
-                  <div
-                    key={b.unit_id}
-                    className="flex items-center justify-between rounded-[14px] bg-background px-4 py-3 text-sm"
-                  >
-                    <span className="font-medium">
-                      {unitMap.get(b.unit_id) ?? "—"}
-                    </span>
-                    <span className="font-mono font-semibold text-brand-ink">
-                      {b.balance}
-                      <span aria-hidden> pts</span>
-                      <span className="sr-only"> pontos</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-3 text-[11.5px] text-muted-foreground">
-                Total acumulado:{" "}
-                <span className="font-semibold text-foreground">
-                  {totalBalance} pts
-                </span>
-              </p>
-            </section>
-          )}
-
-          {/* Recompensas */}
-          <section className="mt-10">
-            <div className="mb-4 flex items-end justify-between gap-3">
-              <div>
-                <h2 className="display-3">
-                  Recompensas
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {primaryUnit?.name}
-                </p>
-              </div>
-              <Gift aria-hidden className="h-5 w-5 shrink-0 text-brand-ink" />
-            </div>
-
-            {visibleRewards.length === 0 ? (
-              <p className="surface border-dashed p-8 text-center text-sm text-muted-foreground">
-                Recompensas em breve.
-              </p>
-            ) : (
-              <div className="stagger grid gap-3 sm:grid-cols-2">
-                {visibleRewards.map((r, i) => {
-                  const pct = Math.min(
-                    100,
-                    Math.round((primaryBalance.balance / r.points_cost) * 100),
-                  );
-                  const unlocked = primaryBalance.balance >= r.points_cost;
-                  return (
-                    <div
-                      key={r.id}
-                      {...staggerIndex(i)}
-                      className={`surface p-5 ${unlocked ? "border-brand" : ""}`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h3 className="text-base font-semibold tracking-[-0.01em] leading-tight">
-                            {r.name}
-                          </h3>
-                          {r.description && (
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {r.description}
-                            </p>
-                          )}
-                        </div>
-                        <div className="shrink-0 rounded-full bg-bg-surface px-3 py-1 text-[13px] font-bold num">
-                          {r.points_cost} pts
-                        </div>
-                      </div>
-                      <div
-                        role="progressbar"
-                        aria-valuenow={pct}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={`Progresso para ${r.name}`}
-                        className="mt-4 h-1.5 overflow-hidden rounded-full bg-border"
-                      >
-                        <div
-                          className="progress-grow h-full rounded-full bg-brand"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <p
-                        className={`mt-2 text-right text-[11.5px] font-medium ${
-                          unlocked ? "text-brand-ink" : "text-muted-foreground"
-                        }`}
-                      >
-                        {unlocked
-                          ? "Pronto a resgatar"
-                          : `Faltam ${r.points_cost - primaryBalance.balance} pts`}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          {/* Histórico */}
-          <section className="mt-10">
-            <h2 className="mb-4 display-3">
-              Histórico
-            </h2>
-            <LoyaltyHistory
-              entries={history}
-              emptyText="Ainda sem visitas registadas."
-              showUnit={otherBalances.length > 0}
-            />
-          </section>
-
-          {/* Este cartão é só de leitura: resgatar exige sessão. Sem este
-           * convite, quem já tem pontos suficientes não tinha como saber
-           * onde os trocar. */}
-          <Link
-            href={isOwner ? "/minha-conta" : "/entrar"}
-            className="mt-10 flex min-h-14 items-center justify-between gap-3 surface px-5 py-4 transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.99] hover-fine:hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+      <div className="mt-7 space-y-7">
+        {otherBalances.length > 0 && (
+          <AppGroup
+            label="Saldos noutras unidades"
+            footer={`Total acumulado: ${totalBalance} pts`}
           >
-            <span className="min-w-0">
-              <span className="block font-medium leading-tight">
-                {isOwner ? "Gerir o meu cartão" : "É o teu cartão?"}
-              </span>
-              <span className="mt-0.5 block text-[13px] text-muted-foreground">
-                {isOwner
-                  ? "Resgatar pontos, ver cupões e dados da conta"
-                  : "Entra para resgatar os teus pontos"}
-              </span>
-            </span>
-            <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-brand-ink" />
-          </Link>
-        </div>
-      </main>
-      {primaryUnit && <Footer unit={primaryUnit} units={allUnits} />}
-    </>
+            {otherBalances.map((b, i) => (
+              <AppRow
+                key={b.unit_id}
+                index={i}
+                icon={
+                  <AppIcon>
+                    <MapPin />
+                  </AppIcon>
+                }
+                title={unitMap.get(b.unit_id) ?? "—"}
+                trailing={<AppPill tone="brand">{b.balance} pts</AppPill>}
+              />
+            ))}
+          </AppGroup>
+        )}
+
+        <AppGroup label={primaryUnit ? `Recompensas · ${primaryUnit.name}` : "Recompensas"}>
+          {visibleRewards.length === 0 ? (
+            <AppRow title="Recompensas em breve" />
+          ) : (
+            visibleRewards.map((r, i) => {
+              const pct = Math.min(100, Math.round((primaryBalance.balance / r.points_cost) * 100));
+              const unlocked = primaryBalance.balance >= r.points_cost;
+              return (
+                <AppRow
+                  key={r.id}
+                  index={i}
+                  icon={
+                    <AppIcon tone={unlocked ? "solid" : "neutral"}>
+                      <Gift />
+                    </AppIcon>
+                  }
+                  title={r.name}
+                  subtitle={
+                    unlocked ? (
+                      <span className="font-medium text-good-ink">Pronto a trocar</span>
+                    ) : (
+                      `Faltam ${r.points_cost - primaryBalance.balance} pts`
+                    )
+                  }
+                  trailing={<AppPill tone={unlocked ? "ink" : "neutral"}>{r.points_cost} pts</AppPill>}
+                >
+                  {!unlocked && (
+                    <span
+                      role="progressbar"
+                      aria-valuenow={pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Progresso para ${r.name}`}
+                      className="mt-2 block h-1 overflow-hidden rounded-full bg-black/[0.06]"
+                    >
+                      <span className="progress-grow block h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+                    </span>
+                  )}
+                </AppRow>
+              );
+            })
+          )}
+        </AppGroup>
+
+        <section>
+          <h2 className="mb-1.5 px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            Histórico
+          </h2>
+          <LoyaltyHistory
+            entries={history}
+            emptyText="Ainda sem visitas registadas."
+            showUnit={otherBalances.length > 0}
+          />
+        </section>
+
+        {/* Este cartão é só de leitura: trocar pontos exige sessão. Sem este
+         * convite, quem já tem pontos suficientes não tinha como saber
+         * onde os trocar. */}
+        <AppGroup>
+          <AppRow
+            href={isOwner ? "/minha-conta" : "/entrar"}
+            icon={
+              <AppIcon tone="brand">
+                <UserRound />
+              </AppIcon>
+            }
+            title={isOwner ? "Gerir o meu cartão" : "É o teu cartão?"}
+            subtitle={
+              isOwner
+                ? "Trocar pontos, ver cupões e dados da conta"
+                : "Entra para trocar os teus pontos"
+            }
+          />
+        </AppGroup>
+      </div>
+    </div>
+  );
+
+  if (!primaryUnit) return <main className="client-app flex-1 bg-background">{content}</main>;
+
+  return (
+    <ClientShell unit={primaryUnit} units={allUnits} hasCard={isOwner} app>
+      {content}
+    </ClientShell>
   );
 }

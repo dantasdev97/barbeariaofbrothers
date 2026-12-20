@@ -154,12 +154,6 @@ export default async function ProductDetail({
               )}
             </div>
 
-            {p.description && (
-              <p className="lead mt-6">
-                {p.description}
-              </p>
-            )}
-
             <ProductActions
               unit={unit}
               outOfStock={p.out_of_stock || p.stock === 0}
@@ -170,8 +164,20 @@ export default async function ProductDetail({
                 price_cents: p.price_cents,
                 image_url: p.image_url,
               }}
-              className="mt-8"
+              className="mt-6"
             />
+
+            <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+              {t.productDetail.whatsappNote}
+            </p>
+
+            {/* A descrição vem depois dos botões: no telemóvel o texto longo
+             * empurrava o "Adicionar" para baixo da dobra. */}
+            {p.description && (
+              <p className="mt-6 text-[16px] leading-relaxed text-muted-foreground">
+                {p.description}
+              </p>
+            )}
 
             {/* Share */}
             <div className="mt-6 flex items-center gap-3">
@@ -205,11 +211,6 @@ export default async function ProductDetail({
               </a>
             </div>
 
-            <div className="surface mt-6 p-5">
-              <p className="text-sm text-muted-foreground">
-                {t.productDetail.whatsappNote}
-              </p>
-            </div>
           </div>
         </article>
 

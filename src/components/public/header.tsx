@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, LayoutGrid, ShoppingBag, UserRound } from "lucide-react";
 import type { UnitRow } from "@/types/database.types";
@@ -37,12 +38,19 @@ type Props = {
  * opaca. A navegação aponta para secções da própria página (#servicos,
  * #equipa, #visita) — é uma página só, não precisa de três.
  */
+const noopSubscribe = () => () => {};
+
 export function Header({ unit, units, hasCard = false, hasBarbers = false }: Props) {
   const router = useRouter();
   const setSlug = useUnidade((s) => s.setSlug);
-  const totalItems = useCart((s) => s.totalItems());
+  const cartItems = useCart((s) => s.totalItems());
+  // O carrinho vive no localStorage: o servidor não o conhece. Até hidratar
+  // mostra-se sem contador, senão o HTML do servidor e o do cliente diferem.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const totalItems = hydrated ? cartItems : 0;
   const { t } = useT();
 
+  const compact = useCompactOnScroll();
   const base = `/${unit.slug}`;
   const num = unitNumber(unit);
 
@@ -181,8 +189,17 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
         </div>
       </div>
 
-      {/* Navegação — telemóvel */}
-      <nav aria-label={unit.name} className="lg:hidden">
+      {/* Navegação — telemóvel. Recolhe ao descer e volta ao subir: as duas
+       * linhas fixas ocupavam quase um quarto do ecrã de um telemóvel, e a
+       * marcação continua à mão na barra de baixo. Recebe foco → reaparece. */}
+      <nav
+        aria-label={unit.name}
+        onFocusCapture={() => compact.reveal()}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out-strong motion-reduce:transition-none lg:hidden ${
+          compact.hidden ? "grid-rows-[0fr]" : "grid-rows-[1fr]"
+        }`}
+      >
+        <div className="overflow-hidden">
         <div className="wrap flex h-14 items-center justify-between gap-2 pb-2">
           {/* Mobile first: a lista desliza na horizontal se não couber (ecrãs
            * abaixo de 360px) e esbate-se na ponta, para se ver que há mais —
@@ -201,7 +218,40 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
           </ul>
           {bookButton("local-nav", "btn btn-sm btn-brand shrink-0 gap-1.5 px-4")}
         </div>
+        </div>
       </nav>
     </header>
   );
+}
+
+/**
+ * Esconde a segunda linha do cabeçalho enquanto se desce a página e mostra-a
+ * mal se sobe — o padrão do Safari. Só depois dos primeiros 120px, para o
+ * topo da página estar sempre completo, e com uma margem de 8px para um
+ * tremor do dedo não a fazer piscar.
+ */
+function useCompactOnScroll() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY;
+        const delta = y - last;
+        if (y < 120) setHidden(false);
+        else if (delta > 8) setHidden(true);
+        else if (delta < -8) setHidden(false);
+        if (Math.abs(delta) > 8 || y < 120) last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return { hidden, reveal: () => setHidden(false) };
 }

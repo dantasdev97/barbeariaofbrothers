@@ -40,7 +40,9 @@ export function RewardsList({
   }
 
   return (
-    <div className={`stagger grid gap-3 ${className ?? ""}`}>
+    // Uma lista agrupada, como "Como ganhar pontos" logo acima: eram cinco
+    // cartões soltos, cada um do tamanho de um ecrã de telemóvel.
+    <div className={`stagger surface overflow-hidden ${className ?? ""}`}>
       {rewards.map((r, i) => {
         const Icon = rewardKindIcon(r.kind);
         const value = formatRewardValue(r.kind, r.value_cents, r.percent);
@@ -51,8 +53,8 @@ export function RewardsList({
           <div
             key={r.id}
             {...staggerIndex(i)}
-            className={`surface p-5 ${
-              balance != null && affordable ? "border-brand" : ""
+            className={`border-b border-border px-5 py-4 last:border-b-0 ${
+              balance != null && affordable ? "bg-brand/5" : ""
             }`}
           >
             <div className="flex items-center gap-4">
