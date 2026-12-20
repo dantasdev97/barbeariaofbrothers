@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { clubStatusFrom, getClubTransactions } from "@/lib/club/server";
+import { getClientCrowns } from "@/lib/club/ranking";
 import { readClubPrefs } from "@/lib/club/preferences";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -52,6 +53,7 @@ export default async function ClienteDetailPage({
     { data: services },
     { data: rewards },
     clubTxs,
+    clubCrowns,
   ] = await Promise.all([
     sb.from("clients").select("*").eq("id", id).maybeSingle(),
     sb.from("units").select("id, name, slug").order("name"),
@@ -65,11 +67,12 @@ export default async function ClienteDetailPage({
     sb.from("loyalty_services").select("id, name"),
     sb.from("loyalty_rewards").select("id, name"),
     getClubTransactions(id),
+    getClientCrowns(id),
   ]);
 
   if (!client) notFound();
 
-  const club = clubStatusFrom(clubTxs, client);
+  const club = clubStatusFrom(clubTxs, client, clubCrowns.length);
   // Autorização do ranking: está nos metadados da conta de login do cliente.
   // Só leitura — o admin não pode inscrever ninguém.
   const ranking = client.auth_user_id
@@ -165,6 +168,8 @@ export default async function ClienteDetailPage({
         qrDataUrl={qrDataUrl}
         club={club}
         ranking={ranking}
+        rankingExcluded={!!client.club_excluded_at}
+        crowns={clubCrowns.length}
       />
     </div>
   );

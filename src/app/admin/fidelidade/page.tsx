@@ -5,6 +5,7 @@ import {
   Award,
   ChevronRight,
   Coins,
+  Crown,
   Gift,
   ScrollText,
   Sparkles,
@@ -234,7 +235,7 @@ async function ProgramTiles() {
   const activeBonuses = bonuses.filter((b) => b.active).length;
 
   return (
-    <nav aria-label="Configuração do programa" className="stagger grid grid-cols-3 gap-3">
+    <nav aria-label="Configuração do programa" className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
       <SectionTile
         index={0}
         href="/admin/fidelidade/servicos"
@@ -258,6 +259,13 @@ async function ProgramTiles() {
         label="Recompensas"
         count={activeRewards}
         hint="activas"
+      />
+      <SectionTile
+        index={3}
+        href="/admin/fidelidade/club"
+        icon={<Crown className="h-4 w-4" />}
+        label="Club"
+        hint="Ranking e coroas"
       />
     </nav>
   );
@@ -745,7 +753,8 @@ function SectionTile({
   href: string;
   icon: React.ReactNode;
   label: string;
-  count: number;
+  /** Sem contador, a dica ocupa a linha toda (o Club não tem itens a contar). */
+  count?: number;
   hint: string;
   index: number;
 }) {
@@ -768,7 +777,8 @@ function SectionTile({
         {label}
       </span>
       <span className="text-[11.5px] text-muted-foreground">
-        <span className="font-mono tabular-nums">{count}</span> {hint}
+        {count !== undefined && <span className="font-mono tabular-nums">{count} </span>}
+        {hint}
       </span>
     </Link>
   );

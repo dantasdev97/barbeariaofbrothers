@@ -340,7 +340,7 @@ export function ClubWelcome({
             <StepText
               i={3}
               title="Queres entrar no ranking do mês?"
-              text="Abre em breve. Quem mais visitar a barbearia no mês leva a coroa 👑"
+              text="Quem mais visitar a barbearia no mês leva a coroa 👑"
             />
             <ul className="mx-auto mt-3 w-fit space-y-1.5 text-[13px] leading-snug [@media(max-height:620px)]:mt-2 [@media(max-height:620px)]:space-y-1">
               <Fact i={4} icon={<Check />}>

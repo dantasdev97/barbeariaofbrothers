@@ -144,7 +144,42 @@ export type ClientRow = {
   avatar_url: string | null;
   /** Se o cliente já disse como quer ser tratado. Enquanto false, o cartão pergunta. */
   name_confirmed: boolean;
+  /** Club (0019): excluído do ranking pelo admin, com motivo. Opcional até a migração correr. */
+  club_excluded_at?: string | null;
+  club_excluded_reason?: string | null;
   created_at: string;
+};
+
+/** Of Brothers Club (0019): o 1.º lugar de uma unidade num mês fechado. */
+export type ClubCrownRow = {
+  id: string;
+  unit_id: string;
+  /** Primeiro dia do mês, "2026-11-01". */
+  month: string;
+  client_id: string;
+  visits: number;
+  awarded_at: string;
+  revoked_at: string | null;
+  revoked_reason: string | null;
+};
+
+/** Meses já fechados por unidade, com ou sem vencedor (0019). */
+export type ClubMonthRow = {
+  unit_id: string;
+  month: string;
+  settled_at: string;
+};
+
+/** Linha de `club_month_board`: só o servidor a vê inteira. */
+export type ClubBoardRow = {
+  client_id: string;
+  name: string;
+  avatar_url: string | null;
+  visits: number;
+  reached_at: string;
+  visits_year: number;
+  opted_in: boolean;
+  excluded: boolean;
 };
 
 export type LoyaltyServiceRow = {
@@ -280,6 +315,8 @@ export interface Database {
       loyalty_transactions: { Row: LoyaltyTransactionRow; Insert: Insert<LoyaltyTransactionRow>; Update: Partial<LoyaltyTransactionRow>; Relationships: [] };
       loyalty_coupons: { Row: LoyaltyCouponRow; Insert: Insert<LoyaltyCouponRow>; Update: Partial<LoyaltyCouponRow>; Relationships: [] };
       loyalty_bonuses: { Row: LoyaltyBonusRow; Insert: Insert<LoyaltyBonusRow>; Update: Partial<LoyaltyBonusRow>; Relationships: [] };
+      club_crowns: { Row: ClubCrownRow; Insert: Insert<ClubCrownRow>; Update: Partial<ClubCrownRow>; Relationships: [] };
+      club_months: { Row: ClubMonthRow; Insert: Insert<ClubMonthRow>; Update: Partial<ClubMonthRow>; Relationships: [] };
     };
     Views: {
       client_unit_balances: { Row: ClientUnitBalanceRow; Relationships: [] };
@@ -330,6 +367,11 @@ export interface Database {
       current_client_id: {
         Args: Record<string, never>;
         Returns: string | null;
+      };
+      /** Só service_role (0019). */
+      club_month_board: {
+        Args: { p_unit: string; p_month: string };
+        Returns: ClubBoardRow[];
       };
     };
     Enums: Record<string, never>;

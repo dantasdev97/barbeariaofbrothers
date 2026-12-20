@@ -4,6 +4,8 @@ import { UNIT_COOKIE, isUnitSlug } from "@/lib/unit-memory";
 import type { Metadata } from "next";
 import { computeClub } from "@/lib/club/levels";
 import { readClubPrefs } from "@/lib/club/preferences";
+import { getClubCard } from "@/lib/club/ranking";
+import { unitShortName } from "@/lib/unit-media";
 import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import { cardUrl } from "@/lib/loyalty/qr";
@@ -145,9 +147,19 @@ export default async function MinhaContaPage({
   // duas casas tem movimentos das duas, e sem isto o histórico dessas linhas
   // dizia só "Serviço". A RLS destas tabelas devolve as linhas activas a
   // qualquer pessoa, por isso não é preciso service role.
-  const [{ data: allServices }, { data: allRewards }] = await Promise.all([
+  const clubPrefs = readClubPrefs(user.user_metadata);
+  const [{ data: allServices }, { data: allRewards }, clubCard] = await Promise.all([
     sb.from("loyalty_services").select("id, name"),
     sb.from("loyalty_rewards").select("id, name"),
+    // Ranking do mês e coroas. Em paralelo com o resto; nunca falha o cartão
+    // (sem a migração 0019 devolve "abre em breve").
+    getClubCard({
+      unit: account.unit ? { id: account.unit.id, slug: account.unit.slug } : null,
+      loyaltyUnitIds: loyaltyUnits.map((u) => u.id),
+      unitNames: new Map(units.map((u) => [u.id, unitShortName(u, u.name)])),
+      clientId: account.client.id,
+      optedIn: clubPrefs.ranking,
+    }),
   ]);
 
   const history = buildHistory(account.transactions, {
@@ -171,11 +183,13 @@ export default async function MinhaContaPage({
       history={history}
       stats={buildStats(history)}
       memberSince={memberSince}
-      clubPrefs={readClubPrefs(user.user_metadata)}
+      clubPrefs={clubPrefs}
+      clubRanking={clubCard.summary}
       club={computeClub(account.transactions, {
         now: new Date(),
         memberSince: account.client.created_at ?? null,
         instagram: !!account.client.instagram_handle,
+        crowns: clubCard.crowns,
       })}
     />
   );

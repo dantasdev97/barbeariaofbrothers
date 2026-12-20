@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Trophy } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Crown, Eye, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { AppGroup, AppIcon, AppRow } from "@/components/cliente/app-ui";
 import { ClubWelcome } from "@/components/club/club-welcome";
 import { saveClubPrefs } from "@/components/club/save-club-prefs";
 import type { ClubPrefs } from "@/lib/club/preferences";
+import type { ClubRankingSummary } from "@/lib/club/summary";
 import { BadgeIcon, BadgeTile } from "@/components/club/badge-tile";
 import { LevelBadge } from "@/components/club/level-badge";
 import { LevelProgress } from "@/components/club/level-progress";
@@ -94,10 +96,14 @@ const snapshotOf = (status: ClubStatus): Seen => ({
 export function ClubSection({
   status,
   prefs,
+  ranking: board,
 }: {
   status: ClubStatus;
   prefs: ClubPrefs;
+  /** Ranking do mês na unidade do cartão; `null` sem unidade. */
+  ranking?: ClubRankingSummary | null;
 }) {
+  const router = useRouter();
   // "__server" no servidor e na hidratação: nada de celebração até o
   // browser dizer o que já viu.
   const raw = useSyncExternalStore(subscribe, readRaw, () => "__server");
@@ -117,9 +123,12 @@ export function ClubSection({
     setWelcomeDone(true);
     if (typeof choice === "boolean") setRanking(choice);
     markSeen();
-    saveClubPrefs({ onboarded: true, ranking: choice }).catch(() => {
-      /* sem rede: volta a aparecer na próxima visita, nada se perde */
-    });
+    saveClubPrefs({ onboarded: true, ranking: choice })
+      // A posição no ranking é calculada no servidor com a escolha atual.
+      .then(() => choice === true && router.refresh())
+      .catch(() => {
+        /* sem rede: volta a aparecer na próxima visita, nada se perde */
+      });
     if (choice === true) toast.success("Estás no ranking do mês", { description: "Podes sair quando quiseres, aqui no cartão." });
   }
 
@@ -129,6 +138,7 @@ export function ClubSection({
     setSavingRanking(true);
     try {
       await saveClubPrefs({ ranking: next });
+      router.refresh();
     } catch {
       setRanking(!next);
       toast.error("Não foi possível guardar. Tenta outra vez.");
@@ -175,14 +185,37 @@ export function ClubSection({
             onClick={() => setLevelsOpen(true)}
           />
         )}
+        {board?.available && (
+          <AppRow
+            icon={
+              <AppIcon>
+                <Trophy />
+              </AppIcon>
+            }
+            title={`Ranking de ${board.monthName}`}
+            subtitle={rankingLine(board, ranking === true)}
+            href={board.href}
+            trailing={
+              ranking === true && board.position && !board.excluded ? (
+                <span className="font-heading text-[22px] font-bold tabular-nums tracking-[-0.02em]">
+                  {board.position}º
+                </span>
+              ) : undefined
+            }
+          />
+        )}
         <AppRow
           icon={
             <AppIcon>
-              <Trophy />
+              {board?.available ? <Eye /> : <Trophy />}
             </AppIcon>
           }
           title="Aparecer no ranking do mês"
-          subtitle="Só o nome abreviado e o nível. Abre em breve."
+          subtitle={
+            board?.available
+              ? "Só o nome abreviado e o nível."
+              : "Só o nome abreviado e o nível. Abre em breve."
+          }
           chevron={false}
           trailing={
             <Switch
@@ -193,6 +226,18 @@ export function ClubSection({
             />
           }
         />
+        {board && board.crowns.length > 0 && (
+          <AppRow
+            icon={
+              <AppIcon>
+                <Crown />
+              </AppIcon>
+            }
+            title={board.crowns.length === 1 ? "A tua coroa" : `As tuas coroas · ${board.crowns.length}`}
+            subtitle={upperFirst(board.crowns.slice(0, 2).join(", "))}
+            chevron={false}
+          />
+        )}
       </AppGroup>
 
       <AppGroup
@@ -284,6 +329,25 @@ export function ClubSection({
       <ClubWelcome open={hydrated && !welcomeDone} status={status} onFinish={finishWelcome} />
     </>
   );
+}
+
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * A linha por baixo de "Ranking de dezembro". Só a contagem do próprio —
+ * dos outros, apenas quantos participam.
+ */
+function rankingLine(b: ClubRankingSummary, optedIn: boolean): string {
+  const visits = `${b.visits} ${b.visits === 1 ? "visita" : "visitas"}`;
+  if (b.excluded) return `Estás fora do ranking de ${b.unitName} este mês.`;
+  if (!optedIn) {
+    return b.participants > 0
+      ? `${b.participants} ${b.participants === 1 ? "pessoa participa" : "pessoas participam"} em ${b.unitName}.`
+      : `Ainda ninguém em ${b.unitName}. Podes ser o primeiro.`;
+  }
+  if (b.position) return `${visits} em ${b.monthName} · ${b.unitName}`;
+  if (b.visits > 0) return "A atualizar a tua posição…";
+  return `A tua primeira visita de ${b.monthName} põe-te no quadro.`;
 }
 
 // Faíscas em raio: ângulos fixos (nada aleatório → nada de hidratação).
