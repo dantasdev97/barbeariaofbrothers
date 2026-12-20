@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, RotateCw } from "lucide-react";
-import { unstable_catchError, type ErrorInfo } from "next/error";
+import { catchError, type ErrorInfo } from "next/error";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,11 +12,11 @@ import { cn } from "@/lib/utils";
  * funcionar. Antes, uma falha deitava abaixo a página inteira ou, pior,
  * passava em silêncio e mostrava zeros.
  *
- * `unstable_retry()` volta a pedir só esta secção ao servidor.
+ * `retry()` volta a pedir só esta secção ao servidor.
  */
 function SectionError(
   { label, className }: { label: string; className?: string },
-  { error, unstable_retry }: ErrorInfo,
+  { error, retry }: ErrorInfo,
 ) {
   // O detalhe vai para a consola de quem está a diagnosticar; no ecrã fica a
   // frase que serve a quem está ao balcão.
@@ -36,7 +36,7 @@ function SectionError(
       </p>
       <button
         type="button"
-        onClick={() => unstable_retry()}
+        onClick={() => retry()}
         className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-[13px] font-medium transition-[background-color,transform] duration-150 ease-out-strong hover-fine:hover:bg-bg-surface active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
       >
         <RotateCw aria-hidden className="h-3.5 w-3.5" />
@@ -46,4 +46,4 @@ function SectionError(
   );
 }
 
-export const SectionBoundary = unstable_catchError(SectionError);
+export const SectionBoundary = catchError(SectionError);

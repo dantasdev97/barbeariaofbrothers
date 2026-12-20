@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,6 +16,15 @@ import { cn } from "@/lib/utils";
  * exigem as cores exactas, e inline evita um pedido de rede que atrasaria
  * o único botão que interessa nesta página.
  */
+/**
+ * O SDK do Supabase (~60 KB comprimidos) só é preciso no toque. Este botão
+ * aparece na página de cada unidade, e um import estático punha o SDK no
+ * carregamento de todas elas, mesmo para quem nunca entra. Começa a vir
+ * quando o dedo ou o rato chega ao botão, e no toque já está cá.
+ */
+let sdk: Promise<typeof import("@/lib/supabase/client")> | null = null;
+const loadSdk = () => (sdk ??= import("@/lib/supabase/client"));
+
 export function GoogleSignInButton({
   next = "/minha-conta",
   unitSlug,
@@ -50,6 +58,7 @@ export function GoogleSignInButton({
         document.cookie = `ob_unidade=${encodeURIComponent(unitSlug)}; path=/; max-age=900; samesite=lax`;
       }
 
+      const { createClient } = await loadSdk();
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -72,6 +81,9 @@ export function GoogleSignInButton({
     <button
       type="button"
       onClick={signIn}
+      onPointerEnter={loadSdk}
+      onPointerDown={loadSdk}
+      onFocus={loadSdk}
       disabled={pending}
       className={cn(
         "inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-xl border border-border bg-white px-4 text-[15px] font-semibold min-[380px]:gap-3 min-[380px]:px-5 min-[380px]:text-base",

@@ -150,6 +150,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Não anunciar a framework nos cabeçalhos (menos uma pista para quem procura
+  // versões vulneráveis).
+  poweredByHeader: false,
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },
