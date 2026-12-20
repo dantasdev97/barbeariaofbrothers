@@ -114,8 +114,8 @@ export function RankingBoard({
       ) : entries.length === 0 ? (
         <Empty icon={<CrownIcon />} title="A coroa está livre">
           {optedIn
-            ? `A primeira visita de ${month} põe-te no topo.`
-            : `Ninguém visitou ainda em ${month}. Entra e sê o primeiro.`}
+            ? `Os primeiros pontos de ${month} põem-te no topo.`
+            : `Ninguém ganhou pontos ainda em ${month}. Entra e sê o primeiro.`}
         </Empty>
       ) : (
         <Podium top3={top3} month={month} />
@@ -452,10 +452,10 @@ export function Waiting({ people, month }: { people: RankEntry[]; month: string 
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[14.5px] font-semibold">
-            {people.length} à espera da 1.ª visita
+            {people.length} à espera dos primeiros pontos
           </span>
           <span className="block text-[12.5px] text-muted-foreground">
-            Ainda sem visitas em {month}
+            Ainda sem pontos em {month}
           </span>
         </span>
         <ChevronDown

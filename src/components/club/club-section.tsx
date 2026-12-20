@@ -366,16 +366,16 @@ const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  * dos outros, apenas quantos participam.
  */
 function rankingLine(b: ClubRankingSummary, optedIn: boolean): string {
-  const visits = `${b.visits} ${b.visits === 1 ? "visita" : "visitas"}`;
+  const points = `${b.points} pts`;
   if (b.excluded) return `Estás fora do ranking de ${b.unitName} este mês.`;
   if (!optedIn) {
     return b.participants > 0
       ? `${b.participants} ${b.participants === 1 ? "pessoa participa" : "pessoas participam"} em ${b.unitName}.`
       : `Ainda ninguém em ${b.unitName}. Podes ser o primeiro.`;
   }
-  if (b.position) return `${visits} em ${b.monthName} · ${b.unitName}`;
-  if (b.visits > 0) return "A atualizar a tua posição…";
-  return `A tua primeira visita de ${b.monthName} põe-te no quadro.`;
+  if (b.position) return `${points} em ${b.monthName} · ${b.unitName}`;
+  if (b.points > 0) return "A atualizar a tua posição…";
+  return `Os teus primeiros pontos de ${b.monthName} põem-te no quadro.`;
 }
 
 // Faíscas em raio: ângulos fixos (nada aleatório → nada de hidratação).

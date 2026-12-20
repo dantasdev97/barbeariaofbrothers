@@ -158,6 +158,8 @@ export type ClubCrownRow = {
   month: string;
   client_id: string;
   visits: number;
+  /** Pontos com que ganhou (0021). `null` nas coroas ganhas por visitas. */
+  points: number | null;
   awarded_at: string;
   revoked_at: string | null;
   revoked_reason: string | null;
@@ -170,11 +172,14 @@ export type ClubMonthRow = {
   settled_at: string;
 };
 
-/** Linha de `club_month_board`: só o servidor a vê inteira. */
+/** Linha de `club_month_points_board` (ou da antiga `club_month_board`): só o servidor a vê inteira. */
 export type ClubBoardRow = {
   client_id: string;
   name: string;
   avatar_url: string | null;
+  /** Pontos ganhos no mês (serviços, bónus e acertos; as trocas não descontam). */
+  points: number;
+  /** Dias com serviço no mês. */
   visits: number;
   reached_at: string;
   visits_year: number;
@@ -370,6 +375,11 @@ export interface Database {
       };
       /** Só service_role (0019). */
       club_month_board: {
+        Args: { p_unit: string; p_month: string };
+        Returns: ClubBoardRow[];
+      };
+      /** Só service_role (0021): o quadro do mês por pontos. */
+      club_month_points_board: {
         Args: { p_unit: string; p_month: string };
         Returns: ClubBoardRow[];
       };

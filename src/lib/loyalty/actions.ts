@@ -351,7 +351,7 @@ export async function loyaltyEarn(
   });
   if (error) return describeRpcError(error, "loyaltyEarn");
   bustOperation();
-  // Uma visita nova pode mudar o ranking do mês: o próximo a abri-lo vê-a.
+  // Pontos novos podem mudar o ranking do mês: o próximo a abri-lo vê-os.
   updateTag(CLUB_RANKING_TAG);
   return { ok: true };
 }
@@ -389,6 +389,8 @@ export async function loyaltyAdjust(
   });
   if (error) throw new Error(error.message);
   bust();
+  // Os acertos contam para o ranking do mês (para cima ou para baixo).
+  updateTag(CLUB_RANKING_TAG);
   return data;
 }
 

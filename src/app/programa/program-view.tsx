@@ -200,7 +200,7 @@ export function ProgramView({
                 Ranking de {month}
               </h2>
               <p className="lead mt-2">
-                Quem mais visitar a barbearia este mês leva a coroa 👑, que fica no cartão.
+                Quem ganhar mais pontos este mês leva a coroa 👑, que fica no cartão.
                 Recomeça no dia 1. Só aparece quem escolhe participar.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-[13px]">

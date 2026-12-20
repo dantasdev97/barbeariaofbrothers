@@ -60,6 +60,7 @@ export default async function ClubAdminPage({
   return (
     <ClubAdmin
       unavailable={!board.available}
+      byVisits={board.available && board.metric === "visits"}
       units={list.map((u) => ({ id: u.id, name: u.name }))}
       unitId={unit.id}
       month={month}
@@ -69,6 +70,7 @@ export default async function ClubAdminPage({
         clientId: r.client_id,
         name: r.name,
         avatar: r.avatar_url,
+        points: r.points,
         visits: r.visits,
         level: r.level,
         optedIn: r.opted_in,
@@ -82,6 +84,7 @@ export default async function ClubAdminPage({
         clientId: c.client_id,
         name: byId.get(c.client_id)?.name ?? "Cliente",
         avatar: byId.get(c.client_id)?.avatar_url ?? null,
+        points: c.points,
         visits: c.visits,
         revokedAt: c.revoked_at,
         revokedReason: c.revoked_reason,

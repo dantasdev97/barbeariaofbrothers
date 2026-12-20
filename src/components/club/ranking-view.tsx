@@ -37,7 +37,7 @@ export function ClubRankingView({
           Ranking de {month}
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-          Quem mais visitar a barbearia este mês leva a coroa 👑. Recomeça no dia 1.
+          Quem ganhar mais pontos este mês leva a coroa 👑. Recomeça no dia 1.
         </p>
 
         {!ranking.available ? (
@@ -46,7 +46,7 @@ export function ClubRankingView({
           </Notice>
         ) : ranking.entries.length === 0 ? (
           <Notice icon={<Crown />} title="Ainda ninguém este mês">
-            O primeiro a visitar a barbearia em {month} fica no topo.
+            O primeiro a ganhar pontos em {month} fica no topo.
           </Notice>
         ) : (
           <>
@@ -90,12 +90,12 @@ export function ClubRankingView({
 
         <ul className="mt-8 space-y-3 border-t border-border/70 pt-6 text-[14px] text-muted-foreground">
           <Rule icon={<CalendarCheck2 />}>
-            Conta uma visita por dia com serviço registado nesta barbearia. Empate: fica à frente
-            quem lá chegou primeiro.
+            Contam os pontos ganhos este mês nesta barbearia (serviços e bónus). Trocar pontos não
+            te faz descer. Empate: fica à frente quem lá chegou primeiro.
           </Rule>
           <Rule icon={<EyeOff />}>
-            Só aparece quem escolheu participar, com o nome abreviado e o nível. Ninguém vê as
-            visitas dos outros.
+            Só aparece quem escolheu participar, com o nome abreviado e o nível. Ninguém vê os
+            pontos nem as visitas dos outros.
           </Rule>
           <Rule icon={<Crown />}>
             No fim do mês, o 1.º lugar ganha a coroa, que fica no cartão. Empate no topo: coroa
@@ -139,7 +139,7 @@ function YourPlace({
     return (
       <Cta
         title="Cria o teu cartão"
-        text="Com o cartão, cada visita conta para o nível e para o ranking."
+        text="Com o cartão, cada visita conta para o nível e cada ponto para o ranking."
         href={cardHref}
         action="Criar cartão"
       />
@@ -165,7 +165,7 @@ function YourPlace({
   if (!me.position) {
     return (
       <p className="mt-5 rounded-2xl bg-bg-surface p-4 text-[14px] text-muted-foreground">
-        Estás no ranking. A tua primeira visita de {month} põe-te no quadro.
+        Estás no ranking. Os teus primeiros pontos de {month} põem-te no quadro.
       </p>
     );
   }

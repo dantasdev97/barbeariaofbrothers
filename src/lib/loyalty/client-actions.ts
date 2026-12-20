@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CLUB_RANKING_TAG } from "@/lib/club/tags";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendCouponEmail } from "@/lib/email/coupon";
@@ -73,6 +74,8 @@ export async function createMyCard(
   }
 
   revalidatePath("/minha-conta");
+  // O bónus de registo conta para o ranking do mês.
+  updateTag(CLUB_RANKING_TAG);
   return { ok: true, data: data as ClientRow };
 }
 
@@ -190,6 +193,8 @@ export async function grantBonus(
   if (error) return { ok: false, error: toMessage(error, "Não foi possível atribuir o bónus.") };
 
   revalidatePath("/minha-conta");
+  // Os pontos de bónus contam para o ranking do mês.
+  updateTag(CLUB_RANKING_TAG);
   return { ok: true, data: data as LoyaltyTransactionRow };
 }
 
