@@ -154,27 +154,30 @@ export function Header({ unit, units, hasCard = false, hasBarbers = false }: Pro
            * sessão abre-o logo, sem sessão passa pelo ecrã de entrada. O slug
            * segue no link para o cartão ser criado nesta barbearia se a conta
            * for nova. */}
-          <Link
-            href={hasCard ? "/minha-conta" : `/minha-conta?unidade=${unit.slug}`}
-            onClick={() =>
-              trackEvent({
-                type: "loyalty_click",
-                unit_id: unit.id,
-                meta: { source: hasCard ? "header-card" : "header-join" },
-              })
-            }
-            className="icon-btn"
-            aria-label={t.header.loyalty}
-            title={t.header.loyalty}
-          >
-            <UserRound className="h-5 w-5" />
-            {hasCard && (
-              <span
-                aria-hidden="true"
-                className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-brand"
-              />
-            )}
-          </Link>
+          {/* Unidade fora do programa (desligada no painel): sem cartão, sem ícone. */}
+          {unit.loyalty_active && (
+            <Link
+              href={hasCard ? "/minha-conta" : `/minha-conta?unidade=${unit.slug}`}
+              onClick={() =>
+                trackEvent({
+                  type: "loyalty_click",
+                  unit_id: unit.id,
+                  meta: { source: hasCard ? "header-card" : "header-join" },
+                })
+              }
+              className="icon-btn"
+              aria-label={t.header.loyalty}
+              title={t.header.loyalty}
+            >
+              <UserRound className="h-5 w-5" />
+              {hasCard && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-brand"
+                />
+              )}
+            </Link>
+          )}
 
           <Link href={`${base}/carrinho`} className="icon-btn" aria-label={t.header.cart}>
             <ShoppingBag className="h-5 w-5" />

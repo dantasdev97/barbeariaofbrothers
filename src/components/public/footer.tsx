@@ -47,10 +47,14 @@ export async function Footer({ unit = null, units = [], bar = false }: Props) {
 
   const nav = [
     { href: "/servicos", label: t.nav.services },
-    {
-      href: unit ? `/programa?unidade=${unit.slug}` : "/programa",
-      label: t.site.footer.loyalty,
-    },
+    ...(unit && !unit.loyalty_active
+      ? []
+      : [
+          {
+            href: unit ? `/programa?unidade=${unit.slug}` : "/programa",
+            label: t.site.footer.loyalty,
+          },
+        ]),
     ...others.map((u) => ({
       href: `/${u.slug}`,
       label: `${t.header.unitLabel} ${unitNumber(u)}`,
