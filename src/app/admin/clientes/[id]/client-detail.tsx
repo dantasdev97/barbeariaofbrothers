@@ -170,7 +170,10 @@ export function ClientDetail({
   cardUrl,
   qrDataUrl,
   club,
+  ranking,
 }: {
+  /** Ranking: `true` autorizou, `false`/`null` não, `undefined` sem conta de login. */
+  ranking: boolean | null | undefined;
   /** Nível do Club, calculado no servidor. */
   club: ClubStatus;
   client: ClientView;
@@ -269,7 +272,12 @@ export function ClientDetail({
                 <LevelPill level={club.level.key} />
                 <span className="text-[12px] tabular-nums text-muted-foreground">
                   {club.visitsYear} {club.visitsYear === 1 ? "visita" : "visitas"} / ano ·{" "}
-                  {club.badges.filter((b) => b.earned).length} de {club.badges.length} conquistas
+                  {club.badges.filter((b) => b.earned).length} de {club.badges.length} conquistas ·{" "}
+                  {ranking === undefined
+                    ? "sem conta, fora do ranking"
+                    : ranking
+                      ? "no ranking"
+                      : "fora do ranking"}
                 </span>
               </p>
             </div>
