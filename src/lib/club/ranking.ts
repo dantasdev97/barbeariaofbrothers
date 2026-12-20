@@ -15,13 +15,15 @@ import type { ClubRankingSummary } from "@/lib/club/summary";
 /**
  * Ranking mensal do Of Brothers Club.
  *
- * As contagens vêm de `club_month_board` (migração 0019), que só o
- * service_role pode chamar. Este módulo é a única porta: decide o que cada
- * um vê.
+ * Ordem: **pontos ganhos no mês** (serviços, bónus e acertos; trocar
+ * pontos não faz descer). Vêm de `club_month_points_board` (migração 0021),
+ * que só o service_role pode chamar. Sem a 0021 usa a `club_month_board`
+ * (0019), por visitas, como antes. Este módulo é a única porta: decide o
+ * que cada um vê.
  *
  * - **Público** (`getPublicRanking`): posição, nome abreviado, avatar e
- *   nível de quem autorizou. Nunca visitas, datas ou serviços de outros.
- * - **O próprio**: a sua posição e a sua contagem, só para si.
+ *   nível de quem autorizou. Nunca pontos, visitas, datas ou serviços de outros.
+ * - **O próprio**: a sua posição e os seus pontos, só para si.
  * - **Admin** (`getAdminBoard`): tudo, incluindo quem não participa.
  *
  * Sem a migração aplicada tudo devolve `available: false` e o site mostra
@@ -41,7 +43,13 @@ export type BoardRow = ClubBoardRow & {
   eligible: boolean;
 };
 
-export type Board = { available: boolean; month: string; rows: BoardRow[] };
+export type Board = {
+  available: boolean;
+  month: string;
+  /** `visits` só enquanto a 0021 não corre (quadro antigo). */
+  metric: "points" | "visits";
+  rows: BoardRow[];
+};
 
 /** Função ou tabela ainda não criada: a 0019 não correu. */
 function isMissing(error: { code?: string; message?: string }) {
@@ -54,21 +62,29 @@ function isMissing(error: { code?: string; message?: string }) {
 async function fetchBoard(unitId: string, month: string): Promise<Board> {
   try {
     const sb = createAdminClient();
-    const { data, error } = await sb.rpc("club_month_board", { p_unit: unitId, p_month: month });
-    if (error) {
-      if (!isMissing(error)) console.error("[club] club_month_board:", error.message);
-      return { available: false, month, rows: [] };
+    const args = { p_unit: unitId, p_month: month };
+    let metric: Board["metric"] = "points";
+    let res = await sb.rpc("club_month_points_board", args);
+    if (res.error && isMissing(res.error)) {
+      // A 0021 ainda não correu: o quadro antigo, por visitas.
+      metric = "visits";
+      res = await sb.rpc("club_month_board", args);
     }
-    const rows = ((data ?? []) as ClubBoardRow[]).map((r) => ({
+    if (res.error) {
+      if (!isMissing(res.error)) console.error("[club] quadro do mês:", res.error.message);
+      return { available: false, month, metric, rows: [] };
+    }
+    const rows = ((res.data ?? []) as ClubBoardRow[]).map((r) => ({
       ...r,
+      points: metric === "points" ? r.points : r.visits,
       level: levelFor(r.visits_year).key,
       eligible: r.opted_in && !r.excluded,
     }));
-    return { available: true, month, rows };
+    return { available: true, month, metric, rows };
   } catch (err) {
     // Sem as chaves do Supabase (build local, pré-visualizações).
     console.error("[club] quadro indisponível:", err instanceof Error ? err.message : err);
-    return { available: false, month, rows: [] };
+    return { available: false, month, metric: "points", rows: [] };
   }
 }
 
@@ -76,7 +92,7 @@ async function fetchBoard(unitId: string, month: string): Promise<Board> {
  * Quadro em cache. Guarda nomes completos e contagens, mas é cache do
  * servidor: só sai daqui pelo que as funções abaixo projetam.
  */
-const cachedBoard = unstable_cache(fetchBoard, ["club-board-v1"], {
+const cachedBoard = unstable_cache(fetchBoard, ["club-board-v2"], {
   revalidate: BOARD_TTL,
   tags: [CLUB_RANKING_TAG],
 });
@@ -118,7 +134,7 @@ const settled = new Set<string>();
 
 /**
  * Fecha um mês numa unidade: a coroa vai para o 1.º lugar entre quem
- * autorizou e não foi excluído. Empate de visitas → coroa partilhada.
+ * autorizou e não foi excluído. Empate de pontos → coroa partilhada.
  *
  * Corre na primeira visita ao ranking ou ao cartão depois do fim do mês, e
  * marca o mês como fechado mesmo sem vencedor — quem autorizar mais tarde
@@ -150,10 +166,17 @@ async function settleMonth(unitId: string, month: string) {
     if (!board.available) return;
     const eligible = board.rows.filter((r) => r.eligible);
     if (eligible.length > 0) {
-      const top = Math.max(...eligible.map((r) => r.visits));
-      const winners = eligible.filter((r) => r.visits === top);
+      const top = Math.max(...eligible.map((r) => r.points));
+      const winners = eligible.filter((r) => r.points === top);
       const crowns = await sb.from("club_crowns").upsert(
-        winners.map((w) => ({ unit_id: unitId, month, client_id: w.client_id, visits: w.visits })),
+        winners.map((w) => ({
+          unit_id: unitId,
+          month,
+          client_id: w.client_id,
+          visits: w.visits,
+          // A coluna só existe depois da 0021.
+          ...(board.metric === "points" ? { points: w.points } : {}),
+        })),
         { onConflict: "unit_id,month,client_id", ignoreDuplicates: true },
       );
       if (crowns.error) {
@@ -186,6 +209,8 @@ export type CrownRecord = {
   month: string;
   client_id: string;
   visits: number;
+  /** `null` nas coroas ganhas por visitas (antes da 0021). */
+  points: number | null;
   revoked_at: string | null;
   revoked_reason: string | null;
 };
@@ -199,7 +224,8 @@ async function fetchCrowns(filter: { clientId?: string; unitId?: string; month?:
     const sb = createAdminClient();
     let q = sb
       .from("club_crowns")
-      .select("id, unit_id, month, client_id, visits, revoked_at, revoked_reason")
+      // `*`: a coluna `points` só existe depois da 0021.
+      .select("*")
       .order("month", { ascending: false })
       .limit(200);
     if (filter.clientId) q = q.eq("client_id", filter.clientId);
@@ -210,7 +236,10 @@ async function fetchCrowns(filter: { clientId?: string; unitId?: string; month?:
       if (!isMissing(error)) console.error("[club] club_crowns:", error.message);
       return [] as CrownRecord[];
     }
-    return (data ?? []) as CrownRecord[];
+    return ((data ?? []) as Partial<CrownRecord>[]).map((c) => ({
+      ...(c as CrownRecord),
+      points: c.points ?? null,
+    }));
   } catch {
     return [] as CrownRecord[];
   }
@@ -239,21 +268,22 @@ export type PublicRanking = {
   month: string;
   /** Dias até o quadro recomeçar, contando com hoje. */
   daysLeft: number;
-  /** Todos os participantes com visitas no mês, já projetados: nome abreviado, avatar, nível. */
+  /** Todos os participantes com pontos no mês, já projetados: nome abreviado, avatar, nível. */
   entries: RankEntry[];
   /**
-   * Quem participa mas ainda não veio este mês. Sem posição (`position: 0`):
+   * Quem participa mas ainda não ganhou pontos este mês. Sem posição (`position: 0`):
    * por ordem alfabética, para não sugerir uma classificação que não existe.
    */
   waiting: RankEntry[];
-  /** Com visitas no mês (os que disputam a coroa). */
+  /** Com pontos no mês (os que disputam a coroa). */
   participants: number;
   /** Quem ganhou a coroa do mês passado nesta unidade ("André S."). */
   lastCrown: { month: string; names: string[] } | null;
   me: {
     optedIn: boolean;
     excluded: boolean;
-    visits: number;
+    /** Pontos ganhos este mês nesta unidade. */
+    points: number;
     position: number | null;
     /** A linha do próprio, para mostrar no fim quando não está no top 10. */
     entry: RankEntry | null;
@@ -290,7 +320,7 @@ export const getPublicRanking = cache(
         level: r.level,
         crowned: crownedIds.has(r.client_id),
         isMe,
-        detail: isMe ? `${r.visits} ${r.visits === 1 ? "visita" : "visitas"}` : undefined,
+        detail: isMe ? `${r.points} pts` : undefined,
       };
     };
 
@@ -298,7 +328,7 @@ export const getPublicRanking = cache(
     // Numa barbearia são dezenas por mês, não milhares.
     const entries = eligible.map((r, i) => toEntry(r, i + 1));
 
-    // Quem participa e ainda não tem visitas este mês. O próprio segue a
+    // Quem participa e ainda não tem pontos este mês. O próprio segue a
     // escolha atual (a cache pode ter até 5 minutos).
     const onBoard = new Set(rows.map((r) => r.client_id));
     const waiting = members
@@ -334,7 +364,7 @@ export const getPublicRanking = cache(
       me = {
         optedIn: viewer.optedIn === true,
         excluded: !!mine?.excluded,
-        visits: mine?.visits ?? 0,
+        points: mine?.points ?? 0,
         position: idx >= 0 ? idx + 1 : null,
         entry: mine && idx >= 0 ? toEntry(mine, idx + 1) : null,
       };
@@ -407,7 +437,7 @@ export async function getClubCard(opts: {
       href: "#ranking",
       unitName: opts.unitNames.get(opts.unit.id) ?? "Of Brothers",
       position: ranking.me?.position ?? null,
-      visits: ranking.me?.visits ?? 0,
+      points: ranking.me?.points ?? 0,
       participants: ranking.participants + ranking.waiting.length,
       excluded: !!ranking.me?.excluded,
       crowns: crownLabels,

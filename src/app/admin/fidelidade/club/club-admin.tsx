@@ -33,6 +33,7 @@ type Row = {
   clientId: string;
   name: string;
   avatar: string | null;
+  points: number;
   visits: number;
   level: LevelKey;
   optedIn: boolean;
@@ -47,6 +48,8 @@ type CrownItem = {
   clientId: string;
   name: string;
   avatar: string | null;
+  /** `null` nas coroas ganhas por visitas (antes do ranking por pontos). */
+  points: number | null;
   visits: number;
   revokedAt: string | null;
   revokedReason: string | null;
@@ -67,9 +70,12 @@ function monthChip(key: string) {
 }
 
 const visitsLabel = (n: number) => `${n} ${n === 1 ? "visita" : "visitas"}`;
+/** "45 pts · 3 visitas" — os pontos ordenam, as visitas ajudam a perceber. */
+const scoreLabel = (points: number, visits: number) => `${points} pts · ${visitsLabel(visits)}`;
 
 export function ClubAdmin({
   unavailable,
+  byVisits = false,
   units,
   unitId,
   month,
@@ -79,6 +85,8 @@ export function ClubAdmin({
   crowns,
 }: {
   unavailable: boolean;
+  /** A 0021 ainda não correu: o quadro ainda ordena por visitas. */
+  byVisits?: boolean;
   units: { id: string; name: string }[];
   unitId: string;
   month: string;
@@ -155,6 +163,14 @@ export function ClubAdmin({
         </Chips>
       </div>
 
+      {byVisits && (
+        <div className="rounded-2xl border border-dashed border-border bg-bg-surface p-4 text-[13.5px] text-muted-foreground">
+          O quadro ainda ordena por visitas. Aplica a migração{" "}
+          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12.5px]">0021_club_points_ranking.sql</code>{" "}
+          no Supabase para ordenar pelos pontos ganhos no mês.
+        </div>
+      )}
+
       {unavailable ? (
         <div className="rounded-2xl border border-dashed border-border bg-bg-surface p-6 text-[14px] text-muted-foreground">
           O ranking ainda não está ativo na base de dados. Aplica a migração{" "}
@@ -166,14 +182,14 @@ export function ClubAdmin({
           <div className="space-y-5">
             <div className="grid grid-cols-3 gap-3">
               <Stat label="No ranking" value={ranked.length} />
-              <Stat label="Com visitas" value={rows.length} />
+              <Stat label="Com pontos" value={rows.length} />
               <Stat label="Excluídos" value={rows.filter((r) => r.excluded).length} />
             </div>
 
             <ListGroup label={isCurrent ? "Ranking público · ao vivo" : "Ranking público · final"}>
               {ranked.length === 0 ? (
                 <li className="px-4 py-6 text-center text-[14px] text-muted-foreground">
-                  Ninguém a participar com visitas neste mês.
+                  Ninguém a participar com pontos neste mês.
                 </li>
               ) : (
                 ranked.map((r, i) => (
@@ -196,7 +212,7 @@ export function ClubAdmin({
                       className="min-w-0 flex-1 hover-fine:hover:underline"
                     >
                       <span className="block truncate text-[14.5px] font-medium">{r.name}</span>
-                      <span className="block text-[12.5px] text-muted-foreground">{visitsLabel(r.visits)}</span>
+                      <span className="block text-[12.5px] text-muted-foreground">{scoreLabel(r.points, r.visits)}</span>
                     </Link>
                     <LevelPill level={r.level} className="hidden sm:inline-flex" />
                     <Button
@@ -215,7 +231,7 @@ export function ClubAdmin({
             </ListGroup>
 
             {outside.length > 0 && (
-              <ListGroup label="Com visitas, fora do ranking">
+              <ListGroup label="Com pontos, fora do ranking">
                 {outside.map((r, i) => (
                   <li
                     key={r.clientId}
@@ -229,7 +245,7 @@ export function ClubAdmin({
                     >
                       <span className="block truncate text-[14.5px] font-medium">{r.name}</span>
                       <span className="block truncate text-[12.5px] text-muted-foreground">
-                        {visitsLabel(r.visits)} ·{" "}
+                        {scoreLabel(r.points, r.visits)} ·{" "}
                         {r.excluded
                           ? `Excluído${r.excludedReason ? `: ${r.excludedReason}` : ""}`
                           : "Não autorizou aparecer"}
@@ -283,7 +299,7 @@ export function ClubAdmin({
                     <span className={cn("min-w-0 flex-1", revoked && "opacity-60")}>
                       <span className="block truncate text-[14.5px] font-medium">{upperFirst(c.monthLabel)}</span>
                       <span className="block truncate text-[12.5px] text-muted-foreground">
-                        {c.name} · {visitsLabel(c.visits)}
+                        {c.name} · {c.points != null ? `${c.points} pts` : visitsLabel(c.visits)}
                         {revoked && ` · Revogada${c.revokedReason ? `: ${c.revokedReason}` : ""}`}
                       </span>
                     </span>

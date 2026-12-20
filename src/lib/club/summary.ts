@@ -11,10 +11,10 @@ export type ClubRankingSummary = {
   /** Página pública do ranking da unidade do cartão. */
   href: string;
   unitName: string;
-  /** Posição entre quem participa, ou `null` (não participa ou ainda sem visitas). */
+  /** Posição entre quem participa, ou `null` (não participa ou ainda sem pontos). */
   position: number | null;
-  /** Visitas do próprio este mês, nesta unidade. */
-  visits: number;
+  /** Pontos ganhos pelo próprio este mês, nesta unidade. */
+  points: number;
   participants: number;
   /** Tirado do ranking pelo admin. */
   excluded: boolean;

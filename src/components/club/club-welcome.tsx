@@ -302,7 +302,7 @@ export function ClubWelcome({
                       "O pódio do mês e todos os participantes, logo abaixo do Club." +
                       (rankingOff
                         ? " Para entrares, liga “Aparecer no ranking” quando quiseres."
-                        : " Quem mais visitar até ao fim do mês leva a coroa.")
+                        : " Quem ganhar mais pontos até ao fim do mês leva a coroa.")
                     }
                   />
                 </>
@@ -561,14 +561,14 @@ export function ClubWelcome({
                   <StepText
                     i={3}
                     title="Queres entrar no ranking do mês?"
-                    text="Quem mais visitar a barbearia no mês leva a coroa 👑"
+                    text="Quem ganhar mais pontos no mês leva a coroa 👑"
                   />
                   <ul className="mx-auto mt-3 w-fit space-y-1.5 text-[13px] leading-snug [@media(max-height:620px)]:mt-2 [@media(max-height:620px)]:space-y-1">
                     <Fact i={4} icon={<Check />}>
                       Só o teu nome abreviado e o nível
                     </Fact>
                     <Fact i={5} icon={<EyeOff />}>
-                      Nunca as tuas visitas, datas ou serviços
+                      Nunca os teus pontos, visitas ou serviços
                     </Fact>
                     <Fact i={6} icon={<SlidersHorizontal />}>
                       Podes mudar quando quiseres

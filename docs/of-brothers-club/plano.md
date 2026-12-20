@@ -146,6 +146,18 @@ leitura; desfazer com `supabase/rollback/0020_club_participants_down.sql`):
   `service_role`): quem participa na unidade, mesmo sem visitas no mês. Sem
   ela o quadro mostra só quem já tem visitas, como antes.
 
+**Ranking por pontos** (`0021_club_points_ranking.sql`; desfazer com
+`supabase/rollback/0021_club_points_ranking_down.sql`):
+- O quadro do mês ordena por **pontos ganhos no mês** na unidade: serviços
+  (`earn`), bónus (`bonus`) e acertos (`adjust`). Trocar pontos (`redeem`)
+  não faz descer. Empate → quem lá chegou primeiro. Os níveis continuam a
+  contar visitas.
+- Função nova `club_month_points_board(unit, month)` (`security definer`, só
+  `service_role`). A `club_month_board` da 0019 fica: sem a 0021 o site
+  continua a ordenar por visitas e o painel avisa.
+- `club_crowns` ganha `points` (as coroas antigas ficam a `null`) e a regra
+  passa a `visits >= 0`: quem ganha só com bónus pode ter 0 visitas.
+
 Fica para a fase 4: `club_levels` (limites e vantagens editáveis), alcunha
 pública, alertas e email da coroa.
 
