@@ -5,6 +5,7 @@ import { AppGroup, AppRow } from "@/components/cliente/app-ui";
 import { BadgeIcon, BadgeTile } from "@/components/club/badge-tile";
 import { LevelBadge } from "@/components/club/level-badge";
 import { LevelProgress } from "@/components/club/level-progress";
+import { LevelRing } from "@/components/club/level-ring";
 import {
   Dialog,
   DialogContent,
@@ -116,13 +117,22 @@ export function ClubSection({ status }: { status: ClubStatus }) {
   return (
     <>
       <AppGroup label="Of Brothers Club">
-        <AppRow
-          icon={<LevelBadge level={status.level.key} size={36} />}
-          title={`Nível ${status.level.label}`}
-          onClick={() => setLevelsOpen(true)}
-        >
-          <LevelProgress status={status} className="mt-2" />
-        </AppRow>
+        {status.next ? (
+          <AppRow
+            icon={<LevelBadge level={status.level.key} size={36} />}
+            title={`Nível ${status.level.label}`}
+            onClick={() => setLevelsOpen(true)}
+          >
+            <LevelProgress status={status} className="mt-2" />
+          </AppRow>
+        ) : (
+          <AppRow
+            icon={<LevelRing level={status.level.key} pct={100} size={48} />}
+            title={`Nível máximo · ${status.level.label}`}
+            subtitle="Parabéns! Chegaste ao nível mais alto."
+            onClick={() => setLevelsOpen(true)}
+          />
+        )}
       </AppGroup>
 
       <AppGroup
