@@ -16,6 +16,7 @@ import { TZ } from "@/lib/date-range";
 import { ClientShell } from "@/components/cliente/client-shell";
 import { MyCard } from "./my-card";
 import { StartCard } from "./start-card";
+import { getUnitProgram, startingPoints } from "@/lib/loyalty/unit-program";
 
 export const dynamic = "force-dynamic";
 
@@ -107,10 +108,18 @@ export default async function MinhaContaPage({
       ? (loyaltyUnits.find((u) => u.slug === saved) ?? null)
       : null;
     const fallbackUnit = remembered ?? units[0] ?? null;
+    // Os pontos de boas-vindas de cada casa, para o cartão de fundo e o botão
+    // mostrarem com quanto a pessoa começa. São uma ou duas leituras em cache.
+    const programs = await Promise.all(loyaltyUnits.map((u) => getUnitProgram(u.id)));
     const start = (
       <StartCard
         defaultUnitId={remembered?.id}
-        units={loyaltyUnits.map((u) => ({ id: u.id, name: u.name }))}
+        backHref={fallbackUnit ? `/${fallbackUnit.slug}` : "/"}
+        units={loyaltyUnits.map((u, i) => ({
+          id: u.id,
+          name: u.name,
+          welcome: startingPoints(programs[i].bonuses).signup,
+        }))}
         defaultName={
           (user.user_metadata?.full_name as string | undefined) ??
           user.email?.split("@")[0] ??
