@@ -7,7 +7,8 @@ import { ClientAvatar } from "@/components/admin/client-avatar";
 import { slugify } from "@/lib/utils";
 import { CouponCheck } from "./coupon-check";
 import { ClientSearch } from "./client-search";
-import { ScanButton } from "./scan-button";
+import { Scanner } from "./scanner";
+import { extractHandle } from "@/lib/loyalty/handle";
 import { staggerIndex } from "@/lib/motion";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,9 @@ export default async function OperacaoLanding({
 
   // A vírgula separa condições no filtro do PostgREST e os parêntesis agrupam:
   // sem limpar, escrever uma vírgula na busca altera ou parte a consulta.
-  const term = (q ?? "").replace(/[,()*\\%]/g, "").trim();
+  // Um link do cartão colado na busca vira o handle (`augusto-dantas-J2VV`),
+  // que depois casa com o `public_slug` ou o `qr_token`.
+  const term = extractHandle(q ?? "").replace(/[,()*\\%]/g, "").trim();
 
   // Um slug vazio daria `ilike.%%`, que casa com tudo: procurar "@" devolvia
   // a lista inteira em vez de nenhum resultado.
@@ -60,6 +63,7 @@ export default async function OperacaoLanding({
             `phone.ilike.%${term}%`,
             `email.ilike.%${term}%`,
             ...(slugTerm ? [`public_slug.ilike.%${slugTerm}%`] : []),
+            `qr_token.eq.${term}`,
           ].join(","),
         )
         .order("name")
@@ -83,21 +87,26 @@ export default async function OperacaoLanding({
         title="Operação"
         description={
           profile.role === "barbeiro"
-            ? "Lança serviços e resgates dos clientes."
-            : "Painel operacional."
+            ? "Escaneie o cartão ou procure o cliente para lançar os pontos."
+            : "Escaneie o cartão, procure o cliente ou valide um cupom."
         }
       />
 
-      {/* Acção primária do dia-a-dia do barbeiro: alvo grande, feedback de
-       * toque imediato. É o botão mais premido de todo o painel. */}
-      <ScanButton />
+      {/* Scanner e busca no mesmo ecrã. Antes o scanner era outra página, e
+       * quando o cliente não mostrava o cartão o barbeiro tinha de voltar
+       * atrás para o procurar. Agora a câmara abre aqui e, se não houver
+       * cartão, a busca está logo por baixo — os pontos lançam-se na ficha
+       * do cliente, chegue-se lá pelo QR ou pelo nome. */}
+      <Scanner />
 
-      {/* A busca sobe para logo a seguir ao scanner: é o plano B quando o
-       * cliente não traz o QR, e vem antes do cupom, que é mais raro. */}
-      <p className="mb-2 mt-6 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        Sem QR? Procure o cliente
-      </p>
-      <ClientSearch q={q ?? ""} />
+      <div className="mb-3 mt-6 rounded-2xl border border-border/70 bg-bg-surface p-4">
+        <p className="text-[15px] font-semibold">Cliente sem cartão no telemóvel?</p>
+        <p className="mb-3 mt-0.5 text-[13px] leading-snug text-muted-foreground">
+          Escreva o nome, o telefone ou o email e toque no cliente para lançar
+          os pontos.
+        </p>
+        <ClientSearch q={q ?? ""} />
+      </div>
 
       {term.length >= 2 && results.length === 0 && (
         <div className="animate-enter-up flex flex-col items-center gap-2 rounded-2xl border border-border/70 bg-bg-surface px-6 py-8 text-center">

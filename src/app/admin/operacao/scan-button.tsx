@@ -1,8 +1,10 @@
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+"use client";
+
+import { ChevronRight, Loader2 } from "lucide-react";
 
 /**
- * O botão mais premido do painel: abrir o scanner.
+ * O botão mais premido do painel: ligar a câmara do scanner, no próprio ecrã
+ * de Operação (já não abre outra página).
  *
  * Animado com intenção, não por enfeite:
  * - o glifo é uma mira com um feixe a varrer — diz "câmara/scanner" antes
@@ -11,14 +13,22 @@ import { ChevronRight } from "lucide-react";
  *   alvo — resposta no toque, não ao largar;
  * - um brilho atravessa-o uma vez ao entrar no ecrã, e mais nada.
  *
- * Tudo em CSS (`globals.css`, secção "Operação"): é um server component, e a
- * animação corre no compositor mesmo com a página a carregar.
+ * Tudo em CSS (`globals.css`, secção "Operação"): a animação corre no
+ * compositor, mesmo com a página a carregar.
  */
-export function ScanButton() {
+export function ScanButton({
+  onClick,
+  busy = false,
+}: {
+  onClick: () => void;
+  busy?: boolean;
+}) {
   return (
-    <Link
-      href="/admin/operacao/scan"
-      className="scan-cta group relative mb-4 flex items-center gap-4 overflow-hidden rounded-2xl p-4 pr-5 text-[#0e0a07] transition-transform duration-200 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      className="scan-cta w-full text-left disabled:opacity-80 group relative mb-4 flex items-center gap-4 overflow-hidden rounded-2xl p-4 pr-5 text-[#0e0a07] transition-transform duration-200 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <span
         aria-hidden
@@ -52,7 +62,7 @@ export function ScanButton() {
           Escanear cartão
         </span>
         <span className="mt-0.5 block text-[13px] font-medium leading-snug text-[#0e0a07]/70">
-          Aponte a câmara ao QR do cliente
+          {busy ? "A abrir o leitor…" : "Aponte a câmara ao QR do cliente"}
         </span>
       </span>
 
@@ -60,8 +70,12 @@ export function ScanButton() {
         aria-hidden
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0e0a07]/10 transition-transform duration-200 ease-out-strong group-active:translate-x-0.5"
       >
-        <ChevronRight className="h-5 w-5" />
+        {busy ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <ChevronRight className="h-5 w-5" />
+        )}
       </span>
-    </Link>
+    </button>
   );
 }

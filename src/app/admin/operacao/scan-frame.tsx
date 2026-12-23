@@ -30,7 +30,8 @@ export function ScanFrame({ phase }: { phase: ScanPhase }) {
     >
       <div
         className={cn(
-          "relative h-3/5 w-3/5 rounded-2xl",
+          // Quadrada qualquer que seja o formato da imagem: o QR é quadrado.
+          "relative aspect-square h-[68%] rounded-2xl",
           "shadow-[0_0_0_9999px_var(--dim)]",
           // A mira aperta ao encontrar — o gesto de "travar no alvo".
           "transition-[transform,color] duration-300 ease-out-strong",

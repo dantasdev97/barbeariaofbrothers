@@ -38,7 +38,7 @@ export const ROLE_LABEL: Record<string, string> = {
 // Configurações apareciam ao gerente e abriam uma página recusada.
 export const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, roles: ["super_admin", "manager"], tab: true },
-  { href: "/admin/operacao", label: "Operação", icon: QrCode, tab: true, hint: "Procurar cliente e validar cupões" },
+  { href: "/admin/operacao", label: "Operação", icon: QrCode, tab: true, hint: "Escanear cartão, procurar cliente e validar cupões" },
   { href: "/admin/clientes", label: "Clientes", icon: Users, roles: ["super_admin", "manager"], tab: true },
   { href: "/admin/fidelidade", label: "Fidelidade", icon: Gift, roles: ["super_admin", "manager"], tab: true },
   { href: "/admin/barbeiros", label: "Barbeiros", icon: Scissors, roles: ["super_admin"], hint: "Equipa, fotos e perfis" },

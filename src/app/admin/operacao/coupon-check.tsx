@@ -3,8 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, Loader2, ScanLine, Ticket, X } from "lucide-react";
-import Link from "next/link";
+import { Check, Loader2, Ticket, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatRewardValue } from "@/lib/loyalty/rewards";
@@ -15,8 +14,7 @@ import { cn } from "@/lib/utils";
  * Validação do cupom ao balcão.
  *
  * Escrever ou colar o código é o caminho principal — foi o pedido explícito
- * de não obrigar a escanear. O scanner fica como atalho, para quem tiver o
- * QR do cupom à mão.
+ * de não obrigar a escanear (o cupom não tem QR; o scanner é do cartão).
  *
  * Consultar e dar baixa são dois passos de propósito: o barbeiro vê de quem
  * é e o que dá antes de consumir, porque marcar usado é irreversível.
@@ -61,19 +59,10 @@ export function CouponCheck() {
 
   return (
     <section className="mb-4 rounded-2xl border border-border/70 bg-bg-surface p-5">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Ticket className="h-4 w-4 text-brand" />
-          Validar cupom
-        </h2>
-        <Link
-          href="/admin/operacao/scan"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-muted-foreground transition-colors duration-150 hover-fine:hover:text-foreground"
-        >
-          <ScanLine className="h-4 w-4" />
-          Escanear
-        </Link>
-      </div>
+      <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+        <Ticket className="h-4 w-4 text-brand" />
+        Validar cupom
+      </h2>
 
       <form onSubmit={check} className="flex flex-col gap-2 sm:flex-row">
         <Input

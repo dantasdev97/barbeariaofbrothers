@@ -1,27 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { PageHeader } from "@/components/admin/page-header";
 import {
-  Camera,
-  ChevronLeft,
   CheckCircle2,
-  KeyRound,
   Loader2,
-  RefreshCw,
   ScanLine,
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { lookupClient } from "@/lib/loyalty/actions";
 import { extractHandle } from "@/lib/loyalty/handle";
-import { isNative, useIsNative } from "@/lib/native/platform";
+import { useIsNative } from "@/lib/native/platform";
 import { cn } from "@/lib/utils";
 import { ScanFrame, type ScanPhase } from "./scan-frame";
+import { ScanButton } from "./scan-button";
 
 type Feedback = {
   kind: "success" | "error";
@@ -42,7 +36,7 @@ type Feedback = {
 const DECODE_MAX_SIDE = 640;
 /** Exceções seguidas antes de desistir: uma falha isolada não deve matar o scan. */
 const MAX_CONSECUTIVE_ERRORS = 30;
-/** Depois disto sem leitura, sugerimos a entrada manual. */
+/** Depois disto sem leitura, sugerimos a busca pelo nome. */
 const HINT_AFTER_MS = 12_000;
 
 /**
@@ -68,7 +62,6 @@ export function Scanner() {
   const [running, setRunning] = useState(false);
   const [loading, setLoading] = useState(false);
   const [validating, setValidating] = useState(false);
-  const [manual, setManual] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -338,29 +331,10 @@ export function Scanner() {
     setRunning(false);
   }
 
-  function submitManual(e: React.FormEvent) {
-    e.preventDefault();
-    const t = extractHandle(manual);
-    if (!t) return toast.error("Cola o link ou o handle do cartão.");
-    goTo(t);
-  }
-
   /**
    * Fase visível da mira. `validating` tem precedência: assim que o QR é
    * detectado o alvo trava, mesmo que o resto do estado ainda esteja a assentar.
    */
-  // Quem chega aqui já tocou em "Escanear cartão": ligar a câmara logo
-  // poupa o segundo toque em "Iniciar câmara", ao balcão, com o cliente à
-  // espera. Só no browser — na app o scanner nativo abre em ecrã inteiro e
-  // fica à espera do toque, como sempre.
-  const autoStarted = useRef(false);
-  useEffect(() => {
-    if (autoStarted.current || isNative()) return;
-    autoStarted.current = true;
-    void start();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao montar
-  }, []);
-
   const phase: "idle" | ScanPhase = validating
     ? "found"
     : running
@@ -370,37 +344,29 @@ export function Scanner() {
         : "idle";
 
   return (
-    <div className="mx-auto max-w-md">
-      <Link
-        href="/admin/operacao"
-        className="-ml-2 mb-3 inline-flex min-h-11 items-center rounded-lg pl-1 pr-2 text-[15px] font-medium text-brand transition-opacity duration-150 active:opacity-60"
-      >
-        <ChevronLeft className="h-5 w-5" /> Operação
-      </Link>
-
-      <PageHeader
-        title="Escanear cartão"
-        description="Aponte ao QR do cartão — físico ou no telemóvel do cliente."
-      />
+    <section aria-label="Escanear cartão">
+      {/* Parado, só o botão: a câmara não liga sozinha ao abrir o ecrã — pedia
+       * permissão e gastava bateria sempre que alguém só queria procurar um
+       * nome. Ao tocar, a imagem abre aqui mesmo, por cima da busca. */}
+      {(phase === "idle" || native) && (
+        <ScanButton onClick={start} busy={loading} />
+      )}
 
       {!native && (
-        <div className="relative overflow-hidden rounded-2xl bg-[#0b0b0c] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.6)]">
+        // O `<video>` existe sempre — o `start()` precisa dele no `ref` — mas
+        // só se vê com a câmara ligada.
+        <div
+          className={cn(
+            "relative mb-3 overflow-hidden rounded-2xl bg-[#0b0b0c] shadow-[0_20px_40px_-24px_rgba(0,0,0,0.6)]",
+            phase === "idle" && "hidden",
+          )}
+        >
           <video
             ref={videoRef}
-            className="aspect-square w-full object-cover"
+            className="aspect-[4/3] w-full object-cover"
             playsInline
             muted
           />
-
-          {/* Parado: o quadrado preto não dizia nada. Um alvo desenhado deixa
-           * claro o que vai acontecer e mantém a mesma composição de quando a
-           * câmara liga — não há salto ao arrancar. */}
-          {phase === "idle" && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/45">
-              <Camera className="h-9 w-9" strokeWidth={1.5} />
-              <p className="text-[12.5px]">Câmara desligada</p>
-            </div>
-          )}
 
           {phase !== "idle" && <ScanFrame phase={phase} />}
 
@@ -434,40 +400,16 @@ export function Scanner() {
         </div>
       )}
 
-      <div className="mt-4 flex gap-2">
-        {!running ? (
-          <Button
-            onClick={start}
-            disabled={loading}
-            className="h-14 flex-1 rounded-lg bg-brand text-[15px] font-semibold text-[#0e0a07] transition-transform duration-150 ease-out-strong hover:bg-brand-hover active:scale-[0.97]"
-          >
-            {loading ? (
-              <>
-                <RefreshCw className="mr-2 h-4 w-4 animate-spin" />{" "}
-                {status ?? (validating ? "A validar…" : "A iniciar…")}
-              </>
-            ) : (
-              <>
-                <Camera className="mr-2 h-4 w-4" /> Iniciar câmara
-              </>
-            )}
-          </Button>
-        ) : (
-          <Button
-            variant="outline"
-            onClick={stop}
-            className="h-14 flex-1 rounded-lg text-[15px] transition-transform duration-150 ease-out-strong active:scale-[0.97]"
-          >
-            Parar
-          </Button>
-        )}
-      </div>
-
-      <p className="mt-3 text-xs text-muted-foreground">
-        {native
-          ? "Toca em iniciar e aponta a câmara ao QR. Permite o acesso quando pedido."
-          : "Aponta o QR ao centro do quadrado. A câmara só funciona em HTTPS e tens de permitir o acesso quando o browser pedir."}
-      </p>
+      {phase !== "idle" && !native && (
+        <Button
+          variant="outline"
+          onClick={stop}
+          disabled={validating}
+          className="h-12 w-full rounded-lg text-[15px] transition-transform duration-150 ease-out-strong active:scale-[0.97]"
+        >
+          Fechar câmara
+        </Button>
+      )}
 
       {/* Sem este aviso, uma câmara que não lê é indistinguível de uma câmara
        * avariada — o barbeiro não tinha forma de saber o que fazer. */}
@@ -476,33 +418,11 @@ export function Scanner() {
           <p className="font-semibold text-foreground">Ainda não li o QR.</p>
           <p className="mt-1.5">
             Espera que a câmara focar, evita reflexos e baixa o brilho do ecrã do
-            cliente se estiver ao máximo. Se não resultar, usa a entrada manual
-            abaixo.
+            cliente se estiver ao máximo. Se não resultar, procure o cliente pelo
+            nome abaixo.
           </p>
         </div>
       )}
-
-      <form
-        onSubmit={submitManual}
-        className="mt-6 space-y-2 rounded-2xl border border-border/70 bg-bg-surface p-4"
-      >
-        <label className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          <KeyRound className="h-3.5 w-3.5" /> Entrada manual
-        </label>
-        <Input
-          value={manual}
-          onChange={(e) => setManual(e.target.value)}
-          placeholder="Cola o link ou handle (ex: augusto-dantas-J2VV)"
-          className="h-12 text-base"
-        />
-        <Button
-          type="submit"
-          disabled={loading || !manual.trim()}
-          className="w-full bg-brand text-primary-foreground hover:bg-brand-hover"
-        >
-          Abrir cartão
-        </Button>
-      </form>
 
       {/* Overlay de feedback: verde (sucesso) ou vermelho (erro) */}
       {feedback && (
@@ -544,6 +464,6 @@ export function Scanner() {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
